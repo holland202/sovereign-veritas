@@ -119,3 +119,32 @@ f0d1339  python verify.py, line 622 made a no-op                    FAIL  fixtur
 So the suite now catches a verifier that checks the thumbprint but never verifies the proof signature, and did not
 before. The other 27 surviving reject sites listed above were not part of that fix and were not rechecked. This
 records an upstream change; it is not an endorsement by OpenA2A of this repository.
+
+## Update 2026-11-29: re-run at `f8a3f66`, and a second finding filed upstream (the text above is unchanged)
+
+The removal test was re-run in a Linux container against `opena2a-standards/aap-conformance` at `f8a3f66`
+(`tools/std1_mutate.py`, unchanged). Controls held (unmutated: 44 pass, 0 fail; line 828 removed: caught by
+`cgt-compact-bad-signature.json`), and the `--sabotage` run reported `HARNESS CONTROL FAILED` as it should.
+Result: 54 sites, 27 killed, 27 survived. Line 622 is now killed by `cgt-compact-cnf-bad-proof-signature.json`.
+
+A check the mutation test cannot reach was then tested by hand: the Python verifier with
+`delegator_claims = verify_compact_structure(delegation["delegatorToken"], keys)` replaced by a decode of the
+payload with no signature check. Output, verbatim:
+
+```
+unmodified verify.py, fixtures/     summary: 44 pass, 0 fail (44 fixtures)
+decode-only delegator, fixtures/    summary: 44 pass, 0 fail (44 fixtures)
+```
+
+A fixture outside the suite (`da-compact-valid` with the first byte of the delegator token's signature flipped;
+expected `REJECT` / `DELEGATOR_INVALID` / reason contains `signature`):
+
+```
+unmodified verify.py    observed: REJECT[DELEGATOR_INVALID: delegator token: signature does not verify under kid "broker-key-1"]   PASS
+node verify.mjs         summary: 1 pass, 0 fail (1 fixtures)
+decode-only delegator   observed: ACCEPT   FAIL
+```
+
+Filed by Chad Holland as [aap-conformance issue #46](https://github.com/opena2a-standards/aap-conformance/issues/46)
+on 2026-11-29. Status: CONTRIBUTOR REPORTED upstream, not yet acknowledged. Test run and report drafted by Claude
+(Opus 5.5) at Chad's direction; Chad read the report before filing. Not run on the S25.
