@@ -28,7 +28,7 @@ An sv.package/0 has no binding: without --legacy it fails contract_binding; with
 inspected and reported CONTRACT LEGACY_UNBOUND. Inspection is never acceptance (tools/consumer.py
 accepts only signed sv.package/1).
 """
-import base64, hashlib, json, math, os, shutil, subprocess, sys, tempfile
+import base64, hashlib, json, math, os, shutil, stat, subprocess, sys, tempfile
 from pathlib import Path
 
 NAMESPACE = "sv-package"
@@ -43,6 +43,51 @@ WITNESS_HEADER = "# sv witness log v0"
 
 class WitnessUnreadable(Exception):
     """The witness log is missing or malformed: freshness could not be judged at all."""
+
+
+# SEC-1 port (docs/SEC1_PORT_PREREG.md, F2/F3): the verifier read any size, and blocked forever on a FIFO with no
+# writer. A package must be a regular file of at most MAX_PACKAGE_BYTES; anything else is COULD NOT LOOK (exit 2).
+# Genuine packages are a few KB.
+MAX_PACKAGE_BYTES = 16 * 1024 * 1024
+
+
+def read_package_bytes(path):
+    """The package file's bytes, or ValueError: not a regular file, or larger than MAX_PACKAGE_BYTES.
+
+    Opened non-blocking so a FIFO cannot hang open(), checked with fstat on the same descriptor (no check-then-open
+    race), refused on st_size before any read, and read with a bound in case the file grows."""
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0))
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise ValueError("package is not a regular file (FIFO, device, directory or socket)")
+        if st.st_size > MAX_PACKAGE_BYTES:
+            raise ValueError(f"package exceeds the verifier limit of {MAX_PACKAGE_BYTES} bytes")
+        fh = os.fdopen(fd, "rb")
+        fd = None
+        with fh:
+            data = fh.read(MAX_PACKAGE_BYTES + 1)
+    finally:
+        if fd is not None:
+            os.close(fd)
+    if len(data) > MAX_PACKAGE_BYTES:
+        raise ValueError(f"package exceeds the verifier limit of {MAX_PACKAGE_BYTES} bytes")
+    return data
+
+
+def resolve_ssh_keygen():
+    """Absolute path of ssh-keygen, or SignatureUnavailable.
+
+    SEC-1 port F1: shutil.which returns a RELATIVE path when PATH has an empty or relative entry (PATH=:/usr/bin means
+    the current directory). Run from inside a downloaded package directory, a planted ./ssh-keygen that exits 0 made a
+    junk signature verify as SIGNED. Only an absolute path is run."""
+    exe = shutil.which("ssh-keygen")
+    if exe is None:
+        raise SignatureUnavailable("ssh-keygen not found (Termux: pkg install openssh)")
+    if not os.path.isabs(exe):
+        raise SignatureUnavailable(f"ssh-keygen resolved to the relative path {exe!r} (PATH has an empty or relative "
+                                   "entry); refusing to run it")
+    return exe
 
 
 # Nesting limit for every JSON document the verifier parses. Before 2026-10-02 the limit was whatever
@@ -195,9 +240,7 @@ def check_witness(pkg, log_path):
 
 def check_signature(data, sig_path, allowed_signers, identity):
     """(ok, detail) for a detached ssh-keygen signature over `data` (bytes)."""
-    exe = shutil.which("ssh-keygen")
-    if exe is None:
-        raise SignatureUnavailable("ssh-keygen not found (Termux: pkg install openssh)")
+    exe = resolve_ssh_keygen()
     try:
         p = subprocess.run([exe, "-Y", "verify", "-f", allowed_signers, "-I", identity,
                             "-n", NAMESPACE, "-s", sig_path], input=data, capture_output=True,
@@ -1125,8 +1168,7 @@ def main():
     path, allow, sig, witness, legacy = parsed
     freshness = None
     try:
-        with open(path, "rb") as fh:
-            data = fh.read()
+        data = read_package_bytes(path)
         pkg = loads_bounded(data.decode("utf-8"))
         if not isinstance(pkg, dict):
             raise ValueError(f"top level is {type(pkg).__name__}, not an object")
