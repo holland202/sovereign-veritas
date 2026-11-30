@@ -146,10 +146,21 @@ def test_f2_huge_sparse_file_is_refused_without_reading_it(tmp_path):
     with open(f, "wb") as fh:
         fh.truncate(2 * 1024 ** 3)  # 2 GiB, sparse: no disk used
 
+    # The size verdict, uncapped, on every Linux/Android host.
+    p = _verify(f)
+    assert p.returncode == 2 and "exceeds the verifier limit" in p.stdout, p.stdout[-300:] + p.stderr[-300:]
+
     def cap():
         import resource
         resource.setrlimit(resource.RLIMIT_AS, (1024 ** 3, 1024 ** 3))  # 1 GiB: a full read cannot fit
 
+    # "Without reading it": only where Python can start under the cap. On the S25 (Termux, aarch64) the interpreter
+    # aborts with SIGABRT under a 1 GiB RLIMIT_AS before running anything (`python -c pass` exits -6,
+    # results/sec1_port/s25_device.txt), so a capped run there tests the cap, not the verifier.
+    probe = subprocess.run([sys.executable, "-c", "pass"], preexec_fn=cap, capture_output=True, timeout=TIMEOUT)
+    if probe.returncode != 0:
+        pytest.skip(f"python cannot start under a 1 GiB RLIMIT_AS here (exit {probe.returncode}); "
+                    "the uncapped size verdict above still ran")
     p = _verify(f, preexec_fn=cap)
     assert p.returncode == 2 and "exceeds the verifier limit" in p.stdout, p.stdout[-300:] + p.stderr[-300:]
 

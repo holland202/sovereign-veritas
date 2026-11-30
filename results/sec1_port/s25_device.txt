@@ -1,0 +1,16 @@
+SEC-1 port on the S25 (Galaxy S25 Ultra, Termux, aarch64), run by Chad Holland on 2026-11-30 at main 119e955.
+Output pasted by him, trimmed to the result lines (his local paths kept as given).
+
+Run 1: python -m pytest -q tests/test_sec1_port.py
+  FAILED tests/test_sec1_port.py::test_f2_huge_sparse_file_is_refused_without_reading_it
+    assert (-6 == 2)   returncode=-6, stdout='', stderr=''
+  1 failed, 13 passed in 2.21s
+
+Run 2: diagnostic, predicted before running (A: -6, B: 2 with the size message)
+  A cap+pass: -6
+  B nocap: 2 COULD NOT LOOK: ValueError: package exceeds the verifier limit of 16777216 bytes
+
+Reading: under a 1 GiB RLIMIT_AS, Python aborts (SIGABRT) on this device before running any code, so the failed
+test exercised the cap, not the verifier. Uncapped, the verifier refuses the 2 GiB sparse file with exit 2 and the
+size message. The test is fixed to assert the uncapped verdict everywhere and to skip the capped half where Python
+cannot start under the cap.

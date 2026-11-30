@@ -33,8 +33,22 @@ existed only on the v0.3 development line. At `7c9dcf9`:
 `tools/sign_package.py` (refuses a relative ssh-keygen) and `tools/consumer.py` (reads through
 `read_package_bytes`). No Gate rule, contract text, vector or package format changed.
 
+## Device run (S25, 2026-11-30, appended after merge)
+
+Chad Holland ran the new tests on the Galaxy S25 Ultra (Termux, aarch64) at `119e955`: **1 failed, 13 passed.**
+`test_f2_huge_sparse_file_is_refused_without_reading_it` got exit −6 with no output. A diagnostic, predicted
+before it ran, found the cause in the test, not the fix. Under a 1 GiB `RLIMIT_AS`, Python itself aborts on the
+device (`python -c pass` exits −6). Uncapped, the verifier refuses the 2 GiB sparse file with exit 2 and
+`package exceeds the verifier limit of 16777216 bytes`. Raw lines: [s25_device.txt](../results/sec1_port/s25_device.txt).
+
+The test now asserts the uncapped size verdict on every Linux/Android host. It runs the capped "without reading it"
+half only where Python starts under the cap, and skips that half otherwise. On the S25, then, that half is
+untested: the device shows the refusal, not that the file was never read.
+
 ## Open doors
 
 - Windows: executable resolution was not probed, and the F1 tests skip there.
-- A device run on the S25 (Termux) of `python -m pytest -q tests/test_sec1_port.py`.
+- ~~A device run on the S25 (Termux) of `python -m pytest -q tests/test_sec1_port.py`.~~ Done 2026-11-30, above.
+  Still open: a re-run on the S25 after the test fix, and a way to show "without reading it" on the device without
+  `RLIMIT_AS`.
 - An independent human security review of this fix and of the verifier.
