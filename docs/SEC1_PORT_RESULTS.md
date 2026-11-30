@@ -49,6 +49,6 @@ untested: the device shows the refusal, not that the file was never read.
 
 - Windows: executable resolution was not probed, and the F1 tests skip there.
 - ~~A device run on the S25 (Termux) of `python -m pytest -q tests/test_sec1_port.py`.~~ Done 2026-11-30, above.
-  Still open: a re-run on the S25 after the test fix, and a way to show "without reading it" on the device without
-  `RLIMIT_AS`.
+  Re-run on the S25 after the test fix (`1c7509f`, 2026-11-30): **13 passed, 1 skipped**, the skip naming the
+  cap, as predicted. Still open: a way to show "without reading it" on the device without `RLIMIT_AS`.
 - An independent human security review of this fix and of the verifier.
