@@ -14,3 +14,7 @@ Reading: under a 1 GiB RLIMIT_AS, Python aborts (SIGABRT) on this device before 
 test exercised the cap, not the verifier. Uncapped, the verifier refuses the 2 GiB sparse file with exit 2 and the
 size message. The test is fixed to assert the uncapped verdict everywhere and to skip the capped half where Python
 cannot start under the cap.
+
+Run 3: after the test fix (main 1c7509f), predicted 13 passed + 1 skipped naming the cap
+  SKIPPED [1] tests/test_sec1_port.py:162: python cannot start under a 1 GiB RLIMIT_AS here (exit -6); the uncapped size verdict above still ran
+  13 passed, 1 skipped in 2.24s
