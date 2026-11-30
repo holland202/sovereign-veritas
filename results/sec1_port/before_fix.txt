@@ -1,0 +1,11 @@
+SEC-1 port R1 (before fix) | Python 3.13.18 | Linux x86_64 | HEAD 6d2fad9 | code at 7c9dcf9
+E       assert 'authenticity=SIGNED' not in 'PASS  schem...IGNED:sec1\n'
+E       assert 'authenticity=SIGNED' not in 'PASS  schem...IGNED:sec1\n'
+E       assert not True
+E       assert (2 == 2 and 'exceeds the verifier limit' in "COULD NOT LOOK: KeyError: 'artifact'\n")
+E       assert (2 == 2 and 'exceeds the verifier limit' in "COULD NOT LOOK: KeyError: 'artifact'\n")
+E       assert (1 == 2)
+E           subprocess.TimeoutExpired: Command '['/usr/local/bin/python3', '/home/claude/sovereign-veritas/tools/verify_package.py', '<tmp> timed out after 30 seconds
+E       assert (-9 == 2)
+E           subprocess.TimeoutExpired: Command '['/usr/local/bin/python3', '/home/claude/sovereign-veritas/tools/consumer.py', 'accept', '<tmp> '--witness-log', '<tmp> '--state', '<tmp> '--signature', '<tmp> '--allowed-signers', '<tmp> '--identity', 'sec1']' timed out after 30 seconds
+9 failed, 5 passed in 71.38s (0:01:11)

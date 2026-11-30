@@ -104,8 +104,7 @@ def main():
     a = ap.parse_args()
     vp = load_verifier()
     try:
-        with open(a.package, "rb") as fh:
-            data = fh.read()
+        data = vp.read_package_bytes(a.package)  # SEC-1 port F2/F3: same bounds as the verifier
         for what, path in (("signature", a.signature), ("allowed-signers", a.allowed_signers)):
             with open(path, "rb") as fh:  # unreadable trust material is COULD NOT LOOK, not a refusal
                 if not fh.read(1):

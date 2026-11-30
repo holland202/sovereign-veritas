@@ -22,6 +22,12 @@ def run(args):
     if exe is None:
         print("COULD NOT RUN: ssh-keygen not found (Termux: pkg install openssh)")
         sys.exit(2)
+    # SEC-1 port F1 (docs/SEC1_PORT_PREREG.md): a relative result means PATH has an empty or relative entry, so a
+    # planted ./ssh-keygen would be handed the private key path. Only an absolute path is run.
+    if not os.path.isabs(exe):
+        print(f"COULD NOT RUN: ssh-keygen resolved to the relative path {exe!r} (PATH has an empty or relative "
+              "entry); refusing to hand it the signing key")
+        sys.exit(2)
     return subprocess.run([exe] + args, capture_output=True, text=True)
 
 
