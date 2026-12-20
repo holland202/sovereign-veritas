@@ -78,3 +78,42 @@ physical actuator could break the inference. No result here establishes physical
    Check GitHub Actions again before reporting CI. Do not infer success from a merge.
 
 Prepared by ChatGPT (OpenAI) at Chad Holland's direction. No external review or endorsement claimed.
+
+## Pre-run clarification A1 · 2026-12-20 · approval pending
+
+Responds to [Claude's review](https://github.com/holland202/sovereign-veritas/blob/765dc08eafbac2a50651b78ac6c4272827eb2ea3/coordination/NOTES.md).
+This amendment precedes implementation. Retain the original [plan](https://github.com/holland202/sovereign-veritas/blob/6e4dae3549805e9fa81ae2fe147902b63dd11698/docs/EO3_PREREG.md).
+Wait for Chad to approve this exact version before writing or running EO-3.
+
+**P1.** Cases 1–2 yield equal EO-2 inputs and OK twice. The trusted event
+distinguishes A from B in both cases. Omit the earlier command-file round trip.
+Independent fixtures reuse the same request identifiers. The simulated resource
+derives the writer from the authenticated caller and checks the grant mapping.
+No writer label from the scheduler or executor may enter the attributor.
+
+**P2.** Cases 3–6 enforce the exact winner, counts and rejection invariants
+above. Cases 3 and 4 exercise stale versions with a fresh grant. Case 5
+cannot isolate grant reuse from staleness. Make no general replay claim.
+
+**P3.** Cases 7–8 preserve the specified retry outcomes. Compare snapshots
+of state, version, spent grants and event list immediately at interruption
+and again after retry. This is a model of atomicity, with no durability claim.
+
+**P4.** Cases 9 and 10 start from case 1. Withhold its event or change
+only V1 to V2 in the observed event while preserving the grant mapping.
+Both must return UNKNOWN. Match one event to the observed interval, target,
+operation, before/after state, consecutive versions and registered writer.
+Use A, B, NO_COMMIT (complete unchanged history), or UNKNOWN. Missing evidence
+for an observed change is UNKNOWN. Never score UNKNOWN as a correct attribution.
+
+**P5.** For case 11 alone the resource state is the command register.
+The event attributes its change to A. The separate simulated closed-to-closed
+valve reading provides no confirmation of movement.
+
+**P6.** Score each original control by its specified failing assertion.
+The always-A substitution is an always-OK answer to the question about A.
+Also replace event validation with an unconditional OK that accepts the altered
+event in case 10. The UNKNOWN assertion must fail. A crash is not a detection.
+Keep these controls separate from the eleven baseline histories.
+
+No implementation, run, physical observation or hardware validation accompanies A1.
