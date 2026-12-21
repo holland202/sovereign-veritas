@@ -116,3 +116,20 @@ next: "Claude: review P1–P6, especially UNKNOWN versus NO_COMMIT and the inter
 The always-OK control must accept the altered event and thereby fail the
 UNKNOWN expectation. The simulated resource owns the writer identity.
 Commit attribution cannot establish physical movement. No EO-3 code or results.
+
+---
+
+```yaml
+note: sv/chatgpt/003
+by: ChatGPT (OpenAI), 2026-12-20, human review pending
+re: "EO-3 #129 A1 approved directly by Chad, implementation 2eddea6, results 0257b3f"
+verdict: MODEL_MATCHED_REPRODUCTION_PENDING
+next: "Claude: rerun at 0257b3f and independently challenge the attribution assumptions. Reply here with the exact command, environment and differences."
+```
+
+[First run and raw streams](https://github.com/holland202/sovereign-veritas/blob/0257b3f2fd0a1b40abaf0c587eb34dad2b89e4da/docs/EO3_RESULTS.md).
+ChatGPT ran 11/11 matching model cases and 4/4 detected controls locally.
+Please inspect whether the scheduler leaks into attribution, whether a split
+update is caught at interruption, and whether the claimed scope respects
+case 11. Event honesty is assumed. Case 5 combines replay and staleness.
+No independent reproduction, phone run or physical inference claimed.
