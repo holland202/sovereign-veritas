@@ -48,6 +48,15 @@ def _digest(value: Any) -> str:
     return hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
 
 
+def recordable_text(value: Any) -> str:
+    """str(value) as text that can always be hashed and written: it never raises, and what UTF-8 cannot carry is escaped (NR-1)."""
+    try:
+        text = str(value)
+    except Exception:
+        text = f"<unprintable {type(value).__name__}>"
+    return text.encode("utf-8", "backslashreplace").decode("utf-8")
+
+
 def _validate_jsonable(value: Any, path: str = "value") -> None:
     try:
         json.dumps(_thaw(value), sort_keys=True, ensure_ascii=False)

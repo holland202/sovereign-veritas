@@ -162,7 +162,7 @@ class FileReservations:
     after a release and a fresh reserve (SEC-004). The lock file is never deleted. Local filesystems only."""
 
     def __init__(self, directory: str | os.PathLike[str]) -> None:
-        self._dir = Path(directory)
+        self._dir = Path(directory).absolute()  # NR-1: an executor that changes directory must not move the store
         self._dir.mkdir(parents=True, exist_ok=True)
 
     def _path(self, key: str) -> Path:

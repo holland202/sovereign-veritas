@@ -26,7 +26,7 @@ class FileLedger(Ledger):
 
     def __init__(self, path: str | Path) -> None:
         super().__init__()
-        self._path = Path(path)
+        self._path = Path(path).absolute()  # NR-1: an executor that changes directory must not move the ledger
         self._path.parent.mkdir(parents=True, exist_ok=True)
 
         if self._path.exists():

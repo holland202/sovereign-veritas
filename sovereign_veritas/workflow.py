@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable
 
 from .capability import Capability, CapabilityRegistry
 from .decision import Decision, Gate
-from .evidence import EvidenceRecord, _thaw
+from .evidence import EvidenceRecord, _thaw, recordable_text
 from .interfaces.contracts import (
     ActionExecutor,
     ActionProposal,
@@ -16,8 +16,36 @@ from .interfaces.contracts import (
     Sensor,
     Verifier,
 )
+from .receipts import deeper_than
 from .runtime import RuntimeState
 from .verifier_registry import VerifierRegistry, VerifierValidationStatus
+
+# NR-1 (docs/NR1_PREREG.md, docs/NR1_AMENDMENT1.md). The package verifier reads at most 64 nested levels, and a package adds a few.
+MAX_RECORD_DEPTH = 50
+SPARE_FRAMES = 150  # enough stack for the sink to check this record, and every earlier one of at most MAX_RECORD_DEPTH, after the effect
+
+
+def _from_deeper(frames: int, call: Callable[[], Any]) -> Any:
+    """call() from `frames` further down the stack."""
+    return call() if frames == 0 else _from_deeper(frames - 1, call)
+
+
+def _with_outcome(record: EvidenceRecord, status: str, key: str | None, **extra: Any) -> EvidenceRecord:
+    keyed = {} if key is None else {"idempotency_key": key}
+    return record.with_updates(metadata={**record.metadata, "execution_status": status, **keyed, **extra})
+
+
+def _success_record(evidence: EvidenceRecord, key: str | None) -> EvidenceRecord:
+    """NR-1: the record of a run that succeeds, built and checked before the effect. A record that could not be written used to be noticed
+    only after it, and whoever chose the parameters could cause that at will: one lone surrogate, or one particular nesting depth."""
+    try:
+        record = _with_outcome(evidence, "SUCCEEDED", key)
+        if deeper_than(record.to_dict(), MAX_RECORD_DEPTH):
+            raise ValueError(f"nested more than {MAX_RECORD_DEPTH} levels deep")
+        _from_deeper(SPARE_FRAMES, lambda: record.record_digest)
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise ValueError(f"the evidence record cannot be written ({recordable_text(exc)}): refused before execution") from exc
+    return record
 
 
 @dataclass(frozen=True)
@@ -31,7 +59,9 @@ class WorkflowResult:
 
     @property
     def executed(self) -> bool:
-        return self.execution_result is not None
+        """Whether the executor was called and returned. NR-1: this was `execution_result is not None`, which said "not executed" about
+        every effect whose executor returns None."""
+        return self.decision.decision == "ALLOW" and self.evidence.metadata.get("execution_status") == "SUCCEEDED"
 
 
 class EvidenceWorkflow:
@@ -265,6 +295,7 @@ class EvidenceWorkflow:
             if action is None:
                 raise ValueError("ALLOW requires an action proposal")
 
+            succeeded = _success_record(evidence, idempotency_key)
             if idempotency_key is not None:
                 # RK-2: reserved before the effect. Raises ReservationRefused if the key exists in any state.
                 # RK-3: the lease is the caller's to set; the token lets a late holder be recorded, not obeyed.
@@ -276,58 +307,29 @@ class EvidenceWorkflow:
             decided_action = ActionProposal(decided["capability"], decided["requested"], decided["parameters"])
             try:
                 execution_result = self.executor.execute(decided_action)
-            except Exception as exc:
-                failed_metadata = dict(evidence.metadata)
-                if idempotency_key is None:
-                    failed_metadata["execution_status"] = "FAILED"
-                else:
-                    # RK-1 found FAILED recorded where the effect had happened. With a key the honest label is
-                    # UNKNOWN; the key is held until a person releases it.
-                    failed_metadata["execution_status"] = "UNKNOWN"
-                    failed_metadata["idempotency_key"] = idempotency_key
-                    try:
-                        self.reservations.unknown(idempotency_key, str(exc), token=holder_token)
-                    except Exception:
-                        pass  # the reservation stays IN_FLIGHT, then UNKNOWN when its lease ends: still refused
-                failed_metadata["execution_error"] = str(exc)
-
-                evidence = EvidenceRecord(
-                    record_id=evidence.record_id,
-                    input_digest=evidence.input_digest,
-                    prediction=evidence.prediction,
-                    verification=evidence.verification,
-                    capability=evidence.capability,
-                    action=evidence.action,
-                    decision=evidence.decision,
-                    reasons=evidence.reasons,
-                    metadata=failed_metadata,
-                    timestamp=evidence.timestamp,
-                )
-
-                self.evidence_sink.record(evidence)
+            except BaseException as exc:  # NR-1: Ctrl-C in the executor is an effect that may have happened, so it is recorded too
+                error = recordable_text(exc) or type(exc).__name__
+                # RK-1 found FAILED recorded where the effect had happened. With a key the honest label is
+                # UNKNOWN; the key is held until a person releases it.
+                failed = _with_outcome(evidence, "FAILED" if idempotency_key is None else "UNKNOWN", idempotency_key,
+                                       execution_error=error)
+                try:
+                    if idempotency_key is not None:
+                        self.reservations.unknown(idempotency_key, error, token=holder_token)
+                except Exception:
+                    pass  # the reservation stays IN_FLIGHT, then UNKNOWN when its lease ends: still refused
+                finally:
+                    self.evidence_sink.record(failed)
                 raise
 
-            if idempotency_key is not None:
-                self.reservations.complete(idempotency_key, token=holder_token)  # before the record: a failed record write cannot free the key
-            success_metadata = dict(evidence.metadata)
-            success_metadata["execution_status"] = "SUCCEEDED"
-            if idempotency_key is not None:
-                success_metadata["idempotency_key"] = idempotency_key
-
-            evidence = EvidenceRecord(
-                record_id=evidence.record_id,
-                input_digest=evidence.input_digest,
-                prediction=evidence.prediction,
-                verification=evidence.verification,
-                capability=evidence.capability,
-                action=evidence.action,
-                decision=evidence.decision,
-                reasons=evidence.reasons,
-                metadata=success_metadata,
-                timestamp=evidence.timestamp,
-            )
-
-        self.evidence_sink.record(evidence)
+            evidence = succeeded
+            try:
+                if idempotency_key is not None:
+                    self.reservations.complete(idempotency_key, token=holder_token)  # before the record: a failed record write cannot free the key
+            finally:  # NR-1: and a failed complete() cannot lose the record
+                self.evidence_sink.record(evidence)
+        else:
+            self.evidence_sink.record(evidence)
 
         return WorkflowResult(
             observation=observation,

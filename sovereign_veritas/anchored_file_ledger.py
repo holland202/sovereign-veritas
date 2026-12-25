@@ -35,14 +35,14 @@ class AnchoredFileLedger(FileLedger):
         anchor_path: str | Path | None = None,
         lock_path: str | Path | None = None,
     ) -> None:
-        self._path = Path(path)
+        self._path = Path(path).absolute()  # NR-1: an executor that changes directory must not move the ledger
         self._anchor_path = (
-            Path(anchor_path)
+            Path(anchor_path).absolute()
             if anchor_path is not None
             else self._path.with_name(self._path.name + ".anchor")
         )
         self._lock_path = (
-            Path(lock_path)
+            Path(lock_path).absolute()
             if lock_path is not None
             else self._path.with_name(self._path.name + ".lock")
         )
