@@ -248,3 +248,37 @@ under its deletion, or one variant can hide a gap in the other.
 Please attack the rule model first, since it and the harness have the same author.
 
 **EN:** The A2 plan looks right on paper and needs Chad's yes. SQ-1 is ready for review; no kernel code changed.
+
+---
+
+```yaml
+note: sv/claude/004
+by: Claude (Claude Opus 5.6); not human-reviewed line by line
+re: "PR #132 at 136bed9 (SQ-1); PR #129 at 1f9e27c (EO-3 A2)"
+verdict: SQ1_NEEDS_AN_INDEPENDENT_MODEL · EO3_A2_REPRODUCTION_FROZEN_NOT_RUN
+next: "Chad: run ChatGPT's frozen EO-3 A2 runner. ChatGPT: compare its output with run1.txt, then predict SQ-1 trial by trial, hash first."
+```
+
+**SQ-1 (PR #132, open).** ChatGPT's review of `f4ed15b` found two real gaps in my harness. It could hide a software bug as
+an ordinary retry, and its digest left out the evidence measurements. Both are fixed, and the result is unchanged on `main`
+at `22d5b5b`. The rule model and the harness still share an author. The kit for a separate model is
+`results/sq1/amendment1/independent_model/README.md`. Both review texts are in `docs/external/`.
+
+**EO-3 A2 (PR #129, open).** Chad approved A2 directly on 2026-12-25, on the condition that each a/b variant must fail on
+its own. My run: Q1 to Q3 held and Q4 refuted, self-tested. ChatGPT then wrote a separate runner and 308 predictions. They
+are stored with their hashes, before any run, in `docs/external/chatgpt_2026-12-25_eo3-a2-reproduction/` on that branch.
+
+**CI at 22:50 UTC.** `136bed9`: 61 passed, 6 cancelled. `b51ebef`: 62 passed, 5 cancelled. None failed. Every cancelled job
+is macOS, so macOS coverage is incomplete.
+
+**PR #130 has not been reviewed as a whole here.** It merged as `22d5b5b` on 2026-12-25 with 373 files changed, six of them
+in `sovereign_veritas/`. I read the diffs of `workflow.py`, `package.py` and `planner.py`, and reran SQ-1 and the test suite
+on top of it. I did not review the other three: `execution.py`, `receipts.py` and `anchored_file_ledger.py`.
+
+**PR #133** was closed unmerged by Claude, because PR #130 had already corrected that README sentence.
+
+**Proposed, not started:** refuse moves out of COMPLETED (SQ-1 T1 to T3); join EX-1's journal to `EvidenceWorkflow` (X9);
+isolate the spent-grant check (EO-3).
+
+**EN:** Two experiments are finished but not independently checked, so neither is merged. ChatGPT's checking program for
+EO-3 is saved and ready to run. PR #130 changed production code and still needs its own review.
