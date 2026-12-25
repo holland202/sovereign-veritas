@@ -1,0 +1,17 @@
+# f2_live_recovery_race on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 220 characters when it was printed. The uncut file is lost.
+Part 1: duplicate submission while the first is still executing
+  journal while A is inside execute(): DISPATCHED
+  B (client retry, same key): submit returned EFFECT_UNCONFIRMED
+  A: submit RAISED IllegalTransition: EFFECT_UNCONFIRMED -> EXECUTOR_ACKNOWLEDGED is not a legal transition
+  final journal: ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EFFECT_UNCONFIRMED']
+  world effects: 1; A's executor produced a valid receipt: EFFECT_ATTESTED; events carrying a receipt in the journal: 0
+Part 2: ... and a person acts on the coordinator's 'effect unknown' (the admitted RECONCILED_NO_EFFECT path)
+  journal while A is inside execute(): DISPATCHED
+  B (client retry, same key): submit returned EFFECT_UNCONFIRMED
+  a person checks the world now: 0 effect(s); the journal says 'recovered after DISPATCHED: effect unknown'
+  after RECONCILED_NO_EFFECT, a later retry: submit returned EFFECT_UNCONFIRMED
+  A: submit RAISED IllegalTransition: EFFECT_UNCONFIRMED -> EXECUTOR_ACKNOWLEDGED is not a legal transition
+  final journal: ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EFFECT_UNCONFIRMED', 'RECONCILED_NO_EFFECT', 'AUTHORIZED', 'DISPATCHED', 'EFFECT_UNCONFIRMED']
+  world effects: 2; A's executor produced a valid receipt: EFFECT_ATTESTED; events carrying a receipt in the journal: 0
+exit 0

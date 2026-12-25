@@ -1,0 +1,13 @@
+(a) after 3 processes killed before publish, directory holds: ['.089302c4e64c5980f669c4fff79db2aa0cf44f81439229c8b4cda0e6efd8aeff.jsonl.tmp-8748-76e64927', '.089302c4e64c5980f669c4fff79db2aa0cf44f81439229c8b4cda0e6efd8aeff.jsonl.tmp-8749-266e081c', '.089302c4e64c5980f669c4fff79db2aa0cf44f81439229c8b4cda0e6efd8aeff.jsonl.tmp-8750-22100e36', '089302c4e64c5980f669c4fff79db2aa0cf44f81439229c8b4cda0e6efd8aeff.jsonl.lock']
+    a later reserve() still works: True | leftover temporary files: 3
+Traceback (most recent call last):
+  File "<copy>_out/pocs/f9_tmp_litter_and_empty_file.py", line 23, in <module>
+    print("(b) zero-length journal: events() ->", j.events(intent), "| state() ->", j.state(intent))
+                                                  ~~~~~~~~^^^^^^^^
+  File "<copy>/sovereign_veritas/execution.py", line 348, in events
+    return self._read(intent)
+           ~~~~~~~~~~^^^^^^^^
+  File "<copy>/sovereign_veritas/execution.py", line 359, in _read
+    raise JournalCorrupt(f"{intent[:12]}: the journal is empty (it is published with its first event)")
+sovereign_veritas.execution.JournalCorrupt: 6ba5737e394a: the journal is empty (it is published with its first event)
+exit 1

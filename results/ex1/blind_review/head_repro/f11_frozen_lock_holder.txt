@@ -1,0 +1,5 @@
+# f11_frozen_lock_holder on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 200 characters when it was printed. The uncut file is lost.
+B (another submit of the same intent) is still blocked after 5 s; its state: locks_lock_inode_wait
+A: DEFERRED | B: DEFERRED
+exit 0

@@ -1,0 +1,13 @@
+  before_reserve_publish                 kill: rc=1 fired=False | storage: rc=1 fired=False
+  after_reserve_publish                  kill: rc=1 fired=False | storage: rc=1 fired=False
+  after_authorize                        kill: rc=1 fired=False | storage: rc=1 fired=False
+  before_append:DISPATCHED               kill: rc=1 fired=False | storage: rc=1 fired=False
+  after_append:DISPATCHED                kill: rc=1 fired=False | storage: rc=1 fired=False
+  before_execute                         kill: rc=1 fired=False | storage: rc=1 fired=False
+  after_execute                          kill: rc=1 fired=False | storage: rc=1 fired=False
+  before_append:EXECUTOR_ACKNOWLEDGED    kill: rc=1 fired=False | storage: rc=1 fired=False
+  after_ack                              kill: rc=1 fired=False | storage: rc=1 fired=False
+  before_append:EFFECT_ATTESTED          kill: rc=1 fired=False | storage: rc=1 fired=False
+  after_attest                           kill: rc=1 fired=False | storage: rc=1 fired=False
+  after_atest                            kill: rc=0 fired=False | storage: rc=0 fired=False
+exit 0

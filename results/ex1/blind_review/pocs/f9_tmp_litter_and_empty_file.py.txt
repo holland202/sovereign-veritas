@@ -1,0 +1,27 @@
+"""F9 (Info): (a) a process killed between writing reserve()'s temporary file and os.link() leaves the temporary file
+behind forever (the `finally` that unlinks it does not run on os._exit; tests only simulate the crash with an exception);
+(b) events() reads an existing zero-length journal as a valid, empty history (state None) while reserve() calls the
+same file corrupt."""
+import json, os, subprocess, sys, tempfile
+from sovereign_veritas import execution as ex
+d = tempfile.mkdtemp(prefix="f9-")
+child = r'''
+import os, sys
+from sovereign_veritas import execution as ex
+def fault(p):
+    if p == "before_reserve_publish": os._exit(9)
+ex.ExecutionJournal(sys.argv[1], fault=fault).reserve("payments", "client:alice", "k", {"op": "t"}, "c")
+'''
+for _ in range(3):
+    subprocess.run([sys.executable, "-c", child, d])
+print("(a) after 3 processes killed before publish, directory holds:", sorted(os.listdir(d)))
+j = ex.ExecutionJournal(d)
+print("    a later reserve() still works:", j.reserve("payments", "client:alice", "k", {"op": "t"}, "c")[1],
+      "| leftover temporary files:", sum(".tmp-" in n for n in os.listdir(d)))
+intent = j.intent_id("payments", "client:bob", "k")
+j.path(intent).write_bytes(b"")
+print("(b) zero-length journal: events() ->", j.events(intent), "| state() ->", j.state(intent))
+try:
+    j.reserve("payments", "client:bob", "k", {"op": "t"}, "c")
+except ex.JournalCorrupt as exc:
+    print("    reserve() on the same file -> JournalCorrupt:", exc)

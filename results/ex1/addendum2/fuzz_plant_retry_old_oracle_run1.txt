@@ -1,0 +1,8 @@
+$ python3 tools/ex1_fuzz.py --plant retry-on-raise --old-i4
+ex1_fuzz | 2000 sequences (seed 20261007) | ops tried: {'raw': 204, 'submit': 1065, 'receipt': 288, 'replay': 104, 'reconcile': 218, 'tamper': 102}
+  VIOLATION in sequence 323: alarm: a valid receipt in REFUSED raised ReceiptContradictsRecord
+  minimized to 4 op(s) of the same class (alarm: a): [{"kind": "submit", "decision": "ALLOW", "executor": "raise_before", "observe": false}, {"kind": "reconcile"}, {"kind": "submit", "decision": "REFUSE", "executor": "ok", "observe": true}, {"kind": "receipt", "variant": "valid"}]
+  the minimized sequence reports: alarm: a valid receipt in REFUSED raised ReceiptContradictsRecord
+mode: PLANTED retry-on-raise (anti-vacuity) +old-i4
+VERDICT  violation found
+exit 1

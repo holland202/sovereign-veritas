@@ -1,0 +1,7 @@
+# f6_receipt_any_trusted_executor on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 220 characters when it was printed. The uncut file is lost.
+submit -> EFFECT_UNCONFIRMED | dispatched to: ['executor-1']
+receipt signed by executor-2 (never dispatched), executor_key_id='SHA256:not-a-real-key-id': (True, 'EFFECT_ATTESTED')
+accept_receipt -> EFFECT_ATTESTED
+journal: EFFECT_ATTESTED by receipt executor_id='executor-2', executor_key_id='SHA256:not-a-real-key-id'; the DISPATCHED context names no executor: ['attempt_id', 'authorization_digest', 'command_digest', 'record_id']
+exit 0

@@ -1,0 +1,8 @@
+# f7_reader_undeclared_exceptions on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 220 characters when it was printed. The uncut file is lost.
+NaN token in a line                        ValueError (NOT JournalCorrupt): Out of range float values are not JSON compliant: nan
+deeply nested line                         RecursionError (NOT JournalCorrupt): maximum recursion depth exceeded while decoding a JSON array
+digest-correct event with "to": [list]     TypeError (NOT JournalCorrupt): unhashable type: 'list'
+digest-correct RESERVED missing 3 fields   events() -> ['RESERVED'] (read as valid)
+   coordinator.submit -> KeyError (NOT JournalCorrupt/IllegalTransition): 'attempt_id'
+exit 0

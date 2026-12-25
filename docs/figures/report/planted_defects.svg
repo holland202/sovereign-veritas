@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 452" width="760" height="452" role="img" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif"><title>How many planted defects does each check catch?</title><desc>Meter list of planted defects caught by each instrument.</desc><rect x="0.5" y="0.5" width="759" height="451" rx="10" fill="#ffffff" stroke="#dedede"/><text x="24.0" y="34.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600">How many planted defects does each check catch?</text>
+<text x="24.0" y="54.0" font-size="13" fill="#666666" text-anchor="start">Each row breaks the code on purpose and asks whether the check notices. The full track is every defect</text>
+<text x="24.0" y="74.0" font-size="13" fill="#666666" text-anchor="start">planted.</text>
+<text x="24.0" y="104.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">Tests and dedicated instruments</text>
+<text x="24.0" y="126.0" font-size="13" fill="#191919" text-anchor="start">Verifier guards removed, whole test suite</text>
+<rect x="350.0" y="116.0" width="282.0" height="12.0" fill="#e3effd" rx="4"/>
+<path d="M350.0 116.0h278.0q4.0 0 4.0 4.0v4.0q0 4.0 -4.0 4.0h-278.0z" fill="#257de0"/>
+<text x="646.0" y="126.0" font-size="13" fill="#191919" text-anchor="start">29 of 29</text>
+<text x="24.0" y="151.0" font-size="13" fill="#191919" text-anchor="start">Gate bugs, gate_constraint.py</text>
+<rect x="350.0" y="141.0" width="282.0" height="12.0" fill="#e3effd" rx="4"/>
+<path d="M350.0 141.0h278.0q4.0 0 4.0 4.0v4.0q0 4.0 -4.0 4.0h-278.0z" fill="#257de0"/>
+<text x="646.0" y="151.0" font-size="13" fill="#191919" text-anchor="start">19 of 19</text>
+<text x="24.0" y="176.0" font-size="13" fill="#191919" text-anchor="start">Signed-consumer mutants (P-001)</text>
+<rect x="350.0" y="166.0" width="282.0" height="12.0" fill="#e3effd" rx="4"/>
+<path d="M350.0 166.0h278.0q4.0 0 4.0 4.0v4.0q0 4.0 -4.0 4.0h-278.0z" fill="#257de0"/>
+<text x="646.0" y="176.0" font-size="13" fill="#191919" text-anchor="start">3 of 3</text>
+<text x="24.0" y="201.0" font-size="13" fill="#191919" text-anchor="start">Effect-observer mutants (EO-2)</text>
+<rect x="350.0" y="191.0" width="282.0" height="12.0" fill="#e3effd" rx="4"/>
+<path d="M350.0 191.0h278.0q4.0 0 4.0 4.0v4.0q0 4.0 -4.0 4.0h-278.0z" fill="#257de0"/>
+<text x="646.0" y="201.0" font-size="13" fill="#191919" text-anchor="start">7 of 7</text>
+<text x="24.0" y="226.0" font-size="13" fill="#191919" text-anchor="start">Execution-journal mutants, EX-1 tests</text>
+<rect x="350.0" y="216.0" width="282.0" height="12.0" fill="#e3effd" rx="4"/>
+<path d="M350.0 216.0h274.2q4.0 0 4.0 4.0v4.0q0 4.0 -4.0 4.0h-274.2z" fill="#257de0"/>
+<text x="646.0" y="226.0" font-size="13" fill="#191919" text-anchor="start">73 of 74</text>
+<text x="24.0" y="251.0" font-size="13" fill="#191919" text-anchor="start">Kernel mutants (BT-001), whole test suite</text>
+<rect x="350.0" y="241.0" width="282.0" height="12.0" fill="#e3effd" rx="4"/>
+<path d="M350.0 241.0h238.4q4.0 0 4.0 4.0v4.0q0 4.0 -4.0 4.0h-238.4z" fill="#257de0"/>
+<text x="646.0" y="251.0" font-size="13" fill="#191919" text-anchor="start">300 of 349</text>
+<text x="24.0" y="284.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">The 4,690 contract vectors alone</text>
+<text x="24.0" y="306.0" font-size="13" fill="#191919" text-anchor="start">Contract rules removed</text>
+<rect x="350.0" y="296.0" width="282.0" height="12.0" fill="#e3effd" rx="4"/>
+<path d="M350.0 296.0h265.7q4.0 0 4.0 4.0v4.0q0 4.0 -4.0 4.0h-265.7z" fill="#257de0"/>
+<text x="646.0" y="306.0" font-size="13" fill="#191919" text-anchor="start">22 of 23</text>
+<text x="24.0" y="331.0" font-size="13" fill="#191919" text-anchor="start">The same kernel mutants (BT-001)</text>
+<rect x="350.0" y="321.0" width="282.0" height="12.0" fill="#e3effd" rx="4"/>
+<path d="M350.0 321.0h87.3q4.0 0 4.0 4.0v4.0q0 4.0 -4.0 4.0h-87.3z" fill="#257de0"/>
+<text x="646.0" y="331.0" font-size="13" fill="#191919" text-anchor="start">113 of 349</text>
+<text x="24.0" y="356.0" font-size="13" fill="#191919" text-anchor="start">Wrong variants of a Rust port</text>
+<rect x="350.0" y="346.0" width="282.0" height="12.0" fill="#e3effd" rx="4"/>
+<path d="M350.0 346.0h31.2q4.0 0 4.0 4.0v4.0q0 4.0 -4.0 4.0h-31.2z" fill="#257de0"/>
+<text x="646.0" y="356.0" font-size="13" fill="#191919" text-anchor="start">1 of 8</text>
+<text x="24.0" y="404.0" font-size="11" fill="#666666" text-anchor="start">Measured; self-tested (same author wrote code, defects and checks). GitHub CI at b200eb0, 2026-12-25; BT-001 2026-10-22;</text>
+<text x="24.0" y="419.0" font-size="11" fill="#666666" text-anchor="start">EX-1 2026-12-25; Rust variants 2026-10-07. One contract rule is unreachable and one EX-1 mutant is equivalent. A caught</text>
+<text x="24.0" y="434.0" font-size="11" fill="#666666" text-anchor="start">defect shows the check can fail, not that the code is secure.</text></svg>

@@ -1,0 +1,34 @@
+"""D1: two module-docstring claims checked against the code.
+(a) receipts.py: "Only an independent observation (EffectObserver in execution.py) can move an intent past
+    EFFECT_ATTESTED." -- there is no EffectObserver in execution.py, and EFFECT_ATTESTED -> FINALIZED is accepted from a
+    declared "human:" actor with any basis and no observation.
+(b) prereg: EFFECT_DISPUTED means "a receipt that says yes, an observer that says no"; the table also allows
+    EFFECT_UNCONFIRMED -> EFFECT_DISPUTED, where no receipt said yes."""
+import tempfile
+from sovereign_veritas import execution as ex
+from sovereign_veritas.receipts import BINDING, SCHEMA
+
+print("(a) 'EffectObserver' defined in execution.py:", hasattr(ex, "EffectObserver"))
+def verify(r, ctx):
+    ok = r.get("signature") == "ok" and all(r.get(k) == ctx.get(k) for k in BINDING)
+    return ok, ex.ATTESTED if ok else ex.UNCONFIRMED, []
+class E:
+    def execute(self, c, ctx):
+        return {"schema": SCHEMA, "receipt_id": "r", "executor_id": "e", "executor_key_id": "k", "effect_type": "t",
+                "effect_result": "ATTESTED", "effect_reference": "x", "observed_at": None, "prior_receipt_digest": None,
+                "signature": "ok", **{k: ctx[k] for k in BINDING}}
+co = ex.ExecutionCoordinator(ex.ExecutionJournal(tempfile.mkdtemp()), decide=lambda c: ("ALLOW", []), executor=E(), verify=verify)
+args = ("payments", "client:alice", "k", {"op": "t"}, "sha256:auth")
+print("    submit ->", co.submit(*args))
+intent = co.j.intent_id(*args[:3])
+co.j.append(intent, ex.FINALIZED, "human:anyone", {"basis": "the executor said so"})
+print("    after append(FINALIZED, actor='human:anyone', basis='the executor said so'):", co.j.state(intent),
+      "| observer ever ran: False")
+class N:
+    def execute(self, c, ctx): return None
+co2 = ex.ExecutionCoordinator(ex.ExecutionJournal(tempfile.mkdtemp()), decide=lambda c: ("ALLOW", []), executor=N(), verify=verify)
+print("(b) submit with no receipt ->", co2.submit(*args))
+intent = co2.j.intent_id(*args[:3])
+co2.j.append(intent, ex.DISPUTED, "observer:x", {"basis": "saw nothing"})
+print("    EFFECT_UNCONFIRMED -> EFFECT_DISPUTED accepted with no receipt in the journal:", co2.j.state(intent),
+      "| receipts in journal:", sum("receipt" in e["detail"] for e in co2.j.events(intent)))

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import os
 from typing import Any, Iterable
 
@@ -124,6 +125,10 @@ def build_package(
         for name in registry_names:
             cap = capability_registry.get(name)
             snapshot[name] = None if cap is None else cap.to_dict()
+        # A package must not carry a capability its own registry snapshot contradicts (docs/CUSTODY_RESULTS.md, R3):
+        # the Gate decided on gate_inputs.capability while the snapshot recorded a different, e.g. revoked, entry.
+        if capability is not None and capability.name in snapshot and snapshot[capability.name] != capability.to_dict():
+            raise ValueError(f"capability {capability.name!r} differs from its entry in the registry snapshot")
     package: dict[str, Any] = {
         "schema": SCHEMA,
         "contract": dict(CONTRACT),
@@ -148,7 +153,11 @@ def build_package(
                      "reasons": list(decision_record.reasons)},
         "known_limitations": limitations,
     }
-    canonical_json(package)  # fail here, not in the verifier, if anything is not JSON
+    # Fail here, not in the verifier, if anything is not JSON. canonical_json alone does not: it emits Python's
+    # NaN/Infinity literals, which tools/verify_package.py refuses (COULD NOT LOOK). allow_nan=False makes the
+    # producer refuse what its own verifier cannot read. Record digests and the Gate are unchanged.
+    json.dumps(package, allow_nan=False)
+    canonical_json(package)
     package["package_sha256"] = package_digest(package)
     return package
 

@@ -1,0 +1,20 @@
+"""I-2b: do the 11 registered campaign fault points actually fire? Re-runs the campaign's own CHILD per point and reads
+the exit status the campaign discards (9 = os._exit at the point; for 'storage', the OSError message on stderr)."""
+import importlib.util, json, os, subprocess, sys, tempfile
+TARGET = "/home/user/review_ex1"
+spec = importlib.util.spec_from_file_location("camp", os.path.join(TARGET, "tools/ex1_campaign.py"))
+camp = importlib.util.module_from_spec(spec); spec.loader.exec_module(camp)
+tmp = tempfile.mkdtemp(prefix="i2b-")
+key, signers = camp.keys(tmp)
+for point in camp.POINTS + ["after_atest"]:
+    res = []
+    for fault in camp.FAULTS:
+        d = tempfile.mkdtemp(dir=tmp)
+        cfg = {"root": TARGET, "journal": os.path.join(d, "journal"), "world": os.path.join(d, "world.jsonl"),
+               "key_path": key, "signers": signers, "key": "invoice-7", "point": point, "fault": fault, "sabotage": False,
+               "marker": os.path.join(d, "fired")}  # ADAPTED: the campaign's child now writes a marker
+        p = subprocess.run([sys.executable, "-c", camp.CHILD, json.dumps(cfg)], capture_output=True, text=True, cwd=TARGET,
+                           env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        fired = p.returncode == 9 if fault == "kill" else ("injected storage failure at " + point) in p.stderr
+        res.append(f"{fault}: rc={p.returncode} fired={fired}")
+    print(f"  {point:<38} " + " | ".join(res))

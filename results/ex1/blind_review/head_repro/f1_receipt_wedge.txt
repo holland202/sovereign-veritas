@@ -1,0 +1,36 @@
+# f1_receipt_wedge on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 220 characters when it was printed. The uncut file is lost.
+--- variant A: signature has one non-ASCII char
+  submit #1: RAISED UnicodeEncodeError: "'ascii' codec can't encode character '\\xe9' in position 314: ordinal n"
+  journal state now: EXECUTOR_ACKNOWLEDGED; world effects: 1
+  submit #2 (restart -> recover): RAISED UnicodeEncodeError: "'ascii' codec can't encode character '\\xe9' in position 314: ordinal n"
+  submit #3 (restart -> recover): RAISED UnicodeEncodeError: "'ascii' codec can't encode character '\\xe9' in position 314: ordinal n"
+  submit #4 (restart -> recover): RAISED UnicodeEncodeError: "'ascii' codec can't encode character '\\xe9' in position 314: ordinal n"
+  recover(): RAISED UnicodeEncodeError: "'ascii' codec can't encode character '\\xe9' in position 314: ordinal n"
+  accept_receipt(any receipt; early return): returned 'EXECUTOR_ACKNOWLEDGED'
+  reconcile_no_effect(human): RAISED IllegalTransition: 'EXECUTOR_ACKNOWLEDGED -> RECONCILED_NO_EFFECT is not a legal transitio'
+  journal state still: EXECUTOR_ACKNOWLEDGED
+  after a DIRECT ExecutionJournal.append(EFFECT_UNCONFIRMED): EFFECT_UNCONFIRMED
+--- variant B: executor_id contains NUL
+  submit #1: RAISED ValueError: 'embedded null byte'
+  journal state now: EXECUTOR_ACKNOWLEDGED; world effects: 1
+  submit #2 (restart -> recover): RAISED ValueError: 'embedded null byte'
+  submit #3 (restart -> recover): RAISED ValueError: 'embedded null byte'
+  submit #4 (restart -> recover): RAISED ValueError: 'embedded null byte'
+  recover(): RAISED ValueError: 'embedded null byte'
+  accept_receipt(any receipt; early return): returned 'EXECUTOR_ACKNOWLEDGED'
+  reconcile_no_effect(human): RAISED IllegalTransition: 'EXECUTOR_ACKNOWLEDGED -> RECONCILED_NO_EFFECT is not a legal transitio'
+  journal state still: EXECUTOR_ACKNOWLEDGED
+  after a DIRECT ExecutionJournal.append(EFFECT_UNCONFIRMED): EFFECT_UNCONFIRMED
+--- variant C: executor_id of 200 000 characters (E2BIG -> SignatureUnavailable)
+  submit #1: RAISED SignatureUnavailable: "[Errno 7] Argument list too long: '/usr/bin/ssh-keygen'"
+  journal state now: EXECUTOR_ACKNOWLEDGED; world effects: 1
+  submit #2 (restart -> recover): RAISED SignatureUnavailable: "[Errno 7] Argument list too long: '/usr/bin/ssh-keygen'"
+  submit #3 (restart -> recover): RAISED SignatureUnavailable: "[Errno 7] Argument list too long: '/usr/bin/ssh-keygen'"
+  submit #4 (restart -> recover): RAISED SignatureUnavailable: "[Errno 7] Argument list too long: '/usr/bin/ssh-keygen'"
+  recover(): RAISED SignatureUnavailable: "[Errno 7] Argument list too long: '/usr/bin/ssh-keygen'"
+  accept_receipt(any receipt; early return): returned 'EXECUTOR_ACKNOWLEDGED'
+  reconcile_no_effect(human): RAISED IllegalTransition: 'EXECUTOR_ACKNOWLEDGED -> RECONCILED_NO_EFFECT is not a legal transitio'
+  journal state still: EXECUTOR_ACKNOWLEDGED
+  after a DIRECT ExecutionJournal.append(EFFECT_UNCONFIRMED): EFFECT_UNCONFIRMED
+exit 0

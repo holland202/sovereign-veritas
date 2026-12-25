@@ -1,0 +1,6 @@
+# f8_noncanonical_and_duplicate_keys (adapted) on before_230f3e4
+(a) reader says: valid
+(a) re-serialized (spaces, reversed keys, \u-escapes, CRLF): bytes changed=True, read as valid=True
+(b) duplicate keys: events() accepts the file; Python (last wins) reads ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EFFECT_UNCONFIRMED']
+    the same bytes read by a first-wins JSON parser: ['RESERVED', 'AUTHORIZED', 'REFUSED', 'EFFECT_UNCONFIRMED']
+exit 0

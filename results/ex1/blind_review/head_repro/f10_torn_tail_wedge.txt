@@ -1,0 +1,7 @@
+# f10_torn_tail_wedge on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 200 characters when it was printed. The uncut file is lost.
+killed mid-write of DISPATCHED: effects so far=0; three restarts -> ['JournalCorrupt', 'JournalCorrupt', 'JournalCorrupt']; executor calls=0
+   after dropping the torn tail: state AUTHORIZED -> submit -> EFFECT_UNCONFIRMED; total effects 1
+killed mid-write of EXECUTOR_ACKNOWLEDGED: effects so far=1; three restarts -> ['JournalCorrupt', 'JournalCorrupt', 'JournalCorrupt']; executor calls=0
+   after dropping the torn tail: state DISPATCHED -> submit -> EFFECT_UNCONFIRMED; total effects 1
+exit 0

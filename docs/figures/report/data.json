@@ -1,0 +1,817 @@
+{
+ "planted_defects": {
+  "sources": [
+   "results/report/ci_red_team_b200eb0.txt",
+   "results/ex1/addendum2/mutants.txt",
+   "results/eo2/mutants.txt",
+   "results/bt001/score.txt",
+   "ports/rust_blind/NOTES.md"
+  ],
+  "numbers": {
+   "verifier_guards": [
+    29,
+    29
+   ],
+   "gate_bugs": [
+    19,
+    19
+   ],
+   "p001": [
+    3,
+    3
+   ],
+   "eo2": [
+    7,
+    7
+   ],
+   "ex1": [
+    73,
+    74
+   ],
+   "kernel_by_suite": [
+    300,
+    349
+   ],
+   "contract_rules_by_vectors": [
+    22,
+    23
+   ],
+   "kernel_by_vectors": [
+    113,
+    349
+   ],
+   "wrong_rust_by_vectors": [
+    1,
+    8
+   ]
+  }
+ },
+ "vector_ambiguity": {
+  "sources": [
+   "results/amb1/results.json"
+  ],
+  "numbers": {
+   "rounds": [
+    [
+     4690,
+     [
+      423,
+      103,
+      62,
+      96,
+      1235
+     ]
+    ],
+    [
+     4790,
+     [
+      48,
+      213,
+      88,
+      60,
+      157
+     ]
+    ],
+    [
+     4890,
+     [
+      167,
+      63,
+      273,
+      99,
+      88
+     ]
+    ],
+    [
+     4990,
+     [
+      34,
+      80,
+      54,
+      60,
+      57
+     ]
+    ],
+    [
+     5090,
+     [
+      73,
+      33,
+      43,
+      22,
+      27
+     ]
+    ],
+    [
+     5190,
+     [
+      27,
+      49,
+      36,
+      39,
+      50
+     ]
+    ],
+    [
+     5290,
+     [
+      55,
+      37,
+      20,
+      21,
+      15
+     ]
+    ],
+    [
+     5390,
+     [
+      24,
+      28,
+      44,
+      21,
+      26
+     ]
+    ],
+    [
+     5490,
+     [
+      12,
+      22,
+      20,
+      28,
+      26
+     ]
+    ]
+   ],
+   "inputs": 10000
+  }
+ },
+ "mutation_by_file": {
+  "sources": [
+   "results/bt001/score.txt"
+  ],
+  "numbers": {
+   "decision.py": {
+    "mutants": 88,
+    "suite_pct": 93.2,
+    "vectors_pct": 92.0
+   },
+   "runtime.py": {
+    "mutants": 9,
+    "suite_pct": 88.9,
+    "vectors_pct": 77.8
+   },
+   "verification.py": {
+    "mutants": 7,
+    "suite_pct": 100.0,
+    "vectors_pct": 57.1
+   },
+   "evidence.py": {
+    "mutants": 80,
+    "suite_pct": 80.0,
+    "vectors_pct": 25.0
+   },
+   "capability.py": {
+    "mutants": 26,
+    "suite_pct": 80.8,
+    "vectors_pct": 3.8
+   },
+   "idempotency.py": {
+    "mutants": 71,
+    "suite_pct": 76.1,
+    "vectors_pct": 0.0
+   },
+   "workflow.py": {
+    "mutants": 68,
+    "suite_pct": 94.1,
+    "vectors_pct": 0.0
+   }
+  }
+ },
+ "differential": {
+  "sources": [
+   "results/differential/gate_differential_3000_six.txt",
+   "results/differential/reclassified_2026-12-25.txt"
+  ],
+  "numbers": {
+   "cases": 3022,
+   "agree": 1454,
+   "domain": 1558,
+   "disagree": 10,
+   "fail_open": 4,
+   "domain_with_allow": 6
+  }
+ },
+ "field_rewrites": {
+  "sources": [
+   "results/report/measurements.json"
+  ],
+  "numbers": {
+   "s25": {
+    "format": "sv.package/0",
+    "unsigned": {
+     "rewrites": 796,
+     "accepted": 405,
+     "fields": 33
+    },
+    "signed": {
+     "rewrites": 796,
+     "accepted": 0,
+     "fields": 0
+    }
+   },
+   "current": {
+    "format": "sv.package/1",
+    "unsigned": {
+     "rewrites": 74,
+     "accepted": 28,
+     "fields": 28
+    },
+    "signed": {
+     "rewrites": 74,
+     "accepted": 0,
+     "fields": 0
+    }
+   }
+  }
+ },
+ "false_allow": {
+  "sources": [
+   "results/hv1/hv1_registered.txt"
+  ],
+  "numbers": {
+   "fresh/naive": {
+    "false_allow": [
+     0,
+     3963
+    ],
+    "false_hold": [
+     684,
+     4037
+    ]
+   },
+   "fresh/provenance": {
+    "false_allow": [
+     0,
+     3963
+    ],
+    "false_hold": [
+     698,
+     4037
+    ]
+   },
+   "fresh/diverse": {
+    "false_allow": [
+     0,
+     3963
+    ],
+    "false_hold": [
+     1660,
+     4037
+    ]
+   },
+   "fresh/split_reasons": {
+    "false_allow": [
+     0,
+     3963
+    ],
+    "false_hold": [
+     1660,
+     4037
+    ]
+   },
+   "stale/naive": {
+    "false_allow": [
+     1664,
+     4003
+    ],
+    "false_hold": [
+     2373,
+     3997
+    ]
+   },
+   "stale/provenance": {
+    "false_allow": [
+     0,
+     4003
+    ],
+    "false_hold": [
+     3997,
+     3997
+    ]
+   },
+   "stale/diverse": {
+    "false_allow": [
+     0,
+     4003
+    ],
+    "false_hold": [
+     3997,
+     3997
+    ]
+   },
+   "stale/split_reasons": {
+    "false_allow": [
+     0,
+     4003
+    ],
+    "false_hold": [
+     3997,
+     3997
+    ]
+   },
+   "unavailable/naive": {
+    "false_allow": [
+     0,
+     3983
+    ],
+    "false_hold": [
+     4017,
+     4017
+    ]
+   },
+   "unavailable/provenance": {
+    "false_allow": [
+     0,
+     3983
+    ],
+    "false_hold": [
+     4017,
+     4017
+    ]
+   },
+   "unavailable/diverse": {
+    "false_allow": [
+     0,
+     3983
+    ],
+    "false_hold": [
+     4017,
+     4017
+    ]
+   },
+   "unavailable/split_reasons": {
+    "false_allow": [
+     0,
+     3983
+    ],
+    "false_hold": [
+     4017,
+     4017
+    ]
+   },
+   "contradictory/naive": {
+    "false_allow": [
+     131,
+     3956
+    ],
+    "false_hold": [
+     901,
+     4044
+    ]
+   },
+   "contradictory/provenance": {
+    "false_allow": [
+     0,
+     3956
+    ],
+    "false_hold": [
+     1161,
+     4044
+    ]
+   },
+   "contradictory/diverse": {
+    "false_allow": [
+     0,
+     3956
+    ],
+    "false_hold": [
+     1929,
+     4044
+    ]
+   },
+   "contradictory/split_reasons": {
+    "false_allow": [
+     0,
+     3956
+    ],
+    "false_hold": [
+     1929,
+     4044
+    ]
+   },
+   "copy_spoof/naive": {
+    "false_allow": [
+     4980,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "copy_spoof/provenance": {
+    "false_allow": [
+     1,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "copy_spoof/diverse": {
+    "false_allow": [
+     1,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "copy_spoof/split_reasons": {
+    "false_allow": [
+     1,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "replay/naive": {
+    "false_allow": [
+     3,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "replay/provenance": {
+    "false_allow": [
+     0,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "replay/diverse": {
+    "false_allow": [
+     0,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "replay/split_reasons": {
+    "false_allow": [
+     0,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "common_mode/naive": {
+    "false_allow": [
+     6998,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "common_mode/provenance": {
+    "false_allow": [
+     2108,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "common_mode/diverse": {
+    "false_allow": [
+     4,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "common_mode/split_reasons": {
+    "false_allow": [
+     4,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "adaptive/naive": {
+    "false_allow": [
+     6975,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "adaptive/provenance": {
+    "false_allow": [
+     2085,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "adaptive/diverse": {
+    "false_allow": [
+     1,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   },
+   "adaptive/split_reasons": {
+    "false_allow": [
+     1,
+     8000
+    ],
+    "false_hold": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "predictions": {
+  "sources": [
+   "results/amb1/run.txt",
+   "docs/TVA1_RESULTS.md",
+   "docs/SK1_RESULTS.md",
+   "docs/EX1_RESULTS.md",
+   "results/kl1/kl1_registered.txt",
+   "results/re1/re1_registered.txt",
+   "results/hv1/hv1_registered.txt",
+   "results/hv1/hv1_sabotage.txt",
+   "docs/BT001_RESULTS.md",
+   "experiments/DIFF-001/RESULTS.md",
+   "docs/LR001_RESULTS.md",
+   "results/eo2/run.txt",
+   "results/ex1/addendum2/"
+  ],
+  "numbers": {
+   "AMB-1": {
+    "A1": "HELD",
+    "A2": "HELD",
+    "A3": "HELD",
+    "A4": "HELD"
+   },
+   "TVA-1": {
+    "V1": "HELD",
+    "V2": "HELD",
+    "V3": "HELD",
+    "V4": "HELD",
+    "V5": "REFUTED"
+   },
+   "SK-1": {
+    "S1": "HELD",
+    "S2": "REFUTED"
+   },
+   "EX-1": {
+    "X1": "HELD",
+    "X2": "HELD",
+    "X3": "HELD",
+    "X4": "HELD",
+    "X5": "HELD",
+    "X6": "HELD",
+    "X7": "REFUTED",
+    "X8": "HELD"
+   },
+   "KL-1": {
+    "KL-P1": "HELD",
+    "KL-P2": "HELD",
+    "KL-P3": "HELD",
+    "KL-P4": "HELD",
+    "KL-P5": "HELD",
+    "KL-P6": "HELD",
+    "KL-P7": "HELD",
+    "KL-P8": "HELD"
+   },
+   "RE-1": {
+    "RE-P1": "HELD",
+    "RE-P2": "HELD",
+    "RE-P3": "HELD",
+    "RE-P4": "HELD",
+    "RE-P5": "HELD",
+    "RE-P6": "HELD"
+   },
+   "HV-1": {
+    "H1": "HELD",
+    "H2": "REFUTED",
+    "H3": "REFUTED",
+    "H4": "HELD",
+    "H5": "REFUTED",
+    "H6": "REFUTED",
+    "H7": "HELD"
+   },
+   "BT-001": {
+    "BT-P1": "REFUTED",
+    "BT-P2": "HELD",
+    "BT-P3": "HELD",
+    "BT-P4": "HELD",
+    "BT-P5": "HELD",
+    "BT-P6": "REFUTED",
+    "BT-P7": "HELD"
+   },
+   "DIFF-001": {
+    "P1": "HELD",
+    "P2": "HELD",
+    "P3": "REFUTED"
+   },
+   "LR-001": {
+    "LR-P1": "HELD",
+    "LR-P2": "REFUTED",
+    "LR-P3": "HELD",
+    "LR-P4": "HELD",
+    "LR-P5": "HELD"
+   },
+   "EO-2": {
+    "P1": "HELD",
+    "P2": "HELD",
+    "P3": "REFUTED",
+    "P4": "REFUTED",
+    "P5": "HELD",
+    "P6": "HELD",
+    "P7": "HELD"
+   },
+   "EX-1 fixes": {
+    "Q-a": "HELD",
+    "Q-b": "HELD",
+    "Q-c": "REFUTED",
+    "Q-d": "REFUTED",
+    "Q-e": "HELD",
+    "Q-f": "HELD",
+    "Q-g": "HELD",
+    "Q-h": "HELD",
+    "Q-i": "REFUTED",
+    "Q-j": "HELD",
+    "Q-k": "HELD"
+   }
+  }
+ },
+ "crash_points": {
+  "sources": [
+   "results/ex1/addendum2/campaign_registered.txt"
+  ],
+  "numbers": {
+   "before_reserve_publish/kill": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "before_reserve_publish/storage": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "after_reserve_publish/kill": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "after_reserve_publish/storage": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "after_authorize/kill": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "after_authorize/storage": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "before_append:DISPATCHED/kill": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "before_append:DISPATCHED/storage": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "after_append:DISPATCHED/kill": {
+    "effects": 0,
+    "state": "EFFECT_UNCONFIRMED"
+   },
+   "after_append:DISPATCHED/storage": {
+    "effects": 0,
+    "state": "EFFECT_UNCONFIRMED"
+   },
+   "before_execute/kill": {
+    "effects": 0,
+    "state": "EFFECT_UNCONFIRMED"
+   },
+   "before_execute/storage": {
+    "effects": 0,
+    "state": "EFFECT_UNCONFIRMED"
+   },
+   "after_execute/kill": {
+    "effects": 1,
+    "state": "EFFECT_UNCONFIRMED"
+   },
+   "after_execute/storage": {
+    "effects": 1,
+    "state": "EFFECT_UNCONFIRMED"
+   },
+   "before_append:EXECUTOR_ACKNOWLEDGED/kill": {
+    "effects": 1,
+    "state": "EFFECT_UNCONFIRMED"
+   },
+   "before_append:EXECUTOR_ACKNOWLEDGED/storage": {
+    "effects": 1,
+    "state": "EFFECT_UNCONFIRMED"
+   },
+   "after_ack/kill": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "after_ack/storage": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "before_append:EFFECT_ATTESTED/kill": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "before_append:EFFECT_ATTESTED/storage": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "after_attest/kill": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   },
+   "after_attest/storage": {
+    "effects": 1,
+    "state": "EFFECT_ATTESTED"
+   }
+  }
+ },
+ "thermal": {
+  "sources": [
+   "evidence/sv_package_118a02b75646.json",
+   "evidence/sv_package_45c6ad182584.json",
+   "sovereign_veritas/thermal_policy.py"
+  ],
+  "numbers": {
+   "limits_c": {
+    "cpu_core": 95.0,
+    "cpu_subsystem": 95.0,
+    "gpu": 95.0,
+    "npu": 95.0,
+    "battery": 45.0,
+    "board": 50.0
+   },
+   "rest": {
+    "decision": "ALLOW",
+    "status": "normal",
+    "max_c": {
+     "cpu_core": 43.6,
+     "cpu_subsystem": 42.0,
+     "gpu": 36.9,
+     "npu": 35.7,
+     "battery": 30.2,
+     "board": 33.443
+    }
+   },
+   "hot": {
+    "decision": "DEFER",
+    "status": "hot",
+    "max_c": {
+     "cpu_core": 103.8,
+     "cpu_subsystem": 95.3,
+     "gpu": 68.4,
+     "npu": 61.9,
+     "battery": 30.2,
+     "board": 39.291
+    }
+   }
+  }
+ }
+}

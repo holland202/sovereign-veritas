@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 509" width="760" height="509" role="img" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif"><title>Registered predictions, and the ones that failed</title><desc>Unit chart of registered predictions held and refuted per experiment.</desc><rect x="0.5" y="0.5" width="759" height="508" rx="10" fill="#ffffff" stroke="#dedede"/><text x="24.0" y="34.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Registered predictions, and the ones that failed</text>
+<text x="24.0" y="54.0" font-size="13" fill="#666666" text-anchor="start">One square per prediction, in the order of the experiments. A held prediction can confirm a defect, so</text>
+<text x="24.0" y="74.0" font-size="13" fill="#666666" text-anchor="start">this is a record, not a score.</text>
+<rect x="24.0" y="88.0" width="12.0" height="12.0" fill="#257de0" rx="3"/>
+<text x="42.0" y="98.0" font-size="12" fill="#666666" text-anchor="start">Held in the registered run</text>
+<rect x="238.2" y="88.0" width="12.0" height="12.0" fill="#f47230" rx="3"/>
+<text x="256.2" y="98.0" font-size="12" fill="#666666" text-anchor="start">Refuted in the registered run</text>
+<text x="24.0" y="126.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">AMB-1</text>
+<text x="110.0" y="126.0" font-size="13" fill="#666666" text-anchor="start">are the vectors enough?</text>
+<rect x="312.0" y="113.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="332.0" y="113.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="352.0" y="113.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="372.0" y="113.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<text x="550.0" y="126.0" font-size="12" fill="#666666" text-anchor="start">none refuted</text>
+<text x="24.0" y="153.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">TVA-1</text>
+<text x="110.0" y="153.0" font-size="13" fill="#666666" text-anchor="start">test-vacuity audit</text>
+<rect x="312.0" y="140.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="332.0" y="140.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="352.0" y="140.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="372.0" y="140.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="392.0" y="140.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<text x="550.0" y="153.0" font-size="12" fill="#191919" text-anchor="start">refuted: V5</text>
+<text x="24.0" y="180.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">SK-1</text>
+<text x="110.0" y="180.0" font-size="13" fill="#666666" text-anchor="start">does a skill help an agent?</text>
+<rect x="312.0" y="167.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="332.0" y="167.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<text x="550.0" y="180.0" font-size="12" fill="#191919" text-anchor="start">refuted: S2</text>
+<text x="24.0" y="207.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">EX-1</text>
+<text x="110.0" y="207.0" font-size="13" fill="#666666" text-anchor="start">write-ahead execution journal</text>
+<rect x="312.0" y="194.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="332.0" y="194.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="352.0" y="194.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="372.0" y="194.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="392.0" y="194.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="412.0" y="194.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="432.0" y="194.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="452.0" y="194.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<text x="550.0" y="207.0" font-size="12" fill="#191919" text-anchor="start">refuted: X7</text>
+<text x="24.0" y="234.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">KL-1</text>
+<text x="110.0" y="234.0" font-size="13" fill="#666666" text-anchor="start">key lifecycle</text>
+<rect x="312.0" y="221.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="332.0" y="221.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="352.0" y="221.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="372.0" y="221.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="392.0" y="221.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="412.0" y="221.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="432.0" y="221.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="452.0" y="221.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<text x="550.0" y="234.0" font-size="12" fill="#666666" text-anchor="start">none refuted</text>
+<text x="24.0" y="261.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">RE-1</text>
+<text x="110.0" y="261.0" font-size="13" fill="#666666" text-anchor="start">resource exhaustion</text>
+<rect x="312.0" y="248.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="332.0" y="248.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="352.0" y="248.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="372.0" y="248.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="392.0" y="248.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="412.0" y="248.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<text x="550.0" y="261.0" font-size="12" fill="#666666" text-anchor="start">none refuted</text>
+<text x="24.0" y="288.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">HV-1</text>
+<text x="110.0" y="288.0" font-size="13" fill="#666666" text-anchor="start">adapters under spoofing</text>
+<rect x="312.0" y="275.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="332.0" y="275.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="352.0" y="275.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="372.0" y="275.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="392.0" y="275.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="412.0" y="275.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="432.0" y="275.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<text x="550.0" y="288.0" font-size="12" fill="#191919" text-anchor="start">refuted: H2, H3, H5, H6</text>
+<text x="24.0" y="315.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">BT-001</text>
+<text x="110.0" y="315.0" font-size="13" fill="#666666" text-anchor="start">planted faults</text>
+<rect x="312.0" y="302.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="332.0" y="302.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="352.0" y="302.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="372.0" y="302.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="392.0" y="302.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="412.0" y="302.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="432.0" y="302.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<text x="550.0" y="315.0" font-size="12" fill="#191919" text-anchor="start">refuted: BT-P1, BT-P6</text>
+<text x="24.0" y="342.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">DIFF-001</text>
+<text x="110.0" y="342.0" font-size="13" fill="#666666" text-anchor="start">long differential run</text>
+<rect x="312.0" y="329.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="332.0" y="329.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="352.0" y="329.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<text x="550.0" y="342.0" font-size="12" fill="#191919" text-anchor="start">refuted: P3</text>
+<text x="24.0" y="369.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">LR-001</text>
+<text x="110.0" y="369.0" font-size="13" fill="#666666" text-anchor="start">longer differential run</text>
+<rect x="312.0" y="356.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="332.0" y="356.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="352.0" y="356.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="372.0" y="356.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="392.0" y="356.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<text x="550.0" y="369.0" font-size="12" fill="#191919" text-anchor="start">refuted: LR-P2</text>
+<text x="24.0" y="396.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">EO-2</text>
+<text x="110.0" y="396.0" font-size="13" fill="#666666" text-anchor="start">independent effect observer</text>
+<rect x="312.0" y="383.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="332.0" y="383.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="352.0" y="383.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="372.0" y="383.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="392.0" y="383.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="412.0" y="383.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="432.0" y="383.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<text x="550.0" y="396.0" font-size="12" fill="#191919" text-anchor="start">refuted: P3, P4</text>
+<text x="24.0" y="423.0" font-size="13" fill="#191919" text-anchor="start" font-weight="600">EX-1 fixes</text>
+<text x="110.0" y="423.0" font-size="13" fill="#666666" text-anchor="start">first run of each check</text>
+<rect x="312.0" y="410.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="332.0" y="410.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="352.0" y="410.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="372.0" y="410.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="392.0" y="410.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="412.0" y="410.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="432.0" y="410.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="452.0" y="410.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="472.0" y="410.0" width="17.0" height="17.0" fill="#f47230" rx="3"/>
+<rect x="492.0" y="410.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<rect x="512.0" y="410.0" width="17.0" height="17.0" fill="#257de0" rx="3"/>
+<text x="550.0" y="423.0" font-size="12" fill="#191919" text-anchor="start">refuted: Q-c, Q-d, Q-i</text>
+<text x="24.0" y="461.0" font-size="11" fill="#666666" text-anchor="start">73 predictions in 12 experiments: 57 held, 16 refuted. Self-tested, 2026-10-05 to 2026-12-25. Included: the experiments</text>
+<text x="24.0" y="476.0" font-size="11" fill="#666666" text-anchor="start">this report discusses whose outcome per prediction can be read from a committed file. Predictions that were not run are</text>
+<text x="24.0" y="491.0" font-size="11" fill="#666666" text-anchor="start">left out. BT-P1 was refuted at its first launch and held after an amendment.</text></svg>

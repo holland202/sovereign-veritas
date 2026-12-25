@@ -1,0 +1,6 @@
+# f3d_torn_read_coordinator_only (adapted) on before_230f3e4
+  setup: submit -> EFFECT_UNCONFIRMED
+  {"role": "R submit loop", "submits": 13036, "outcomes": {"EFFECT_UNCONFIRMED": 13030, "JournalCorrupt: last line is torn (no newline)": 3, "EFFECT_ATTESTED": 3}}
+  {"role": "W accept_receipt", "returned": "EFFECT_ATTESTED"}
+  journal afterwards: ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EFFECT_UNCONFIRMED', 'EFFECT_ATTESTED'] (valid chain)
+exit 0

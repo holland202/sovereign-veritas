@@ -1,0 +1,7 @@
+# f9_tmp_litter_and_empty_file on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 200 characters when it was printed. The uncut file is lost.
+(a) after 3 processes killed before publish, directory holds: ['.089302c4e64c5980f669c4fff79db2aa0cf44f81439229c8b4cda0e6efd8aeff.jsonl.tmp-1165-b09712b0', '.089302c4e64c5980f669c4fff79db2aa0cf44f8143
+    a later reserve() still works: True | leftover temporary files: 3
+(b) zero-length journal: events() -> [] | state() -> None
+    reserve() on the same file -> JournalCorrupt: 6ba5737e394a: reservation file has no events
+exit 0
