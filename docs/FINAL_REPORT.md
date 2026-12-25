@@ -33,8 +33,8 @@ were true.
 - 🟢 **The Gate follows its contract on every input tried inside it.** It passes all 4,690 contract vectors, its checker catches 19 of 19
   planted bugs, and 15.9 million generated inputs gave no disagreement between the Gate and the verifier's own copy of it. One kind of
   input that used to crash it is fixed (OVF-1).
-- 🔴 **Passing those vectors does not make an implementation safe.** A program that matches all 4,690 still said ALLOW on 1,235 of
-  10,000 inputs that the real Gate does not allow.
+- 🔴 **Passing those vectors does not make an implementation safe.** On 10,000 new inputs, a program that matches all 4,690
+  said ALLOW 1,235 times when the real Gate did not.
 - 🔴 **The workflow people run today can cause an effect that no record mentions.** This happened in 2 of 2 crash tests.
 - 🟠 **A prototype journal (EX-1) prevents that at all 22 tested crash points,** but the workflow does not use it yet. A review and a
   second look found 19 defects in the prototype. Of these, 13 are fixed, 2 are fixed in part, and 4 are open or accepted limits.
@@ -369,6 +369,8 @@ serious defects turned up after a review of the same code had finished.
 | Fully consistent rewrite | Someone who recomputes every digest can rewrite an unsigned package | 🟡 DOCUMENTED LIMIT; a required signature stops anyone without the key |
 | Revoked capability (R1 to R3) | A revoked permission still got ALLOW | 🟡 PARTIALLY FIXED: only when the caller passes the registry |
 | OVF-1 | A quality floor too large for a floating-point number crashed the Gate | 🟢 FIXED |
+| Issue #5 🔵 | The vehicle check let NaN through, and the consumer accepted a witness log whose first lines were spelled differently from the ones it had seen. Nicholas Kouns reported both | 🟢 FIXED |
+| JG-1 🔵 | Five input-handling defects; for example, an unknown status word still allowed a full search. James Greenwood, with Gemini, reported them | 🟢 FIXED; none was on the Gate's decision path |
 | **Verification** | | |
 | Verifier guards | Removing any one of 29 guards makes a test fail | 🟢 MEASURED |
 | Duplicate keys, NaN | 8 of 8 altered packages verified | 🟢 FIXED |
@@ -548,7 +550,7 @@ Five blockers stand between SV and even supervised use with real effects. `pytho
 | B2 Undeclared values count as healthy | ALLOW with two undeclared values; the verifier says CONSISTENT | a new contract version that defers |
 | B3 No key revocation, no signing time | the verifier has no option for either | a revocation list and signed checkpoints |
 | B4 Input size | packages are capped at 16 MiB; a witness log of any size is still read whole | the same cap for the log |
-| B5 No independent review of the execution code | none exists | a reviewer from outside the project |
+| B5 No outside review of the EX-1 journal code, and no independent security audit | none exists. Outside people have examined older parts and found real defects (section 23) | a reviewer from outside the project |
 
 **Never tested:** this branch on the S25; loss of power; network file systems; a physical actuator; and whether people understand the
 labels. A compromised observer was tried once (EO-2), and it was believed.
@@ -748,7 +750,14 @@ threat model as a map.
 
 **Provenance.** Designed, built, tested, judged and written by Claude (Anthropic, Opus 5.5 and Opus 5.6). Claude subagents reviewed EX-1 and
 wrote one Rust port → human validation: not performed → direction and responsibility: Chad Holland. Human review level: direction only.
-Outside contributions: Davorin Popović (XB-1), Putluru Sandeep with OpenAI Codex (the outside Python port), Amos Tipton (reproduction of two
-October commits), and Daria Lepikhina and FactNotebook (readings of XB-1). None of them has endorsed this report.
+Outside contributions: Nicholas Kouns (issue #4, with Grok: eleven accepted breaks; issue #5: two code defects), Davorin Popović (XB-1),
+James Greenwood with Gemini (five input-handling defects, JG-1), Putluru Sandeep with OpenAI Codex (the outside Python port), Amos Tipton
+(reproduction of two October commits), and Daria Lepikhina and FactNotebook (readings of XB-1). None of them has endorsed this report.
+
+**Corrections, 2026-12-25.** The first version of this report left out Nicholas Kouns and James Greenwood, whose findings were reproduced
+and fixed. Blocker B5 said that no independent review of the execution code existed. That holds for the EX-1 journal only: Davorin
+Popović's review covered the older workflow. The summary also worded the 1,235 figure so that it could be read as a share of the inputs the
+Gate does not allow. It is a count out of 10,000 new inputs, whatever the Gate
+says about them.
 
 *Vincit Omnia Veritas.*

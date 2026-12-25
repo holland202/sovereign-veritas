@@ -109,6 +109,7 @@ editing/curation: direction by Chad Holland → human responsibility: Chad Holla
 - Tests keep the charts equal to the result files, the state diagram equal to `execution.TRANSITIONS`, and the claim ledger equal to `docs/claims.json`.
 - **A published command was broken.** Following the reproduction steps in a fresh clone showed that `tools/package_recovery_sim.py` had answered COULD NOT LOOK for the S25 package since 2026-10-09, when the verifier began to require `--legacy` for `sv.package/0`. It now takes `--legacy`, with a test that failed first. The result is unchanged: 0 of 17157 truncations and 0 of 200 bit flips accepted.
 - **The tag `v0.2.1` does not exist on GitHub,** although this file and the README say it was made on 2026-10-30. A dated note now stands beside both statements. Creating the tag is the owner's step.
+- **Correction, later the same day:** the report's first version left out two outside people whose findings were reproduced and fixed, Nicholas Kouns (issues #4 and #5) and James Greenwood (JG-1), and said that no independent review of the execution code existed. That holds for the EX-1 journal only.
 - **"4 fail-open" understated the differential result.** In 6 further cases an ALLOW stands beside an implementation that raises or refuses the input (`docs/DIFFERENTIAL_RESULTS.md`, note).
 - Measured for the report: 405 of 796 one-field rewrites of an unsigned S25 package still verify, and 0 of 796 with the signature required (`results/report/measurements.json`).
 
