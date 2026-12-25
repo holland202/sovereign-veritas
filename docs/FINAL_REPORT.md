@@ -296,7 +296,6 @@ report becomes EFFECT_UNCONFIRMED, because it does not show that nothing happene
 **After a crash,** the last event on disk decides what happens next:
 
 ```mermaid
-%%{init: {"flowchart": {"wrappingWidth": 460}}}%%
 flowchart TB
   S["Restart: what is the last event on disk?"]
   S -->|"nothing"| N["No intent exists yet.<br/>The next submission starts it"]:::ok
