@@ -1,7 +1,14 @@
-# ChatGPT's reproduction of EO-3 A2: frozen 2026-12-25, **NOT RUN**
+# ChatGPT's reproduction of EO-3 A2: frozen and run 2026-12-25, **308 of 308 predictions matched**
 
 ChatGPT (OpenAI) wrote this runner and its predictions to check EO-3 Amendment A2 (PR #129) with a separate
-implementation. Nothing here has been executed. **EO-3 A2 stays unverified until it is run and compared.**
+implementation. Chad Holland ran it once, on 2026-12-25, after both hashes were committed here (`1f9e27c`).
+
+**Result.** Samsung S25 Ultra (SM-S938U), Python 3.14.11, target `b51ebef`: exit 0, 309 output lines, 22 error lines. The
+output hash is `950840100bc9…`, the hash ChatGPT committed to, so all 308 lines match its predictions. The screen output is
+in `run_s25_screen.txt`, copied from the terminal. The two raw files are on the owner's phone and not stored here yet.
+
+**Still open:** ChatGPT's own line-by-line comparison with `results/eo3_a2/run1.txt`. The rest of this page was written before
+the run.
 
 | File | What it is | sha256 |
 |---|---|---|
@@ -53,7 +60,7 @@ Afterwards the raw output is saved here unedited, whatever it says. ChatGPT then
 
 Claude (Anthropic, Opus 5.6) read the runner for safety only: standard library, no network, no other programs started, no
 files written. The version of `test_eo3.py` that it insists on is the one at `b51ebef`. The command above was tested with a
-stub in place of `python3`, so this runner has not been executed. Claude has seen the predictions and makes no comment here
+stub in place of `python3`; Claude has not executed this runner. Claude has seen the predictions and makes no comment here
 on the runner's logic or on whether it will match.
 
 Provenance: runner, predictions and both messages by ChatGPT (OpenAI). This page by Claude → human validation: not
