@@ -19,6 +19,13 @@ confirmed, nothing "passed". E6 (sabotage) exits 1. E7 is the open door.
      container's `35 failed, 444 passed, 2 skipped`, with the same 35 failures. The pass/skip counts depend on
      the machine, so the pinned digest (`bdb2ec94…`) could not reproduce. Only the failed set now enters the
      digest, and it is re-pinned as `26dd247f…`. The registered E3 criterion is unchanged.
+  5. **Found late (2026-12-25): the pin failed in CI for a reason that is not a regression.** The digest hashed the
+     names of *all* tests that fail under M1. Three custody tests added on 2026-10-07 (`tests/test_capability_custody.py`)
+     also catch M1, so the set grew from 35 to 38 and the digest changed, while every prediction still held. The `eo1`
+     job was red on branch `ccr-cf971d9c-rz8o5l` from `b7d072b` to `230f3e4`. The author session did not notice: its
+     statement that CI had succeeded covered only the `tests` workflow. The digest now covers the 35 recorded tests that
+     still fail, so losing any one of them still changes it, and tests that newly catch M1 are printed instead of hashed.
+     The pinned value `26dd247f…` is unchanged and reproduces.
   None of these changed a verdict. Every run printed `VERDICT 5 of 5 as registered`.
 - **Sabotage refutes more than registered.** E6 named E2, E4 and E5. It also refutes E1, because the ALLOW
   effect stops being counted too. E3 still holds under sabotage because it does not use the counter
