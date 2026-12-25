@@ -1,6 +1,6 @@
 {
  "schema": "sv.claims/1",
- "as_of": "dfcbee1",
+ "as_of": "501903a",
  "note": "Machine-readable claim -> test -> evidence -> independence matrix. Checked and rendered to docs/CLAIMS_MATRIX.md by tools/claims_matrix.py. Statuses and oracle labels are the directive's vocabulary; every claim is self-tested unless 'independence' says otherwise.",
  "claims": [
   {
@@ -263,17 +263,19 @@
   },
   {
    "id": "C16",
-   "claim": "The verifier has an input size limit",
-   "source": "docs/KL1_RE1_RESULTS.md",
-   "status": "NOT_SUPPORTED",
+   "claim": "The verifier and the consumer refuse a package over 16 MiB for its size",
+   "source": "docs/SEC1_PORT_RESULTS.md",
+   "status": "MEASURED",
    "tests": [],
    "evidence": [
+    "results/report/open_items.txt",
+    "results/sec1_port/before_fix.txt",
     "results/re1/re1_registered.txt"
    ],
    "oracle": "INDEPENDENT ORACLE",
    "independence": "self-tested",
-   "can_fail": "a 100 MB package verified CONSISTENT",
-   "gap": "B4: size cap"
+   "can_fail": "before the fix a 100 MB package verified CONSISTENT (RE-P1), and the size tests failed",
+   "gap": "B4: a witness log has no size limit. This claim was NOT_SUPPORTED until the SEC-1 port"
   },
   {
    "id": "C17",
@@ -282,11 +284,12 @@
    "status": "NOT_SUPPORTED",
    "tests": [],
    "evidence": [
+    "results/report/open_items.txt",
     "results/ex1/final/campaign_registered.txt"
    ],
    "oracle": "PARTIALLY INDEPENDENT",
    "independence": "self-tested; the world file is ground truth, but the same author wrote the harness that writes it",
-   "can_fail": "EX-1 X3: effects=1 ledger_records=0 in 2 of 2 crash cases",
+   "can_fail": "EX-1 X3: effects=1 ledger_records=0 in 2 of 2 crash cases, measured again on 2026-12-25",
    "gap": "B1: join the journal (X9)"
   },
   {
@@ -299,13 +302,13 @@
     "tests/test_execution.py::test_concurrent_submitters_cause_one_effect_and_a_valid_journal"
    ],
    "evidence": [
-    "results/ex1/final/campaign_registered.txt",
-    "results/ex1/final/campaign_sabotage.txt"
+    "results/ex1/addendum2/campaign_registered.txt",
+    "results/ex1/addendum2/campaign_sabotage.txt"
    ],
    "oracle": "PARTIALLY INDEPENDENT",
-   "independence": "self-tested; world-file ground truth written by the same author's harness; blind same-vendor review in progress",
+   "independence": "self-tested; world-file ground truth written by the same author's harness; blind same-vendor review done, its findings fixed or recorded",
    "can_fail": "--sabotage: X1, X4, X8 REFUTED",
-   "gap": "prototype, not the workflow users run"
+   "gap": "prototype, not the workflow users run; false after someone removes the journal's last events (T35)"
   },
   {
    "id": "C19",
@@ -331,13 +334,14 @@
     "tests/test_execution.py::test_attestation_needs_a_bound_verified_receipt"
    ],
    "evidence": [
-    "results/ex1/final/test_execution_mutants.txt",
-    "results/ex1/poc_binding_prefix3.txt"
+    "results/ex1/addendum2/mutants.txt",
+    "results/ex1/poc_binding_prefix3.txt",
+    "results/ex1/addendum2/poc_binding.txt"
    ],
    "oracle": "DERIVED ORACLE",
    "independence": "self-tested",
-   "can_fail": "23 of 24 mutants killed, 1 equivalent with a killed witness",
-   "gap": "actors declared; on read a receipt's signature is not checked"
+   "can_fail": "73 of 74 mutants killed, the last shown equivalent; seven survived the first two runs of the tool",
+   "gap": "actors declared; on read a receipt's signature is not checked; the executor that signed is not compared with the one asked (T36)"
   },
   {
    "id": "C21",
@@ -414,11 +418,12 @@
     "tests/test_evidence_states.py::test_e1_make_package_records_where_each_value_came_from"
    ],
    "evidence": [
+    "results/report/open_items.txt",
     "docs/INTEGRATION.md"
    ],
    "oracle": "NOT ESTABLISHED",
    "independence": "self-tested",
-   "can_fail": "NOT ESTABLISHED: no test pins the Gate's ALLOW on DEFAULTED values",
+   "can_fail": "a package with two DEFAULTED values gets ALLOW and verifies CONSISTENT; the control with every value declared has none",
    "gap": "B2"
   },
   {
@@ -467,7 +472,7 @@
    "oracle": "PARTIALLY INDEPENDENT",
    "independence": "GitHub CI windows-latest; no desktop run",
    "can_fail": "the same CI run failed another test, so CI can fail",
-   "gap": "CI logs are GitHub's, not stored in the repository"
+   "gap": "CI logs are GitHub's, not stored in the repository; the lease and the directory fsync behave differently on Windows (docs/EX1_RESULTS.md, addendum 2)"
   },
   {
    "id": "C29",
@@ -498,6 +503,116 @@
    "independence": "none",
    "can_fail": "—",
    "gap": "B5"
+  },
+  {
+   "id": "C31",
+   "claim": "The command that EX-1 executes is the command that was authorized",
+   "source": "docs/EX1_RESULTS.md Addendum 2, N1",
+   "status": "MEASURED",
+   "tests": [
+    "tests/test_ex1_review.py::test_n1_changing_the_command_after_authorization_does_not_change_what_runs"
+   ],
+   "evidence": [
+    "results/ex1/addendum2/before_fix.txt",
+    "results/ex1/addendum2/after_fix.txt"
+   ],
+   "oracle": "DERIVED ORACLE",
+   "independence": "self-tested",
+   "can_fail": "the test failed on the code before the fix: authorized 100, executed 999999",
+   "gap": "an executor that reads its inputs from elsewhere"
+  },
+  {
+   "id": "C32",
+   "claim": "A tampered EX-1 journal is always detected (invariant I10 as registered)",
+   "source": "docs/EX1_PREREG.md I10",
+   "status": "REFUTED",
+   "tests": [
+    "tests/test_ex1_review.py::test_limit_f4_a_journal_without_its_last_events_reads_as_valid"
+   ],
+   "evidence": [
+    "docs/EX1_RESULTS.md",
+    "results/ex1/blind_review/REPORT.md"
+   ],
+   "oracle": "PARTIALLY INDEPENDENT",
+   "independence": "found by a same-vendor blind reviewer, reproduced by the author",
+   "can_fail": "removing the last events leaves a journal that reads as valid",
+   "gap": "an anchor outside the journal (X10)"
+  },
+  {
+   "id": "C33",
+   "claim": "Conforming to all 4690 vectors shows that an implementation is safe",
+   "source": "docs/AMB1_RESULTS.md",
+   "status": "REFUTED",
+   "tests": [],
+   "evidence": [
+    "results/amb1/run.txt",
+    "results/amb1/results.json"
+   ],
+   "oracle": "PARTIALLY INDEPENDENT",
+   "independence": "self-tested",
+   "can_fail": "a learned impostor matched every vector and said ALLOW on 1235 of 10000 inputs where the Gate does not",
+   "gap": "28 of 10000 remain after 800 added vectors, which are not adopted"
+  },
+  {
+   "id": "C34",
+   "claim": "The kernel and the verifier's own Gate agree on inputs outside the vectors",
+   "source": "experiments/DIFF-001/RESULTS.md; docs/LR001_RESULTS.md; docs/BT001_RESULTS.md",
+   "status": "REPRODUCED",
+   "tests": [],
+   "evidence": [
+    "experiments/DIFF-001/RESULTS.md",
+    "docs/LR001_RESULTS.md",
+    "docs/BT001_RESULTS.md"
+   ],
+   "oracle": "PARTIALLY INDEPENDENT",
+   "independence": "self-tested; run by the owner on a phone and repeated on x86 with identical counts",
+   "can_fail": "planted Gate mutants are caught by the same harness",
+   "gap": "generated inputs only; the third participant (PR #86) disagreed 8906 times until OVF-1 was fixed"
+  },
+  {
+   "id": "C35",
+   "claim": "Adapters that ignore provenance turn copies or stale readings into corroboration, and the Gate then ALLOWs",
+   "source": "docs/HV1_RESULTS.md",
+   "status": "MODEL_DEPENDENT",
+   "tests": [],
+   "evidence": [
+    "results/hv1/hv1_registered.txt",
+    "results/hv1/hv1_trace.txt"
+   ],
+   "oracle": "PARTIALLY INDEPENDENT",
+   "independence": "self-tested simulation",
+   "can_fail": "3 of 7 predictions held; H2, H3, H5 and H6 were refuted and are kept",
+   "gap": "a simulation: adapter contract HV-1b is not run"
+  },
+  {
+   "id": "C36",
+   "claim": "An independent read-back of the target closes the gap between record and effect",
+   "source": "docs/EO2_RESULTS.md",
+   "status": "MODEL_DEPENDENT",
+   "tests": [],
+   "evidence": [
+    "results/eo2/run.txt",
+    "results/eo2/amendment1_run.txt"
+   ],
+   "oracle": "PARTIALLY INDEPENDENT",
+   "independence": "self-tested on a file-backed stand-in",
+   "can_fail": "P3 and P4 were refuted in the registered run; a compromised observer is missed",
+   "gap": "opt-in; no real hardware"
+  },
+  {
+   "id": "C37",
+   "claim": "This branch's CI was green while its records said so",
+   "source": "STATUS.md",
+   "status": "REFUTED",
+   "tests": [],
+   "evidence": [
+    "docs/EO1_RESULTS.md",
+    "STATUS.md"
+   ],
+   "oracle": "INDEPENDENT ORACLE",
+   "independence": "GitHub's check results",
+   "can_fail": "the eo1 job was red from b7d072b to 230f3e4",
+   "gap": "all workflows are read now, not only `tests`"
   }
  ]
 }

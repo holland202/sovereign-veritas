@@ -104,7 +104,16 @@ editing/curation: direction by Chad Holland → human responsibility: Chad Holla
 
 ## VERIFIED — automated tests
 
-**Latest (2026-12-25): this branch (`ccr-cf971d9c-rz8o5l`) merged with `main` at `980ded9`.** The two had split at `709da9e`
+**Latest (2026-12-25, EX-1 addendum 2): a blind review and a second look found 19 more defects in the execution prototype; 13 are fixed, 2 in part, 4 stay open or are limits** ([docs/EX1_RESULTS.md](docs/EX1_RESULTS.md), addendum 2; `3de5715`, `501903a`). Self-tested, in a container, **NOT VALIDATED on the S25**.
+- Two were serious. The command could change after it was authorized (N1: authorized 100, executed 999999, journal valid). `receipts.py` ran `ssh-keygen` from a relative `PATH` entry (N2). Both had already been fixed in another file that did the same job.
+- As first written, the prototype could not have reserved anything on the phone: it needed hard links, which Android is reported to deny to apps (N3).
+- Invariant I10 is false as registered: removing a journal's last events is not detected, and the intent then runs again (F4, OPEN).
+- Three of eleven predictions did not hold on their first run. Two were errors in the fuzzer's model; the third was seven surviving mutants.
+- 58 of the 72 tests committed before the fix failed on the old code. Final: 196 tests, 73 of 74 mutants killed and the last shown equivalent.
+- Blockers re-measured with `python tools/open_items.py`: B1, B2 and B3 are open, B4 is half closed. The threat model, the gap analysis and the claim ledger are updated.
+- **Correction:** this branch reported CI as passing while the `eo1` job was red (`b7d072b` to `230f3e4`). Only the `tests` workflow had been looked at.
+
+**Earlier (2026-12-25): this branch (`ccr-cf971d9c-rz8o5l`) merged with `main` at `980ded9`.** The two had split at `709da9e`
 (2026-10-06): 252 commits on `main`, 25 here. Self-tested, not independently reviewed. Nothing from either side was dropped:
 entries dated 2026-10-07 below are this branch's, written against `709da9e`.
 - **Same port, twice.** Both sides had written a Rust port in `ports/rust`. `main`'s C7 port stays there; this branch's blind

@@ -218,7 +218,8 @@ here is self-tested, in a Linux container, and **NOT VALIDATED on the S25**. Out
 1. **N1, serious: what was authorized was not always what ran.** The executor received the caller's own command object. Another
    thread of the caller could change it after the durable DISPATCHED record. A proof of concept authorized an amount of 100,
    executed 999999, and left a journal that read as valid. X1–X8, 105 tests, 2000 fuzz sequences and the blind review all missed
-   it, because every one of them passed a command that nobody else held.
+   it, because every one of them passed a command that nobody else held. `main` had found and fixed the same defect in `workflow.py`
+   in October (SV-ATTACK-001 Q1, SV-FIX-001). This prototype was on another branch and kept its own copy of it.
 2. **N2, serious: a planted program could attest a junk receipt.** With an empty or relative entry in `PATH`, `receipts.py` ran
    `./ssh-keygen` from the current directory. `tools/verify_package.py` and `tools/sign_package.py` had received this fix in SEC-1.
    `receipts.py` had its own copy of the lookup without it.
