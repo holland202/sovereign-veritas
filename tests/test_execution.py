@@ -153,15 +153,13 @@ co = ex.ExecutionCoordinator(ex.ExecutionJournal(d), decide=lambda c: ("ALLOW", 
                              verify=lambda r, ctx: (False, "EFFECT_UNCONFIRMED", ["unused"]))
 while time.time() < t0:
     pass
-try:
-    print(co.submit("payments", "client:alice", "invoice-7", {"op": "transfer", "amount": 100}, "sha256:auth"))
-except (ex.IllegalTransition, ex.JournalCorrupt) as exc:
-    print(type(exc).__name__)
+print(co.submit("payments", "client:alice", "invoice-7", {"op": "transfer", "amount": 100}, "sha256:auth"))
 """
 
 
 def test_concurrent_submitters_cause_one_effect_and_a_valid_journal(tmp_path):
-    """Appends re-read the journal under the lock, and a dispatch must bind the latest authorization: one effect, no fork."""
+    """One submitter holds the lease; the others return the current state. None raises: until addendum 2 this test accepted
+    IllegalTransition and JournalCorrupt from a submitter, which hid F3 (the review's I-6)."""
     world, t0 = tmp_path / "world.jsonl", time.time() + 3
     procs = [subprocess.Popen([sys.executable, "-c", CHILD_SUBMIT, ROOT, str(tmp_path / "j"), str(world), str(t0)],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for _ in range(6)]
@@ -177,7 +175,7 @@ def test_a_crash_before_publishing_leaves_no_reservation(tmp_path):
     j = ex.ExecutionJournal(tmp_path, fault=crash_at("before_reserve_publish"))
     with pytest.raises(Crash):
         j.reserve("payments", "client:alice", "k", CMD, "c")
-    assert os.listdir(tmp_path) == []  # neither the journal nor its temporary file
+    assert [f for f in os.listdir(tmp_path) if not f.endswith(".lock")] == []  # neither the journal nor its temporary file
     assert ex.ExecutionJournal(tmp_path).reserve("payments", "client:alice", "k", OTHER, "c")[1] is True
 
 
@@ -559,6 +557,10 @@ def _case(s, name):
     signed = lambda r, key=k1: receipts.sign_receipt(r, str(key))  # noqa: E731
     if name == "valid":
         return signed(base)
+    if name == "other_schema":
+        return signed(dict(base, schema="sv.effect-receipt/2"))
+    if name == "unknown_field":
+        return signed(dict(base, note="the amount was changed"))
     if name == "missing_field":
         return signed({k: v for k, v in base.items() if k != "effect_reference"})
     if name in ("other_command", "other_authorization", "other_attempt", "other_record"):
@@ -580,7 +582,7 @@ def _case(s, name):
     raise AssertionError(name)
 
 
-NEGATIVE = ["missing_field", "other_command", "other_authorization", "other_attempt", "other_record", "package_namespace",
+NEGATIVE = ["other_schema", "unknown_field", "missing_field", "other_command", "other_authorization", "other_attempt", "other_record", "package_namespace",
             "unknown_key", "identity_mismatch", "edited_after_signing", "failed_validly_signed"]
 
 

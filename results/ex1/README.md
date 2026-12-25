@@ -66,3 +66,22 @@ path's duplicate table check folded into `_admit`. The S4 reruns in `final/` agr
   exception from the code under test is reported as a finding (deviation 2b). v3: legality model follows fix 3, `--forge`,
   `--sabotage-deep` (deviation 3), `--plant`.
 - mutants v1: scratch runner; v2: `tools/ex1_test_mutants.py`, equivalence needs a killed witness.
+
+## Addendum 2 (2026-12-25): `addendum2/`
+
+The blind review's findings and N1–N5 (`docs/EX1_RESULTS.md`, addendum 2). Python 3.13.18, Linux x86_64 container. Every file without a
+suffix was made by the final code of this commit.
+
+| File | What it shows |
+|---|---|
+| `before_fix.txt` | `tests/test_ex1_review.py` on the unfixed code: 58 failed, 14 passed |
+| `mutants_flake_before_fix.txt` | the old mutation tool: `no-lock` survived this run (I-4) |
+| `predictions.txt` | Q-a to Q-k, committed before the fixes |
+| `fuzz_*_run1.txt` | first runs after the fix: violations reported because the fuzzer's model was wrong. Kept |
+| `mutants_run1.txt` | first run of the rewritten mutation tool: 6 survivors. Recovered from the session's terminal output |
+| `mutants_run2.txt` | second run: 1 survivor |
+| `n5_depth_before_fix.txt`, `n5_depth_after_fix.txt` | the same bytes read by Python 3.11, 3.12 and 3.13 |
+| `after_fix.txt`, `fuzz_*.txt`, `campaign_*.txt`, `receipts_*.txt`, `poc_binding.txt`, `mutants.txt` | final runs |
+| `nolock_10_runs.txt` | three lock mutants, each killed in 10 of 10 runs |
+| `reviewer_pocs/` | the reviewer's 18 recovered scripts on the fixed code. Some end in a traceback, because the step that needed the defect is now refused; three measure nothing in their original form (F3d, I-2b, I-4b) |
+| `reviewer_pocs/adapted/` | four scripts with a minimal edit (marked ADAPTED), on `230f3e4` and on the fixed code |

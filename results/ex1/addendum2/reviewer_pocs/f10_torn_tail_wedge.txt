@@ -1,0 +1,5 @@
+killed mid-write of DISPATCHED: effects so far=0; three restarts -> ['JournalCorrupt', 'JournalCorrupt', 'JournalCorrupt']; executor calls=0
+   after dropping the torn tail: state AUTHORIZED -> submit -> EFFECT_UNCONFIRMED; total effects 1
+killed mid-write of EXECUTOR_ACKNOWLEDGED: effects so far=1; three restarts -> ['JournalCorrupt', 'JournalCorrupt', 'JournalCorrupt']; executor calls=0
+   after dropping the torn tail: state DISPATCHED -> submit -> EFFECT_UNCONFIRMED; total effects 1
+exit 0

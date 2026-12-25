@@ -1,0 +1,71 @@
+"""F1: a receipt whose content makes receipts.verify_receipt raise (not return False) wedges the intent in
+EXECUTOR_ACKNOWLEDGED. Reachable through ExecutionCoordinator alone, with the REAL ssh verifier.
+
+The executor (the party X6 treats as possibly lying) returns a structurally valid, correctly bound receipt whose
+`signature` contains one non-ASCII character (variant A), whose `executor_id` contains a NUL byte (variant B), or whose
+`executor_id` is longer than one argv element may be (variant C: OSError E2BIG, re-raised as SignatureUnavailable, the
+exception the tests treat as "verifier temporarily unavailable").
+"""
+import os, subprocess, sys, tempfile, traceback
+from sovereign_veritas import execution as ex
+from sovereign_veritas import receipts
+
+tmp = tempfile.mkdtemp(prefix="f1-")
+key = os.path.join(tmp, "executor_key")
+subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "executor-1", "-f", key], check=True)
+pub = open(key + ".pub").read().split()
+signers = os.path.join(tmp, "signers")
+open(signers, "w").write(f'executor-1 namespaces="sv-effect-receipt" {pub[0]} {pub[1]}\n')
+verify = lambda r, ctx: receipts.verify_receipt(r, expected=ctx, allowed_signers=signers)
+
+
+def make_executor(variant, world):
+    class Executor:
+        def execute(self, command, ctx):
+            with open(world, "a") as fh:          # the external effect happens
+                fh.write(ctx["attempt_id"] + "\n")
+            r = {"schema": "sv.effect-receipt/1", "receipt_id": "r1", "executor_id": "executor-1",
+                 "executor_key_id": "executor-1", "effect_type": "transfer/1", "effect_result": "ATTESTED",
+                 "effect_reference": "bank-ref", "observed_at": None, "prior_receipt_digest": None,
+                 **{k: ctx[k] for k in receipts.BINDING}}
+            if variant == "B":
+                r["executor_id"] = "executor-1\x00"
+            if variant == "C":
+                r["executor_id"] = "executor-" + "x" * 200_000   # one argv element > MAX_ARG_STRLEN (128 KiB)
+            r = receipts.sign_receipt(r, key)        # a real signature over the real body
+            if variant == "A":
+                r["signature"] = r["signature"] + "é"   # one stray non-ASCII character (e.g. a mangled armor)
+            return r
+    return Executor()
+
+
+def attempt(label, fn):
+    try:
+        return f"{label}: returned {fn()!r}"
+    except Exception as exc:
+        return f"{label}: RAISED {type(exc).__name__}: {str(exc)[:70]!r}"
+
+
+for variant in ("A", "B", "C"):
+    d = tempfile.mkdtemp(dir=tmp)
+    world = os.path.join(d, "world.txt")
+    print(f"--- variant {variant}: " + {"A": "signature has one non-ASCII char", "B": "executor_id contains NUL",
+                                        "C": "executor_id of 200 000 characters (E2BIG -> SignatureUnavailable)"}[variant])
+    co = ex.ExecutionCoordinator(ex.ExecutionJournal(os.path.join(d, "j")), decide=lambda c: ("ALLOW", []),
+                                 executor=make_executor(variant, world), verify=verify)
+    args = ("payments", "client:alice", "invoice-7", {"op": "transfer", "amount": 100}, "sha256:auth")
+    print("  " + attempt("submit #1", lambda: co.submit(*args)))
+    intent = co.j.intent_id(*args[:3])
+    print(f"  journal state now: {co.j.state(intent)}; world effects: {len(open(world).read().split())}")
+    # restart: a fresh coordinator, as after a process restart, retries the same key
+    co2 = ex.ExecutionCoordinator(ex.ExecutionJournal(os.path.join(d, "j")), decide=lambda c: ("ALLOW", []),
+                                  executor=make_executor(variant, world), verify=verify)
+    for n in range(2, 5):
+        print("  " + attempt(f"submit #{n} (restart -> recover)", lambda: co2.submit(*args)))
+    print("  " + attempt("recover()", lambda: co2.recover(intent)))
+    print("  " + attempt("accept_receipt(any receipt; early return)", lambda: co2.accept_receipt(intent, {})))
+    print("  " + attempt("reconcile_no_effect(human)", lambda: co2.reconcile_no_effect(intent, "human:op", "checked")))
+    print(f"  journal state still: {co2.j.state(intent)}")
+    # the only way out is a direct ExecutionJournal caller
+    print("  " + attempt("direct append(EFFECT_UNCONFIRMED)", lambda: co2.j.append(intent, ex.UNCONFIRMED, "human:op", {"why": "manual unwedge"})["to"]))
+    print(f"  after a DIRECT ExecutionJournal.append(EFFECT_UNCONFIRMED): {co2.j.state(intent)}")

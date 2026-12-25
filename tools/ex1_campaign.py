@@ -9,6 +9,10 @@ independent observer, never by the coordinator's decision path.
   python tools/ex1_campaign.py            # registered run; exit 0 iff every prediction held
   python tools/ex1_campaign.py --sabotage # the coordinator calls the executor BEFORE writing DISPATCHED: X1/X4 must fail
 Needs ssh-keygen (receipts are really signed). Container/desktop only; not validated on Android storage.
+Exit: 0 every prediction held | 1 a prediction refuted, or a restart raised something undeclared | 2 COULD NOT RUN
+
+Deviation 4 (2026-12-25, addendum 2; review I-2, I-3): each fault leaves a marker, and a case whose fault did not fire is COULD NOT
+RUN (before, it looked like a recovered crash). A crash of this harness is exit 2, not 1. Cases run four at a time.
 """
 import json
 import os
@@ -16,6 +20,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import traceback
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -53,6 +59,10 @@ def build(cfg):
 
     def fault(point):
         if point == cfg.get("point"):
+            with open(cfg["marker"], "w", encoding="utf-8") as fh:
+                fh.write(point)
+                fh.flush()
+                os.fsync(fh.fileno())
             if cfg.get("fault") == "kill":
                 os._exit(9)
             raise OSError(f"injected storage failure at {point}")
@@ -106,17 +116,21 @@ def run_case(tmp, key_path, signers, point, fault, sabotage=False):
     d = tempfile.mkdtemp(dir=tmp)
     cfg = {"root": ROOT, "journal": os.path.join(d, "journal"), "world": os.path.join(d, "world.jsonl"),
            "key_path": key_path, "signers": signers, "key": "invoice-7", "point": point, "fault": fault,
-           "sabotage": sabotage}
-    subprocess.run([sys.executable, "-c", CHILD, json.dumps(cfg)], capture_output=True, text=True, cwd=ROOT)
+           "sabotage": sabotage, "marker": os.path.join(d, "fault_fired")}
+    p = subprocess.run([sys.executable, "-c", CHILD, json.dumps(cfg)], capture_output=True, text=True, cwd=ROOT)
+    fired = os.path.exists(cfg["marker"]) and (p.returncode == 9 if fault == "kill" else "injected storage failure" in p.stderr)
     restart = dict(cfg, point=None, fault=None)
     co = build(restart)
     from sovereign_veritas.execution import ExecutionJournal, JournalCorrupt
-    states = []
+    states, undeclared = [], []
     for _ in range(2):  # restart: recovery happens inside submit (DISPATCHED/ACKNOWLEDGED are recovered, not redone)
         try:
             states.append(co.submit("payments", "client:alice", "invoice-7", {"op": "transfer", "amount": 100}, "sha256:auth"))
         except (JournalCorrupt, OSError) as exc:
             states.append(f"{type(exc).__name__}")
+        except Exception as exc:  # the code under test raised something it does not declare: a finding, not a harness crash
+            states.append(f"{type(exc).__name__}")
+            undeclared.append(repr(exc))
     j = ExecutionJournal(cfg["journal"])
     intent = j.intent_id("payments", "client:alice", "invoice-7")
     try:
@@ -130,7 +144,7 @@ def run_case(tmp, key_path, signers, point, fault, sabotage=False):
     effect_attempts = [json.loads(l)["attempt_id"] for l in open(cfg["world"]) if l.strip()] if os.path.exists(cfg["world"]) else []
     dispatched = all(a in dispatched_attempts for a in effect_attempts)
     return {"point": point, "fault": fault, "effects": world_effects(cfg), "final": final, "states": states,
-            "dispatched_recorded": dispatched}
+            "dispatched_recorded": dispatched, "fired": fired, "undeclared": undeclared}
 
 
 def baseline_workflow(tmp, crash_at):
@@ -187,10 +201,16 @@ def main():
     sabotage = "--sabotage" in sys.argv
     tmp = tempfile.mkdtemp()
     key_path, signers = keys(tmp)
-    rows = [run_case(tmp, key_path, signers, p, f, sabotage) for p in POINTS for f in FAULTS]
+    with ThreadPoolExecutor(4) as pool:
+        rows = list(pool.map(lambda c: run_case(tmp, key_path, signers, *c, sabotage), [(p, f) for p in POINTS for f in FAULTS]))
     for r in rows:
         print(f"  {r['point']:<38} {r['fault']:<8} effects={r['effects']} final={r['final']} "
               f"dispatched_recorded={r['dispatched_recorded']} restarts={r['states']}")
+    silent = [f"{r['point']}/{r['fault']}" for r in rows if not r["fired"]]
+    print(f"  injected faults that fired: {len(rows) - len(silent)} of {len(rows)}")
+    if silent:
+        print(f"COULD NOT RUN: no fault fired at {', '.join(silent)}")
+        return 2
     x1 = all(r["effects"] <= 1 for r in rows)
     x2 = all(r["final"] in ADMITS_EFFECT for r in rows if r["effects"] >= 1)
     x4 = all(r["dispatched_recorded"] for r in rows if r["effects"] >= 1)

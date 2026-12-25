@@ -8,10 +8,14 @@ The execution boundary is a state machine written to disk, not inferred from log
     EXECUTOR_ACKNOWLEDGED -> EFFECT_ATTESTED | EFFECT_UNCONFIRMED
     EFFECT_ATTESTED / EFFECT_UNCONFIRMED -> INDEPENDENTLY_CONFIRMED | EFFECT_DISPUTED | ...
 
-One journal file per intent (domain, principal, idempotency key). Publishing it (its first event written to a temporary
-file, then os.link, which fails if the path exists) is the reservation, so two submissions of one intent cannot both
-reserve. Every event is hash-chained to the previous one, appended under an OS lock, and fsynced. An illegal transition
-raises (fail closed): REFUSED and DEFERRED have no edge to DISPATCHED.
+One journal file per intent (domain, principal, idempotency key). Publishing it is the reservation: under the intent's OS lock,
+if there is no journal yet, its first event is written to a temporary file, fsynced and renamed into place, and the directory is
+fsynced. So two submissions of one intent cannot both reserve. Every event is hash-chained to the previous one, appended under the
+same lock, and fsynced. An illegal transition raises (fail closed): REFUSED and DEFERRED have no edge to DISPATCHED.
+
+submit() holds a second OS lock, the lease, from its decision to its last event. A journal that says DISPATCHED while the lease is
+held is a running dispatch, not a crashed one, and nobody "recovers" it. The policy, the executor, the verifier and the observer
+each get their own copy of the reserved command and context, so none of them, nor the caller, can change what another one sees.
 
 The journal itself enforces the evidential precondition of each transition (`_admit`), on write and again on read, rather
 than trusting whoever calls append() (EX-1 fixes 1-3, docs/EX1_RESULTS.md): AUTHORIZED needs an ALLOW decision, an
@@ -22,23 +26,30 @@ claims about the world (INDEPENDENTLY_CONFIRMED, EFFECT_DISPUTED, RECONCILED_NO_
 and a human: or observer: actor. The actor is declared, not authenticated: these rules stop an orchestrator's mistakes, not
 a caller who lies (anyone who can call append() can also write the file).
 
-What this establishes, given an honest filesystem (fsync is trusted, not tested here): no intent is dispatched twice unless a
-person records RECONCILED_NO_EFFECT in between, and no effect can happen without a durable DISPATCHED event before it. What
-it does not establish: that an effect happened (EFFECT_ATTESTED is the executor's signed claim; INDEPENDENTLY_CONFIRMED is
-an observer's claim), or anything about an attacker who can write the journal directory (the chain detects edits, not
-replacement of a whole file).
+What this is meant to establish, given an honest filesystem (fsync is trusted, not tested here), working OS file locks and nobody
+else writing to the journal directory: the coordinator does not dispatch an intent twice unless an actor declared as human: or
+observer: records RECONCILED_NO_EFFECT in between, and it calls the executor only after a durable DISPATCHED event. What it does
+not establish:
+- that an effect happened: EFFECT_ATTESTED is an executor's signed claim, INDEPENDENTLY_CONFIRMED is an observer's claim, and a
+  declared human: actor can finalize an intent that nobody observed;
+- which executor caused it: a receipt from any listed executor attests;
+- that the journal is complete: the chain detects edits, insertions, reordering and gaps, but not the removal of the last events or
+  the replacement of the file. An intent cut back to before DISPATCHED is dispatched again (docs/EX1_RESULTS.md, addendum 2, F4).
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import re
 import secrets
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from sovereign_veritas.evidence import canonical_json
+from sovereign_veritas.receipts import MAX_DEPTH, MAX_RECEIPT_BYTES, SignatureUnavailable, deeper_than
 
 try:
     import fcntl
@@ -83,6 +94,14 @@ CONTEXT_KEYS = ("record_id", "attempt_id", "command_digest", "authorization_dige
 # ExecutionJournal.append could record RECONCILED_NO_EFFECT after an effect. Claims about the world need an actor who
 # observed it: a person or an observer, never the coordinator or an arbitrary caller. (A lying person is out of model.)
 OBSERVER_ACTORS = ("human:", "observer:")
+# The fields of an event and their exact types (bool is not int). The reader accepts nothing else (review F7).
+EVENT_TYPES: dict[str, tuple[type, ...]] = {
+    "schema": (str,), "intent": (str,), "seq": (int,), "from": (str, type(None)), "to": (str,),
+    "attempt_id": (str, type(None)), "actor": (str,), "contract_version": (str,), "command_digest": (str,),
+    "prev_event_digest": (str, type(None)), "at": (dict,), "detail": (dict,), "event_digest": (str,)}
+INTENT = re.compile(r"[0-9a-f]{64}")
+MAX_NOTE = 500  # characters of an error message or reason kept in an event written after an effect
+MAX_EVENT_DEPTH = 64  # nested containers in an event: more than MAX_DEPTH + 2, so a recordable receipt is a readable event
 
 
 class IllegalTransition(ValueError):
@@ -93,8 +112,17 @@ class JournalCorrupt(ValueError):
     """The journal cannot be read as a valid chain: reconciliation by a person is required; nothing is dispatched."""
 
 
+class _Torn(JournalCorrupt):
+    """The last line has no newline: a crash in the middle of an append, or a writer that is still appending."""
+
+
 class ConflictingIntent(ValueError):
     """The idempotency key is already reserved for a different command."""
+
+
+class ReceiptContradictsRecord(ValueError):
+    """A valid receipt attests an attempt that was recorded as RECONCILED_NO_EFFECT: the effect may have happened, and may have
+    happened twice. Nothing is written; a person has to look."""
 
 
 def _finite(value: Any) -> None:
@@ -114,6 +142,76 @@ def digest(value: Any) -> str:
     return "sha256:" + hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
 
 
+def _text(value: Any) -> str:
+    """Short text that can always be recorded, for messages this module did not write."""
+    try:
+        text = str(value)
+    except Exception:
+        text = f"<unprintable {type(value).__name__}>"
+    return text.encode("utf-8", "backslashreplace").decode("utf-8")[:MAX_NOTE]
+
+
+def _describe(exc: BaseException) -> str:
+    return f"{_text(type(exc).__name__)}: {_text(exc)}"
+
+
+def _recordable(value: Any) -> tuple[Any, str | None]:
+    """(a private JSON copy, None), or (None, why not). It never raises: the effect may already have happened, so whatever the
+    executor returned has to end in a state, not in an exception (review F1)."""
+    try:
+        if deeper_than(value, MAX_DEPTH):
+            return None, f"the receipt is nested more than {MAX_DEPTH} deep"
+        raw = _canon(value)
+        if len(raw) > MAX_RECEIPT_BYTES:
+            return None, f"the receipt is {len(raw)} bytes, over the limit of {MAX_RECEIPT_BYTES}"
+        return json.loads(raw), None
+    except Exception as exc:
+        return None, f"the receipt cannot be recorded: {_describe(exc)}"
+
+
+def _judge(verify: Callable, receipt: Any, ctx: dict[str, str]) -> tuple[bool, list[str]]:
+    """(attested, reasons). Only True attests, and a verifier that raises has not accepted the receipt: its exception used to
+    leave the intent in EXECUTOR_ACKNOWLEDGED for good (review F1). SignatureUnavailable still raises, because then nobody has
+    judged the receipt and recover() can ask again. The verifier gets copies."""
+    try:
+        attested, _, reasons = verify(json.loads(_canon(receipt)), dict(ctx))
+        return attested is True, [_text(r) for r in (reasons if isinstance(reasons, (list, tuple)) else [reasons])[:20]]
+    except SignatureUnavailable:
+        raise
+    except Exception as exc:
+        return False, [f"verifier raised {_describe(exc)}"]
+
+
+def _parse_event(line: bytes) -> dict[str, Any]:
+    """One journal line as an event, or ValueError. The only accepted spelling is the one _canon() writes, so a history has one
+    byte sequence: no duplicate keys, NaN, spaces, or unknown fields (review F7, F8). The writer applies this to its own line."""
+    try:
+        ev = json.loads(line.decode("utf-8"))
+        if deeper_than(ev, MAX_EVENT_DEPTH):
+            raise ValueError("nested too deeply")
+        if type(ev) is not dict or set(ev) != set(EVENT_TYPES):
+            raise ValueError("not an event with exactly the expected fields")
+        wrong = [k for k, types in EVENT_TYPES.items() if type(ev[k]) not in types]
+        if wrong:
+            raise ValueError(f"wrong type: {', '.join(wrong)}")
+        if _canon(ev) != line:
+            raise ValueError("not in canonical form")
+    except RecursionError as exc:
+        raise ValueError("nested too deeply") from exc
+    return ev
+
+
+def _fsync_dir(path: Path) -> None:
+    """Make a new name in the directory durable (review F5). Windows cannot open a directory: not done and not tested there."""
+    if os.name != "posix":
+        return
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def _now() -> dict[str, str]:
     return {"value": datetime.now(timezone.utc).isoformat(), "source": "local clock (not trusted)"}
 
@@ -131,6 +229,8 @@ def _admit(intent: str, evs: list[dict[str, Any]], to: Any, actor: Any, detail: 
     state = evs[-1]["to"] if evs else None
     if to not in TRANSITIONS.get(state, frozenset()):
         return f"{state} -> {to} is not a legal transition"
+    if to == RESERVED and not _nonempty(detail.get("command_digest")):
+        return "RESERVED needs the digest of the command"
     if to in NEEDS_BASIS:
         if not _nonempty(detail.get("basis")):
             return f"{to} needs a stated basis (who or what observed it)"
@@ -168,23 +268,48 @@ def _admit(intent: str, evs: list[dict[str, Any]], to: Any, actor: Any, detail: 
     return None
 
 
+def _os_lock(fd: int, wait: bool) -> bool:
+    """Take an exclusive OS lock on fd. False if it is held elsewhere and wait is False."""
+    if fcntl is not None:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX if wait else fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return False
+    elif msvcrt is not None:
+        try:
+            msvcrt.locking(fd, msvcrt.LK_LOCK if wait else msvcrt.LK_NBLCK, 1)
+        except OSError:
+            if wait:
+                raise
+            return False
+    else:
+        raise RuntimeError("no operating-system file lock available: refusing to continue")
+    return True
+
+
+def _os_unlock(fd: int) -> None:
+    if fcntl is not None:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+    elif msvcrt is not None:
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+
+
 class _Locked:
-    """Exclusive OS lock on <journal>.lock, released by the OS if the holder dies. A sidecar, like every other lock in this
-    repository: msvcrt.locking is mandatory on Windows, so locking the journal itself would stop this process's own second
-    handle from reading it (predicted from the LockFile documentation and changed before any Windows run; not observed).
-    The sidecar is never unlinked (unlinking a locked file lets a second locker in, K1)."""
+    """Exclusive OS lock on <journal>.lock, released by the OS if the holder dies. It waits without a limit on POSIX (review F11);
+    on Windows LK_LOCK gives up after about 10 seconds with an OSError. A sidecar, like every other lock in this repository:
+    msvcrt.locking is mandatory on Windows, so locking the journal itself would stop this process's own second handle from
+    reading it (predicted from the LockFile documentation and changed before any Windows run; not observed). The sidecar is
+    never unlinked (unlinking a locked file lets a second locker in, K1)."""
 
     def __init__(self, path: Path):
         self.fd = os.open(path.with_name(path.name + ".lock"), os.O_CREAT | os.O_RDWR, 0o600)
 
     def __enter__(self):
-        if fcntl is not None:
-            fcntl.flock(self.fd, fcntl.LOCK_EX)
-        elif msvcrt is not None:
-            msvcrt.locking(self.fd, msvcrt.LK_LOCK, 1)
-        else:
+        try:
+            _os_lock(self.fd, wait=True)
+        except BaseException:
             os.close(self.fd)
-            raise RuntimeError("no operating-system file lock available: refusing to append")
+            raise
         return self
 
     def __exit__(self, *exc):
@@ -198,7 +323,10 @@ class ExecutionJournal:
         # EFFECT_ATTESTED is only written with a receipt that `verify` accepts for the current attempt (EX-1 fuzz: the check
         # lived in the coordinator, so any caller of append() could attest with no receipt). No verifier: no attestation.
         self.verify = verify
+        new = [d for d in (self.dir, *self.dir.parents) if not d.exists()]
         self.dir.mkdir(parents=True, exist_ok=True)
+        for d in new:
+            _fsync_dir(d.parent)
         self.fault = fault or (lambda point: None)
 
     @staticmethod
@@ -209,35 +337,47 @@ class ExecutionJournal:
         return hashlib.sha256(canonical_json([domain, principal, key]).encode("utf-8")).hexdigest()
 
     def path(self, intent: str) -> Path:
+        if not isinstance(intent, str) or not INTENT.fullmatch(intent):
+            raise ValueError(f"not an intent id: {_text(intent)!r}")
         return self.dir / f"{intent}.jsonl"
 
     def events(self, intent: str) -> list[dict[str, Any]]:
-        """Every event, chain-verified. Raises JournalCorrupt on a torn line, a broken chain or a replayed sequence."""
+        """Every event, chain-verified, or JournalCorrupt. Reading takes no lock unless the last line is torn. Then a writer may
+        be in the middle of its append, so the file is read again under the lock; if it is still torn, it is torn (review F3)."""
+        try:
+            return self._read(intent)
+        except _Torn:
+            with _Locked(self.path(intent)):
+                return self._read(intent)
+
+    def _read(self, intent: str) -> list[dict[str, Any]]:
         path = self.path(intent)
         if not path.exists():
             return []
         raw = path.read_bytes()
-        if raw and not raw.endswith(b"\n"):
-            raise JournalCorrupt(f"{intent[:12]}: last line is torn (no newline)")
+        if not raw:
+            raise JournalCorrupt(f"{intent[:12]}: the journal is empty (it is published with its first event)")
+        if not raw.endswith(b"\n"):
+            raise _Torn(f"{intent[:12]}: last line is torn (no newline)")
         out, prev, state = [], None, None
-        for n, line in enumerate(raw.splitlines()):
+        for n, line in enumerate(raw[:-1].split(b"\n")):
             try:
-                ev = json.loads(line)
+                ev = _parse_event(line)
             except ValueError as exc:
-                raise JournalCorrupt(f"{intent[:12]} line {n}: not JSON") from exc
-            if not isinstance(ev, dict) or not isinstance(ev.get("detail"), dict):
-                raise JournalCorrupt(f"{intent[:12]} line {n}: not an event object")
+                raise JournalCorrupt(f"{intent[:12]} line {n}: {_text(exc)}") from exc
             body = {k: v for k, v in ev.items() if k != "event_digest"}
-            if ev.get("event_digest") != digest(body):
+            if ev["event_digest"] != digest(body):
                 raise JournalCorrupt(f"{intent[:12]} line {n}: digest mismatch (edited)")
-            if ev.get("prev_event_digest") != prev or ev.get("seq") != n or ev.get("from") != state:
+            if ev["prev_event_digest"] != prev or ev["seq"] != n or ev["from"] != state:
                 raise JournalCorrupt(f"{intent[:12]} line {n}: chain broken (reordered, replayed or removed event)")
-            if ev.get("schema") != EVENT_SCHEMA or ev.get("intent") != intent:
-                raise JournalCorrupt(f"{intent[:12]} line {n}: event of schema {ev.get('schema')!r} for intent "
-                                     f"{str(ev.get('intent'))[:12]} (copied from another journal?)")
-            why = _admit(intent, out, ev.get("to"), ev.get("actor"), ev["detail"], ev.get("attempt_id"))
+            if ev["schema"] != EVENT_SCHEMA or ev["intent"] != intent:
+                raise JournalCorrupt(f"{intent[:12]} line {n}: event of schema {_text(ev['schema'])!r} for intent "
+                                     f"{ev['intent'][:12]!r} (copied from another journal?)")
+            why = _admit(intent, out, ev["to"], ev["actor"], ev["detail"], ev["attempt_id"])
+            if not why and ev["command_digest"] != (out[0] if out else ev)["detail"]["command_digest"]:
+                why = "it names another command than the reservation"
             if why:
-                raise JournalCorrupt(f"{intent[:12]} line {n}: inadmissible event on disk: {why}")
+                raise JournalCorrupt(f"{intent[:12]} line {n}: inadmissible event on disk: {_text(why)}")
             out.append(ev)
             prev, state = ev["event_digest"], ev["to"]
         return out
@@ -258,42 +398,68 @@ class ExecutionJournal:
                 "prev_event_digest": evs[-1]["event_digest"] if evs else None, "at": _now(), "detail": detail}
         return dict(body, event_digest=digest(body))
 
-    def _existing(self, intent: str, cdig: str) -> tuple[str, bool]:
-        evs = self.events(intent)
-        if not evs:
-            raise JournalCorrupt(f"{intent[:12]}: reservation file has no events")
-        if evs[0]["detail"].get("command_digest") != cdig:
-            raise ConflictingIntent(f"intent already reserved for command {evs[0]['detail']['command_digest']}")
-        return intent, False
+    @contextmanager
+    def lease(self, intent: str) -> Iterator[bool]:
+        """True while the caller holds the intent's execution lease, False if a live submit() holds it. It never waits. It is an OS
+        lock, so it ends with its holder, and that is how a crashed dispatch is told from a running one (review F2).
+        Limits: if the executor forked a child and its own process then died, the child keeps the lease until it exits; and a
+        file system without working locks gives no protection. Both leave accept_receipt() as the second barrier."""
+        path = self.path(intent)
+        fd = os.open(path.with_name(path.name + ".lease"), os.O_CREAT | os.O_RDWR, 0o600)
+        try:
+            mine = _os_lock(fd, wait=False)
+            try:
+                yield mine
+            finally:
+                if mine:
+                    _os_unlock(fd)
+        finally:
+            os.close(fd)
 
     def reserve(self, domain: str, principal: str, key: str, command: Any, actor: str) -> tuple[str, bool]:
-        """(intent, created). created is True for exactly one caller per intent, ever. The first event is written to a
-        temporary file and published with os.link, which is atomic and fails if the path exists: a reservation file
-        never exists without its first event, so no second caller can mistake a half-made reservation for an abandoned
-        one and claim the key for a different command."""
+        """(intent, created). created is True for exactly one caller per intent, ever. The first event is written to a temporary
+        file and renamed into place, so a reservation never exists without its first event, and no second caller can mistake a
+        half-made one for an abandoned one and claim the key for a different command. The rename cannot overwrite a journal,
+        because every reserver holds the lock. (It was os.link, which Android denies to apps: addendum 2, N3.)"""
         intent = self.intent_id(domain, principal, key)
         cdig = digest(command)
         path = self.path(intent)
-        if path.exists():
-            return self._existing(intent, cdig)
-        ev = self._event(intent, [], RESERVED, actor, {"domain": domain, "principal": principal, "command_digest": cdig},
-                         None)
+        with _Locked(path):
+            created = not path.exists()
+            if created:
+                ev = self._event(intent, [], RESERVED, actor,
+                                 {"domain": domain, "principal": principal, "command_digest": cdig}, None)
+                self._publish(path, self._line(ev))
+            elif self._read(intent)[0]["detail"]["command_digest"] != cdig:
+                raise ConflictingIntent("the intent is already reserved for another command")
+            # Also for a journal that is already there: its publisher may have died before this step.
+            _fsync_dir(self.dir)
+        if created:
+            self.fault("after_reserve_publish")
+        return intent, created
+
+    def _publish(self, path: Path, line: bytes) -> None:
         tmp = path.with_name(f".{path.name}.tmp-{os.getpid()}-{secrets.token_hex(4)}")
         try:
             with open(tmp, "wb") as fh:
-                fh.write(_canon(ev) + b"\n")
+                fh.write(line)
                 fh.flush()
                 os.fsync(fh.fileno())
             self.fault("before_reserve_publish")
-            try:
-                os.link(tmp, path)
-            except FileExistsError:
-                return self._existing(intent, cdig)
+            os.replace(tmp, path)
         finally:
             if tmp.exists():
                 tmp.unlink()
-        self.fault("after_reserve_publish")
-        return intent, True
+
+    @staticmethod
+    def _line(ev: dict[str, Any]) -> bytes:
+        """The bytes to write, after reading them back with the reader's own rules: nothing is written that it would refuse."""
+        line = _canon(ev)
+        try:
+            _parse_event(line)
+        except ValueError as exc:
+            raise IllegalTransition(f"the event cannot be recorded: {_text(exc)}") from exc
+        return line + b"\n"
 
     def append(self, intent: str, to: str, actor: str, detail: dict[str, Any] | None = None,
                attempt_id: str | None = None) -> dict[str, Any]:
@@ -301,7 +467,7 @@ class ExecutionJournal:
         if to == RESERVED or not self.path(intent).exists():
             raise IllegalTransition("only reserve() creates a journal; append() needs an existing reservation")
         with _Locked(self.path(intent)):
-            evs = self.events(intent)
+            evs = self._read(intent)
             why = _admit(intent, evs, to, actor, detail,
                          attempt_id if attempt_id is not None else (evs[-1]["attempt_id"] if evs else None))
             if why:
@@ -309,9 +475,10 @@ class ExecutionJournal:
             if to == ATTESTED:
                 self._check_attestation(evs, detail)
             ev = self._event(intent, evs, to, actor, detail, attempt_id)
+            line = self._line(ev)
             self.fault(f"before_append:{to}")
             with open(self.path(intent), "ab") as fh:
-                fh.write(_canon(ev) + b"\n")
+                fh.write(line)
                 fh.flush()
                 os.fsync(fh.fileno())
             self.fault(f"after_append:{to}")
@@ -324,12 +491,12 @@ class ExecutionJournal:
         receipt = detail.get("receipt")
         if ctx is None or receipt is None:
             raise IllegalTransition("EFFECT_ATTESTED needs a receipt and a dispatched attempt to bind it to")
-        attested, _, reasons = self.verify(receipt, ctx)
+        attested, reasons = _judge(self.verify, receipt, ctx)
         if not attested:
             raise IllegalTransition(f"EFFECT_ATTESTED refused: receipt does not attest this attempt: {reasons}")
 
     def intents(self) -> list[str]:
-        return sorted(p.stem for p in self.dir.glob("*.jsonl"))
+        return sorted(p.stem for p in self.dir.glob("*.jsonl") if INTENT.fullmatch(p.stem))
 
 
 class ExecutionCoordinator:
@@ -337,7 +504,11 @@ class ExecutionCoordinator:
     reached DISPATCHED in its current attempt; recovery moves such an intent to EFFECT_UNCONFIRMED instead.
 
     decide(command) -> (decision, reasons); executor.execute(command, context) -> receipt dict or None (may raise);
-    verify(receipt, expected) -> (attested, status, reasons); observer(command, context) -> True | False | None."""
+    verify(receipt, expected) -> (attested, status, reasons); observer(command, context) -> True | False | None.
+
+    After the executor has been called, submit() returns a state. It raises only if the receipt could not be judged at all
+    (SignatureUnavailable: call recover() later), if the observer raises, or if the journal cannot be written. An executor that
+    never returns keeps its intent leased: nothing recovers it until its process ends."""
 
     def __init__(self, journal: ExecutionJournal, *, decide: Callable, executor: Any, verify: Callable,
                  observer: Callable | None = None, actor: str = "coordinator", policy_version: str = "unversioned",
@@ -354,52 +525,85 @@ class ExecutionCoordinator:
                 "authorization_digest": authorization_digest}
 
     def submit(self, domain: str, principal: str, key: str, command: Any, authorization_digest: str) -> str:
-        intent, _ = self.j.reserve(domain, principal, key, command, self.actor)
+        """The intent's state after this submission. If another submit() is working on the intent, its current state, and nothing
+        is done: DISPATCHED then means that the executor is running."""
+        frozen = _canon(command)  # what is reserved is what is decided, executed and observed (addendum 2, N1)
+        if _canon(json.loads(frozen)) != frozen:
+            raise ValueError("the command has no single canonical JSON form")
+        intent, _ = self.j.reserve(domain, principal, key, json.loads(frozen), self.actor)
+        with self.j.lease(intent) as mine:
+            return self._submit(intent, frozen, authorization_digest) if mine else self.j.state(intent)
+
+    def _submit(self, intent: str, frozen: bytes, authorization_digest: str) -> str:
         state = self.j.state(intent)
         if state in (DISPATCHED, ACKNOWLEDGED):
-            return self.recover(intent)
+            return self._recover(intent)
         if state not in (RESERVED, DEFERRED, AUTHORIZED, NO_EFFECT):
             return state  # REFUSED, uncertain or terminal: nothing is dispatched
-        decision, reasons = self.decide(command)
+        decision, reasons = self._decide(frozen)
         attempt = secrets.token_hex(8)
         to = {"ALLOW": AUTHORIZED, "DEFER": DEFERRED}.get(decision, REFUSED)
-        self.j.append(intent, to, self.actor, {"decision": decision, "reasons": list(reasons),
+        self.j.append(intent, to, self.actor, {"decision": decision, "reasons": reasons,
                                                "policy_version": self.policy_version,
                                                "authorization_digest": authorization_digest},
                       attempt_id=attempt if to == AUTHORIZED else None)
         if to != AUTHORIZED:
             return to
         self.fault("after_authorize")
-        ctx = self._context(intent, attempt, command, authorization_digest)
+        ctx = self._context(intent, attempt, json.loads(frozen), authorization_digest)
         self.j.append(intent, DISPATCHED, self.actor, {"context": ctx})  # write-ahead: durable before the executor runs
         self.fault("before_execute")
         try:
-            receipt = self.executor.execute(command, ctx)
+            returned = self.executor.execute(json.loads(frozen), dict(ctx))
         except Exception as exc:  # a failure report is not evidence that nothing happened
-            self.j.append(intent, UNCONFIRMED, self.actor, {"why": f"executor raised {type(exc).__name__}: {exc}"})
-            return UNCONFIRMED
+            return self._unconfirmed(intent, {"why": f"executor raised {_describe(exc)}"})
         self.fault("after_execute")
-        if receipt is None:
-            self.j.append(intent, UNCONFIRMED, self.actor, {"why": "no receipt"})
-            return UNCONFIRMED
-        self.j.append(intent, ACKNOWLEDGED, self.actor, {"receipt": receipt})
+        if returned is None:
+            return self._unconfirmed(intent, {"why": "no receipt"})
+        receipt, why = _recordable(returned)
+        if why:
+            return self._unconfirmed(intent, {"why": why})
+        try:
+            self.j.append(intent, ACKNOWLEDGED, self.actor, {"receipt": receipt})
+        except IllegalTransition:  # someone moved the intent under the running executor: do not lose the receipt (F2)
+            return self.accept_receipt(intent, receipt)
         self.fault("after_ack")
         state = self._attest(intent, receipt, ctx)
         self.fault("after_attest")
-        return self._observe(intent, command, ctx, state)
+        return self._observe(intent, json.loads(frozen), ctx, state)
+
+    def _decide(self, frozen: bytes) -> tuple[Any, list[Any]]:
+        """The policy's decision about the reserved command. An ALLOW from a policy that changed its copy is about another command
+        (say, a smaller amount), so nothing is dispatched on it."""
+        command = json.loads(frozen)
+        decision, reasons = self.decide(command)
+        if decision == "ALLOW":
+            try:
+                changed = _canon(command) != frozen
+            except (TypeError, ValueError):
+                changed = True
+            if changed:
+                return "DEFER", [*reasons, "the policy changed the command it was asked about"]
+        return decision, list(reasons)
+
+    def _unconfirmed(self, intent: str, detail: dict[str, Any]) -> str:
+        self.j.append(intent, UNCONFIRMED, self.actor, detail)
+        return UNCONFIRMED
 
     def _attest(self, intent: str, receipt: Any, ctx: dict[str, str]) -> str:
-        attested, status, reasons = self.verify(receipt, ctx)
+        attested, reasons = _judge(self.verify, receipt, ctx)
         if attested:
-            self.j.append(intent, ATTESTED, self.actor, {"receipt": receipt})
-            return ATTESTED
-        self.j.append(intent, UNCONFIRMED, self.actor, {"receipt_check": reasons})
-        return UNCONFIRMED
+            try:
+                self.j.append(intent, ATTESTED, self.actor, {"receipt": receipt})
+                return ATTESTED
+            except IllegalTransition as exc:  # the journal asks its own verifier again, and that one refused
+                reasons = [_describe(exc)]
+        return self._unconfirmed(intent, {"receipt_check": reasons})
 
     def _observe(self, intent: str, command: Any, ctx: dict[str, str], state: str) -> str:
         if self.observer is None:
             return state
-        seen = self.observer(command, ctx)
+        seen = self.observer(command, ctx)  # nothing reads ctx after this
         if seen is True:
             self.j.append(intent, CONFIRMED, self.observer_id, {"basis": "independent observer saw the effect"})
             return CONFIRMED
@@ -408,32 +612,50 @@ class ExecutionCoordinator:
             return DISPUTED
         return state  # not seen on an unconfirmed intent stays unconfirmed: the effect may still land
 
-    def recover(self, intent: str) -> str:
-        """After a crash: DISPATCHED means the executor may have run; ACKNOWLEDGED has a receipt to check."""
+    def recover(self, intent: str) -> str | None:
+        """After a crash: DISPATCHED means the executor may have run; ACKNOWLEDGED has a receipt to check. While a submit() is
+        working on the intent nothing has crashed: the current state is returned and nothing is written."""
+        if not self.j.path(intent).exists():
+            return None
+        with self.j.lease(intent) as mine:
+            return self._recover(intent) if mine else self.j.state(intent)
+
+    def _recover(self, intent: str) -> str:
         evs = self.j.events(intent)
-        state = evs[-1]["to"] if evs else None
+        state = evs[-1]["to"]
         if state == DISPATCHED:
-            self.j.append(intent, UNCONFIRMED, self.actor, {"why": "recovered after DISPATCHED: effect unknown"})
-            return UNCONFIRMED
+            return self._unconfirmed(intent, {"why": "recovered after DISPATCHED: effect unknown"})
         if state == ACKNOWLEDGED:  # events() guarantees the receipt and the dispatched context (_admit)
             ctx = next(e["detail"]["context"] for e in reversed(evs) if e["to"] == DISPATCHED)
             return self._attest(intent, evs[-1]["detail"]["receipt"], ctx)
         return state
 
-    def accept_receipt(self, intent: str, receipt: Any) -> str:
-        """A receipt arriving late, duplicated or replayed. Never changes a terminal or confirmed state (I9)."""
+    def accept_receipt(self, intent: str, receipt: Any) -> str | None:
+        """A receipt arriving late, duplicated or replayed; the intent's state afterwards. It is recorded only if that state was
+        EFFECT_UNCONFIRMED. A receipt delivered while the dispatch is still running is not kept: DISPATCHED is returned, and it
+        has to be delivered again. Never changes a terminal or confirmed state (I9). Raises ReceiptContradictsRecord if the
+        receipt attests an attempt recorded as RECONCILED_NO_EFFECT and the journal did not already hold it: that used to be
+        dropped without a word (review F2)."""
         evs = self.j.events(intent)
         state = evs[-1]["to"] if evs else None
-        if state != UNCONFIRMED:
+        receipt, why = _recordable(receipt)
+        if why:
             return state
-        ctx = next((e["detail"]["context"] for e in reversed(evs) if e["to"] == DISPATCHED), None)
-        if ctx is None:
+        ctx = None
+        for e in evs:
+            if e["to"] == DISPATCHED:
+                ctx = e["detail"]["context"]
+            elif e["to"] == NO_EFFECT and _judge(self.verify, receipt, ctx)[0] and not any(
+                    x["detail"].get("receipt") == receipt for x in evs):
+                raise ReceiptContradictsRecord(f"attempt {ctx['attempt_id']} was recorded as RECONCILED_NO_EFFECT by "
+                                               f"{e['actor']}, and a valid receipt now attests it")
+        if state != UNCONFIRMED or not _judge(self.verify, receipt, ctx)[0]:
             return state
-        attested, _, reasons = self.verify(receipt, ctx)
-        if attested:
+        try:
             self.j.append(intent, ATTESTED, self.actor, {"late_receipt": True, "receipt": receipt})
-            return ATTESTED
-        return state
+        except IllegalTransition:  # another receipt was faster
+            return self.j.state(intent)
+        return ATTESTED
 
     def reconcile_no_effect(self, intent: str, actor: str, basis: str) -> str:
         """A person (or an observer they trust) states that the effect did not happen. The only way back to a new attempt."""

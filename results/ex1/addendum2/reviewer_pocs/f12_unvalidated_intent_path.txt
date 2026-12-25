@@ -1,0 +1,4 @@
+recover('../other_app/audit') -> ValueError: not an intent id: '../other_app/audit'
+reconcile_no_effect('../other_app/audit') -> ValueError: not an intent id: '../other_app/audit'
+files now in other_app/: ['audit.jsonl']
+exit 0

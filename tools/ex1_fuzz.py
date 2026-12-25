@@ -14,6 +14,9 @@ minimized by delta debugging.
   python tools/ex1_fuzz.py --sabotage-deep               # deviation 3: the same, with fix 3's DISPATCHED binding rule removed
   python tools/ex1_fuzz.py --forge --plant RULE          # anti-vacuity for --forge: remove one fix-3 rule (dispatch-binding,
                                                          # attempt-reuse, attest-binding); the fuzzer must find it
+  python tools/ex1_fuzz.py --plant retry-on-raise        # the classic double effect: an executor call that raised is made
+                                                         # again inside the same attempt; I4 must find it
+  python tools/ex1_fuzz.py --plant retry-on-raise --old-i4   # the same with the I4 oracle used until addendum 2: it finds nothing
 
 Receipts are checked by the real receipts.problems() and binding rules with an HMAC standing in for the ssh signature (a
 named stand-in, for speed; tools/ex1_campaign.py uses real ssh signatures).
@@ -26,6 +29,14 @@ Deviation 2 (2026-10-07, docs/EX1_RESULTS.md): the legality model omitted I5's r
 any violation, so a printed violation could belong to the unminimized sequence. Both corrected; outputs before the correction
 are kept in results/ex1/. Deviation 3: after fix 3 the registered sabotage (an illegal edge) is stopped by a second rule (a
 dispatch must bind the authorization just before it), so --sabotage-deep removes that rule too, to show the I1 check works.
+
+Deviation 4 (2026-12-25, addendum 2; the generator still draws exactly what the registered one drew): the I4 oracle counted
+attempt ids, not effects, so two effects of one attempt passed (review I-1). It counts effects now. A valid receipt for an
+attempt recorded as RECONCILED_NO_EFFECT must raise ReceiptContradictsRecord (deviation 4b: this model first expected the alarm only while
+the state was still RECONCILED_NO_EFFECT, and reported the code's correct alarms in later states as violations; those outputs are
+kept as results/ex1/addendum2/*_run1.txt). A tamper step also tries byte-level rewrites that
+keep the JSON value or cut the last line (review I-5, F8, F10). Cutting whole events off the end is not tried: that is F4, a
+recorded limit.
 """
 import hashlib
 import hmac
@@ -131,6 +142,19 @@ def plant(rule, orig):
     return admit
 
 
+class RetryOnRaise:
+    """The planted defect of --plant retry-on-raise."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    def execute(self, command, ctx):
+        try:
+            return self.inner.execute(command, ctx)
+        except TimeoutError:
+            return self.inner.execute(command, ctx)
+
+
 def coordinator(d, world, op, sabotage):
     fault_point = op.get("crash_at")
 
@@ -141,7 +165,9 @@ def coordinator(d, world, op, sabotage):
     journal = ex.ExecutionJournal(os.path.join(d, "journal"), fault=fault)
     observer = (lambda c, ctx: any(e["attempt_id"] == ctx["attempt_id"] for e in world.effects())) if op.get("observe") else None
     co = ex.ExecutionCoordinator(journal, decide=lambda c: (op.get("decision", "ALLOW"), []),
-                                 executor=Executor(world, op.get("executor", "ok")), verify=verify, observer=observer,
+                                 executor=RetryOnRaise(Executor(world, op.get("executor", "ok")))
+                                 if sabotage == "plant:retry-on-raise" else Executor(world, op.get("executor", "ok")),
+                                 verify=verify, observer=observer,
                                  fault=fault)
     if sabotage in (True, "deep"):  # a planted defect: dispatch even on REFUSE (needs the illegal edge too)
         orig = co.submit
@@ -226,6 +252,18 @@ def forge(journal, intent, op):
     return None
 
 
+alarms = [0]  # how often the alarm fired as it should: 0 would mean that the rule was never exercised
+OLD_I4 = False  # --old-i4: the oracle as it was until addendum 2
+
+
+def rewrites(raw):
+    """name -> bytes that a strict reader must refuse, although most of them parse to the same events (or to a prefix)."""
+    first, _, rest = raw.partition(b"\n")
+    return {"spaces": first.replace(b'":', b'": ', 1) + b"\n" + rest, "duplicate key": first[:-1] + b',"seq":0}\n' + rest,
+            "torn last line": raw[:-9], "no final newline": raw[:-1], "blank line": raw + b"\n", "carriage return": first + b"\r\n" + rest,
+            "empty": b""}
+
+
 def check(journal, world, intent):
     """Return a list of invariant violations (strings) for the current disk state."""
     try:
@@ -241,8 +279,11 @@ def check(journal, world, intent):
         if not any(e["to"] == ex.NO_EFFECT for e in evs[a:b]):
             v.append("I3: two DISPATCHED without RECONCILED_NO_EFFECT between them")
     effects = [w for w in world.effects() if w["record_id"] == intent]
-    if len({w["attempt_id"] for w in effects}) > 1 + sum(e["to"] == ex.NO_EFFECT for e in evs):
+    count = len({w["attempt_id"] for w in effects}) if OLD_I4 else len(effects)
+    if count > 1 + sum(e["to"] == ex.NO_EFFECT for e in evs):
         v.append(f"I4: {len(effects)} effects")
+    if not OLD_I4 and len(effects) != len({w["attempt_id"] for w in effects}):
+        v.append("I4: one attempt had more than one effect")
     # a DISPATCHED event may carry no context (a raw append): it binds nothing (deviation 2b: this line used to raise KeyError)
     contexts = {e["detail"]["context"].get("attempt_id"): e["detail"]["context"] for e in evs
                 if e["to"] == ex.DISPATCHED and isinstance(e["detail"].get("context"), dict)}
@@ -267,7 +308,9 @@ def run_sequence(ops, sabotage=False):
     d = tempfile.mkdtemp()
     world = World(os.path.join(d, "world.jsonl"))
     saved, saved_admit, saved_check = ex.TRANSITIONS[ex.REFUSED], ex._admit, ex.ExecutionJournal._check_attestation
-    if isinstance(sabotage, str) and sabotage.startswith("plant:"):
+    if sabotage == "plant:retry-on-raise":
+        pass  # planted in the executor (RetryOnRaise)
+    elif isinstance(sabotage, str) and sabotage.startswith("plant:"):
         ex._admit = plant(sabotage[6:], saved_admit)
         if sabotage == "plant:attest-binding":  # the signature check too, or the verifier still refuses
             ex.ExecutionJournal._check_attestation = lambda self, evs, detail: None
@@ -293,7 +336,20 @@ def run_sequence(ops, sabotage=False):
                              "failed": lambda: make_receipt(ctx, "FAILED"),
                              "garbage": lambda: {"schema": "nope"}}[op["variant"]]()
                         before = journal.state(intent)
-                        after = co.accept_receipt(intent, r)
+                        # The receipt is for the last dispatched attempt. It contradicts the record if that attempt was written
+                        # off as having no effect, whatever was decided since, unless the journal already holds this receipt.
+                        last = max(k for k, e in enumerate(evs) if e["to"] == ex.DISPATCHED)
+                        alarm = (op["variant"] == "valid" and any(e["to"] == ex.NO_EFFECT for e in evs[last:])
+                                 and not any(e["detail"].get("receipt") == r for e in evs))
+                        try:
+                            after = co.accept_receipt(intent, r)
+                        except ex.ReceiptContradictsRecord:
+                            if not alarm:
+                                return f"alarm: a {op['variant']} receipt in {before} raised ReceiptContradictsRecord", i
+                            alarms[0] += 1
+                            continue
+                        if alarm:
+                            return "alarm: a valid receipt for an attempt recorded as no effect was dropped", i
                         if before in (ex.ATTESTED, ex.CONFIRMED, ex.FINALIZED, ex.DISPUTED, ex.REFUSED) and after != before:
                             return f"I9: a receipt changed terminal/settled state {before} -> {after}", i
                         if op["variant"] != "valid" and after == ex.ATTESTED and before != ex.ATTESTED:
@@ -328,6 +384,13 @@ def run_sequence(ops, sabotage=False):
                     path = journal.path(intent)
                     raw = path.read_bytes()
                     if op["kind"] == "tamper":
+                        for name, data in rewrites(raw).items():
+                            path.write_bytes(data)
+                            try:
+                                journal.events(intent)
+                                return f"I10: a journal with a rewrite ({name}) was read as valid", i
+                            except ex.JournalCorrupt:
+                                pass
                         path.write_bytes(raw.replace(b'"actor":"', b'"actor":"x', 1))
                     else:
                         lines = raw.splitlines(keepends=True)
@@ -374,11 +437,13 @@ def minimize(ops, sabotage, cls):
 
 
 def main(argv):
+    global OLD_I4
+    OLD_I4 = "--old-i4" in argv
     n, seed, forge_ops = 2000, 20261007, "--forge" in argv
     sabotage = "deep" if "--sabotage-deep" in argv else "--sabotage" in argv
     if "--plant" in argv:
         rule = argv[argv.index("--plant") + 1]
-        if rule not in ("dispatch-binding", "attempt-reuse", "attest-binding"):
+        if rule not in ("dispatch-binding", "attempt-reuse", "attest-binding", "retry-on-raise"):
             print(f"unknown --plant {rule!r}")
             return 2
         sabotage = "plant:" + rule
@@ -397,10 +462,11 @@ def main(argv):
             found = (s, violation, ops[:step + 1])
             break
     mode = ({False: "registered", True: "SABOTAGE", "deep": "SABOTAGE-DEEP (deviation 3)"}.get(sabotage)
-            or f"PLANTED {sabotage[6:]} (anti-vacuity)") + (" +forge" if forge_ops else "")
+            or f"PLANTED {sabotage[6:]} (anti-vacuity)") + (" +forge" if forge_ops else "") + (" +old-i4" if OLD_I4 else "")
     print(f"ex1_fuzz | {n} sequences (seed {seed}) | ops tried: {dict(ops_count)}")
     if found is None:
         print(f"mode: {mode}")
+        print(f"  receipts that contradict a write-off, each refused with an alarm: {alarms[0]}")
         print(f"VERDICT  0 violations in {n} sequences")
         return 0
     s, violation, ops = found

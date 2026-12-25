@@ -205,3 +205,99 @@ python -m pytest -q tests/test_execution.py
    `effects = ['effect']` with no ledger file: the effect happened, and the ledger refused afterwards. After `c7a9ee8` the
    refusal comes before the effect. The F2 test now skips without `fcntl`, like the other anchored-ledger tests.
    `test_f2_without_flock_the_refusal_comes_before_the_effect` pins the new order on every platform.
+
+## Addendum 2 (2026-12-25): a blind review and a second look found 19 more defects in the code, two of them serious; 13 are fixed, 2 in part, and 4 stay open or are limits
+
+The text above is unchanged, and so are the registered verdicts: X7 stays **REFUTED**. The review is
+`results/ex1/blind_review/REPORT.md` (F1–F12, R1 and D1 in the code, I-1 to I-6 in the instruments). The reviewer was a Claude
+subagent started by the session that wrote the code, so it is **not** an independent review. N1–N5 are the author's. Everything
+here is self-tested, in a Linux container, and **NOT VALIDATED on the S25**. Outputs: `results/ex1/addendum2/`.
+
+### What failed
+
+1. **N1, serious: what was authorized was not always what ran.** The executor received the caller's own command object. Another
+   thread of the caller could change it after the durable DISPATCHED record. A proof of concept authorized an amount of 100,
+   executed 999999, and left a journal that read as valid. X1–X8, 105 tests, 2000 fuzz sequences and the blind review all missed
+   it, because every one of them passed a command that nobody else held.
+2. **N2, serious: a planted program could attest a junk receipt.** With an empty or relative entry in `PATH`, `receipts.py` ran
+   `./ssh-keygen` from the current directory. `tools/verify_package.py` and `tools/sign_package.py` had received this fix in SEC-1.
+   `receipts.py` had its own copy of the lookup without it.
+3. **N3: EX-1 as written could not have reserved anything on the phone it is meant for.** `reserve()` needed a hard link. Android
+   denies `link(2)` to apps, Termux included. That comes from public bug reports. It was not observed on the S25 here.
+4. **Invariant I10 is false as worded** ("a tampered journal is detected (chain), never read as valid"). Removing the last events
+   leaves a valid shorter journal, and an intent cut back to before DISPATCHED runs again (F4). What holds: edits, insertions,
+   reordering, gaps, copies from another intent, and any second spelling of the same content are detected.
+5. **Three predictions did not hold on their first run** (`predictions.txt`, committed before the fixes):
+   - Q-c and Q-d (fuzz, 0 violations): the first runs reported a violation. The fuzzer's new model was wrong and the code was
+     right: it expected the contradiction alarm only while the state was still RECONCILED_NO_EFFECT (`fuzz_*_run1.txt`). With the
+     model corrected, both runs have 0 violations.
+   - Q-i (every mutant killed): six mutants survived the first run and one the second (`mutants_run1.txt`, `mutants_run2.txt`).
+     Six were missing tests. One guard was redundant and is deleted. Looking for the missing nesting test led to **N5**: the
+     same journal line at depth 1500 was valid on Python 3.12 and corrupt on 3.11 (`n5_depth_before_fix.txt`).
+6. **One reviewer script would have given a false pass.** F3d races a reader against a 64 MB receipt. The new size cap refuses that
+   receipt, so nothing was appended and nothing raced. It was run again with the cap lifted, on the old and the new code
+   (`reviewer_pocs/adapted/`).
+
+### Every finding and its state
+
+| ID | Defect | State |
+|---|---|---|
+| N1 | The caller or the policy could change the command between authorization and execution | **FIXED.** One canonical copy is reserved; policy, executor and observer each get their own. An ALLOW from a policy that changed its copy is recorded as DEFERRED |
+| N2 | `ssh-keygen` from a relative path | **FIXED** in shipped code. Experiment probes still look it up by name, with throwaway keys |
+| N3 | Reserving needs hard links | **FIXED** (rename under the lock). NOT VALIDATED on the S25 |
+| N4 | An executor or verifier that edits its context changes what others see | **FIXED** |
+| N5 | The verdict on a deeply nested receipt or event depends on the Python version | **FIXED** (limits of 32 and 64) |
+| F1 | Some receipts make the verifier or the journal raise, and the intent is stuck for good | **FIXED.** Whatever the executor returns ends in a state |
+| F2 | A retry during a slow `execute()` "recovers" a live dispatch, and its receipt is lost | **FIXED** with a lease (an OS lock held until the last event), plus a second barrier that still judges the receipt. A valid receipt for an attempt recorded as "no effect" now raises `ReceiptContradictsRecord` |
+| F3 | A reader calls a journal corrupt while it is being appended to | **FIXED** |
+| F4 | Removing the last events is not detected, and leads to a second dispatch | **OPEN.** Needs an anchor outside the journal. Recorded by a limit test |
+| F5 | A new journal's name is not durable | **FIXED** on POSIX (directory fsync). Not done on Windows. Power loss is untested |
+| F6 | A receipt from any listed executor attests; `executor_key_id` is unchecked | **OPEN.** Needs a schema change. Recorded by a limit test |
+| F7 | Malformed journals raise undeclared errors or read as valid | **FIXED** |
+| F8 | Second spellings and duplicate keys are accepted | **FIXED.** A history has one byte sequence |
+| F9 | An empty journal reads as "no journal"; temporary files stay after a kill | **FIXED IN PART.** The empty file is corrupt now. The litter stays |
+| F10 | A torn last line stops the intent until a person acts | **UNRESOLVED.** It fails closed |
+| F11 | A frozen lock holder blocks others without a limit | **DOCUMENTED LIMIT** |
+| F12 | Intent ids are not validated and can point outside the directory | **FIXED** |
+| R1 | Unbounded growth | **FIXED IN PART.** Receipts are capped at 64 KiB. Repeated DEFER still grows the journal |
+| D1 | Docstrings claim more than the code does | **FIXED** (`execution.py`, `receipts.py`) |
+| I-1 | The fuzzer's I4 check counted attempt ids, not effects, so it could not see the classic double effect | **FIXED.** `--plant retry-on-raise` is found; with `--old-i4` the same plant gives 0 violations |
+| I-2, I-3 | The campaign did not check that a fault fired; a harness crash looked like a refutation | **FIXED.** 22 of 22 faults fire; both cases now exit 2 |
+| I-4 | Whether the `no-lock` mutant was killed depended on timing | **FIXED.** Three lock mutants, each killed in 10 of 10 runs, by deterministic tests |
+| I-5, I-6 | Oracle and coverage gaps of the fuzzer and the campaign | **FIXED IN PART.** Byte-level rewrites are tried, and a test no longer accepts exceptions. The fuzzer still runs one intent, one thread and an HMAC stand-in for the signature. The campaign still injects no partial write |
+
+"FIXED" means that a test fails on the old code and passes on the new, and that a mutant which removes the guard is killed. It does
+not mean that the class of defect is gone. N1 and N2 were both found after a review had finished.
+
+### Results on the fixed code
+
+| Prediction | Result |
+|---|---|
+| Q-a, Q-b tests | Held at the first run (72 of 72, and 105 in `test_execution.py`). With the tests added since: `196 passed` (85 and 111) |
+| Q-c, Q-d fuzz | First run: violation reported (wrong model, item 5). Corrected: `0 violations in 2000 sequences` and, with `--forge`, `0 violations in 2000 sequences`; the contradiction alarm fired 11 and 4 times |
+| Q-e, Q-f plants | Held: `--sabotage-deep` finds I1/I2: DISPATCHED after REFUSED, minimized to 1 operation; the retry plant is found by the new I4 check and not by the old one |
+| Q-g, Q-h campaign | Held: `6 of 6 as registered`, X8 `4 of 22`, faults fired `22 of 22`; sabotage `3 of 6 as registered` (X1, X4, X8 refuted) |
+| Q-i mutants | First and second run: survivors (item 5). Final: `73 of 74 killed; 1 declared equivalent with a killed witness` |
+| Q-j receipts | Held: X5 HELD; its sabotage exits 1 |
+| Q-k reviewer's scripts | Held, with item 6. No longer reproduce: F1, F2, F3d, F5, F7, F8, F12, the empty-file half of F9. Still reproduce: F4, F6, F10, F11, the litter, repeated DEFER |
+
+### Deviations
+
+- The I4 check, the alarm model, byte-level rewrites in tamper steps, and the `retry-on-raise` plant are changes to the fuzzer after the
+  registration (deviation 4 in `tools/ex1_fuzz.py`). The generator still draws exactly what the registered one drew.
+- The campaign's fault markers and exit code 2 (deviation 4 in `tools/ex1_campaign.py`).
+- `test_execution.py`: the concurrent-submitters test no longer accepts an exception from a submitter, and the crash-before-publish
+  test allows the lock file that `reserve()` now creates.
+- N5, the deletion of the redundant guard, and 11 test functions came after the predictions. Tests marked ADDED in
+  `tests/test_ex1_review.py` were written after the fix, except the three N5 tests, which were first run against the code without it.
+
+### Not tested, and the next door
+
+Android storage and locks on the S25; power loss; network file systems (the lease and the lock both need working OS locks); an
+executor that forks a child and then dies (the child keeps the lease until it exits); an executor that never returns (nothing
+recovers its intent until its process ends). **X10, registered here and not run:** with the journal's head digest anchored outside
+the journal, every truncation of a finished journal is refused, and `submit()` dispatches nothing after it. Refuted by one
+truncated journal that reads as valid or runs again.
+
+Provenance: found, fixed, tested and written by Claude (Anthropic, Opus 5.6) and a Claude reviewer subagent → human validation: not
+performed → direction and responsibility: Chad Holland. Human review level: direction only.

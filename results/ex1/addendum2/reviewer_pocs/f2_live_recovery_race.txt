@@ -1,0 +1,24 @@
+Part 1: duplicate submission while the first is still executing
+  journal while A is inside execute(): DISPATCHED
+  B (client retry, same key): submit returned DISPATCHED
+  A: submit returned EFFECT_ATTESTED
+  final journal: ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EXECUTOR_ACKNOWLEDGED', 'EFFECT_ATTESTED']
+  world effects: 1; A's executor produced a valid receipt: EFFECT_ATTESTED; events carrying a receipt in the journal: 2
+Part 2: ... and a person acts on the coordinator's 'effect unknown' (the admitted RECONCILED_NO_EFFECT path)
+  journal while A is inside execute(): DISPATCHED
+  B (client retry, same key): submit returned DISPATCHED
+  a person checks the world now: 0 effect(s); the journal says None
+Traceback (most recent call last):
+  File "<copy>_out/pocs/f2_live_recovery_race.py", line 92, in <module>
+    run(True)
+    ~~~^^^^^^
+  File "<copy>_out/pocs/f2_live_recovery_race.py", line 75, in run
+    b.reconcile_no_effect(intent, "human:operator", "checked the bank: no transfer")
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<copy>/sovereign_veritas/execution.py", line 662, in reconcile_no_effect
+    self.j.append(intent, NO_EFFECT, actor, {"basis": basis})
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<copy>/sovereign_veritas/execution.py", line 474, in append
+    raise IllegalTransition(why)
+sovereign_veritas.execution.IllegalTransition: DISPATCHED -> RECONCILED_NO_EFFECT is not a legal transition
+exit 1

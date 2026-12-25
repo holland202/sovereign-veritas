@@ -1,8 +1,9 @@
 """EX-1 addendum 2: regressions for the blind review's findings (F*, I-*) and for four found afterwards (N1-N4).
 
-docs/EX1_RESULTS.md, addendum 2. On the code before the fix 58 of these 72 cases failed (results/ex1/addendum2/before_fix.txt).
+docs/EX1_RESULTS.md, addendum 2. On the code before the fix 58 of the first 72 cases failed (results/ex1/addendum2/before_fix.txt).
 The 14 that passed are the CONTROL tests, the recorded limits (test_limit_*), the environment check, and six parameter cases the
-old code already refused: signature_huge, executor_id_option, too_big, a_list, blank_line, not_utf8. The verifier is
+old code already refused: signature_huge, executor_id_option, too_big, a_list, blank_line, not_utf8. Tests marked ADDED were
+written after the fix, for guards that no test defended; each kills a mutant in tools/ex1_test_mutants.py. The verifier is
 test_execution.py's named stand-in unless a test says otherwise.
 """
 import json
@@ -82,19 +83,23 @@ def test_n1_a_command_without_one_canonical_form_is_refused_before_it_is_reserve
 # --- N4 / F1: nothing the executor returns can leave the intent stuck ---------------------------------------------------
 
 def test_n4_an_executor_that_edits_its_context_cannot_bind_a_receipt_to_the_edit(tmp_path):
+    seen = []
+
     def execute(command, ctx):
         ctx["command_digest"] = ex.digest(OTHER)
         return receipt(ctx)
 
-    co, j = coordinator(tmp_path, executor=Fn(execute))
+    co, j = coordinator(tmp_path, executor=Fn(execute), observer=lambda c, ctx: seen.append(dict(ctx)))
     assert submit(co) == ex.UNCONFIRMED
     assert [e["to"] for e in _events(j)][-2:] == [ex.ACKNOWLEDGED, ex.UNCONFIRMED]
+    assert seen == [_events(j)[2]["detail"]["context"]]  # ADDED: the observer is asked about the attempt that was dispatched
 
 
 UNRECORDABLE = {
     "not_json": lambda ctx: {"a": object()}, "a_set": lambda ctx: {1, 2}, "nan": lambda ctx: receipt(ctx, effect_reference=float("nan")),
     "surrogate": lambda ctx: receipt(ctx, effect_reference="\ud800"), "mixed_keys": lambda ctx: {1: "a", "b": 2},
     "huge": lambda ctx: receipt(ctx, effect_reference="x" * (1 << 20)),
+    "deep": lambda ctx: receipt(ctx, effect_reference=nested(200)),  # ADDED (N5)
 }
 
 
@@ -106,6 +111,30 @@ def test_f1_a_receipt_that_cannot_be_recorded_is_unconfirmed_not_an_exception(tm
     assert submit(co) == ex.UNCONFIRMED
     assert submit(co) == ex.UNCONFIRMED and e.calls == 1
     assert _events(j)[-1]["to"] == ex.UNCONFIRMED
+    assert j.path(j.intent_id(*KEY)).stat().st_size < receipts.MAX_RECEIPT_BYTES  # ADDED: a huge receipt is not journaled
+
+
+def test_f1_a_verifier_that_changes_its_mind_does_not_leave_the_intent_stuck(tmp_path):
+    """ADDED. The coordinator asks, then the journal asks again; the trust store can change in between."""
+    answers = [True, False]
+    co, j = coordinator(tmp_path, verify=lambda r, ctx: (answers.pop(0), "", ["asked"]))
+    assert submit(co) == ex.UNCONFIRMED and answers == []
+    assert _events(j)[-1]["to"] == ex.UNCONFIRMED
+
+
+def test_n4_a_verifier_that_edits_what_it_is_given_changes_nothing_else(tmp_path):
+    """ADDED. The verifier gets copies: the journal keeps the receipt the executor returned, and the observer the real context."""
+    seen = []
+
+    def verify(r, ctx):
+        answer = stand_in_verify(r, ctx)
+        r["effect_reference"] = ctx["command_digest"] = "edited by the verifier"
+        return answer
+
+    co, j = coordinator(tmp_path, verify=verify, observer=lambda c, ctx: seen.append(dict(ctx)))
+    assert submit(co) == ex.ATTESTED
+    dispatched, kept = _events(j)[2]["detail"]["context"], _events(j)[-1]["detail"]["receipt"]
+    assert seen == [dispatched] and kept == receipt(dispatched)
 
 
 @pytest.mark.parametrize("exc", [ValueError, TypeError, UnicodeEncodeError, RuntimeError])
@@ -164,10 +193,50 @@ def test_f1_the_real_verifier_answers_on_every_receipt(tmp_path, kind):
     attested, status, reasons = receipts.verify_receipt(receipt(ctx, **BAD_RECEIPT[kind]), expected=ctx,
                                                         allowed_signers=str(tmp_path / "signers"))
     assert (attested, status) == (False, ex.UNCONFIRMED) and reasons
+    if kind in ("signature_huge", "too_big"):  # ADDED: refused by its size, before a program is started on it
+        assert "over the limit" in reasons[0]
 
 
 def test_f1_a_receipt_with_odd_keys_is_a_problem_not_a_crash():
     assert receipts.problems({1: "a", "b": 2, None: 3})
+
+
+# --- N5: the verdict belongs to the bytes, not to the Python that reads them ------------------------------------------------
+
+def nested(depth):
+    value = "x"
+    for _ in range(depth):
+        value = [value]
+    return value
+
+
+@pytest.mark.parametrize("depth", [200, 100000])
+def test_n5_a_deeply_nested_receipt_is_a_problem_on_every_python(depth):
+    """ADDED. Depth 1500 was a problem on Python 3.11 and none on 3.12 (results/ex1/addendum2/n5_depth_before_fix.txt). 200 is
+    within every version's own limit, so only a limit of our own refuses it; 100000 exceeds them all and must not raise."""
+    ctx = {"record_id": "r", "attempt_id": "a1", "command_digest": "c", "authorization_digest": "b"}
+    assert receipts.problems(receipt(ctx, effect_reference=nested(8))) == []  # CONTROL
+    assert "nested" in " ".join(receipts.problems(receipt(ctx, effect_reference=nested(depth))))
+
+
+def test_n5_a_deeply_nested_event_is_neither_written_nor_read(tmp_path):
+    """ADDED. The same journal was valid on 3.12 and corrupt on 3.11."""
+    j = ex.ExecutionJournal(tmp_path)
+    intent, _ = j.reserve(*KEY, CMD, "c")
+    with pytest.raises(ex.IllegalTransition, match="nested"):
+        j.append(intent, ex.DEFERRED, "c", {"reasons": nested(200)})
+    ev = j._event(intent, j.events(intent), ex.DEFERRED, "c", {"reasons": nested(200)}, None)
+    with open(j.path(intent), "ab") as fh:
+        fh.write(ex._canon(ev) + b"\n")
+    with pytest.raises(ex.JournalCorrupt, match="nested"):
+        j.events(intent)
+
+
+def test_n5_the_largest_receipt_that_may_be_recorded_can_be_read_back(tmp_path):
+    """ADDED. The receipt's limit is below the event's, so no receipt that passes makes its own journal unreadable."""
+    co, j = coordinator(tmp_path, executor=Fn(lambda c, ctx: receipt(ctx, effect_reference=nested(receipts.MAX_DEPTH - 1))))
+    assert submit(co) == ex.ATTESTED
+    assert j.state(j.intent_id(*KEY)) == ex.ATTESTED
 
 
 # --- N2: the program that judges signatures -----------------------------------------------------------------------------
@@ -260,6 +329,29 @@ def test_f2_control_a_dead_submitter_is_recovered(tmp_path):
     assert submit(co) == ex.UNCONFIRMED and e.calls == []
 
 
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs os.fork")
+def test_f2_a_child_forked_by_the_executor_does_not_keep_the_lease(tmp_path):
+    """ADDED. A forked child inherits the locked file; submit() must release the lease itself, not only close its copy."""
+    child = []
+
+    def execute(command, ctx):
+        pid = os.fork()
+        if pid == 0:
+            time.sleep(WAIT)
+            os._exit(0)
+        child.append(pid)
+        return receipt(ctx)
+
+    co, j = coordinator(tmp_path, executor=Fn(execute))
+    try:
+        assert submit(co) == ex.ATTESTED
+        with j.lease(j.intent_id(*KEY)) as mine:
+            assert mine is True
+    finally:
+        os.kill(child[0], 9)
+        os.waitpid(child[0], 0)
+
+
 def test_f2_a_receipt_is_not_lost_if_the_state_moved_under_the_executor(tmp_path):
     """Second barrier, for a lease that does not hold (a file system without locks): the receipt is still judged."""
     j = ex.ExecutionJournal(tmp_path / "journal", verify=stand_in_verify)
@@ -289,6 +381,16 @@ def test_f2_a_receipt_for_an_attempt_recorded_as_no_effect_is_an_alarm(tmp_path,
         co.accept_receipt(intent, receipt(ctx))
     assert j.path(intent).read_bytes() == before  # an alarm, not an edit
     assert co.accept_receipt(intent, receipt(ctx, sig="forged")) == j.state(intent)  # CONTROL: a junk receipt is no alarm
+
+
+def test_f2_a_receipt_the_journal_already_holds_is_no_alarm(tmp_path):
+    """ADDED. The person who recorded "no effect" had this receipt in front of them; delivering it again is not news."""
+    co, j = coordinator(tmp_path, observer=lambda c, ctx: False)
+    assert submit(co) == ex.DISPUTED
+    intent = j.intent_id(*KEY)
+    known = _events(j)[-2]["detail"]["receipt"]
+    co.reconcile_no_effect(intent, "human:operator", "the receipt is false: the bank shows no transfer")
+    assert co.accept_receipt(intent, known) == ex.NO_EFFECT
 
 
 # --- F3, F5, F7-F9, F12: reading and writing the journal ------------------------------------------------------------------
@@ -332,6 +434,35 @@ def test_f5_the_reservation_s_name_is_durable_before_the_executor_runs(tmp_path,
                         fault=lambda p: log.append(p) if p.endswith("reserve_publish") else None)
     submit(co)
     assert "dir" in log[log.index("before_reserve_publish"):log.index("execute")], log
+
+
+@pytest.mark.skipif(os.name != "posix", reason="Windows cannot fsync a directory")
+def test_f5_a_new_journal_directory_is_durable_too(tmp_path, monkeypatch):
+    """ADDED. The journal's own directory is a new name in its parent, and so on up to the first one that existed."""
+    synced, real = set(), os.fsync
+    monkeypatch.setattr(os, "fsync", lambda fd: (synced.add(os.fstat(fd).st_ino), real(fd))[1])
+    ex.ExecutionJournal(tmp_path / "a" / "b")
+    assert {tmp_path.stat().st_ino, (tmp_path / "a").stat().st_ino} <= synced
+
+
+def test_f7_nothing_is_written_that_the_reader_would_refuse(tmp_path):
+    """ADDED. A direct caller's detail that does not survive JSON (integer keys sort differently from strings) used to be
+    written, and would now make the journal unreadable."""
+    j = ex.ExecutionJournal(tmp_path)
+    intent, _ = j.reserve(*KEY, CMD, "c")
+    before = j.path(intent).read_bytes()
+    with pytest.raises(ex.IllegalTransition, match="cannot be recorded"):
+        j.append(intent, ex.DEFERRED, "c", {"reasons": {10: "a", 9: "b"}})
+    assert j.path(intent).read_bytes() == before
+
+
+def test_f7_append_cannot_make_a_journal_even_with_a_well_formed_reservation(tmp_path):
+    """ADDED. Only reserve() creates a journal, under its lock and with an atomic publish."""
+    j = ex.ExecutionJournal(tmp_path)
+    intent = j.intent_id(*KEY)
+    with pytest.raises(ex.IllegalTransition, match="only reserve"):
+        j.append(intent, ex.RESERVED, "c", {"command_digest": ex.digest(CMD)})
+    assert not j.path(intent).exists()
 
 
 def _malformed(j, intent):
@@ -408,6 +539,36 @@ def test_i4_two_appends_cannot_interleave(tmp_path):
     first.join(WAIT)
     second.join(WAIT)
     assert [e["actor"] for e in j.events(intent)] == ["c", "first", "second"]
+
+
+def test_i4_two_reservations_cannot_interleave(tmp_path):
+    """ADDED, deterministic: the first reservation is held just before it is published. Without the lock a second caller publishes
+    another command in the meantime, and the first one then overwrites it."""
+    inside, go = threading.Event(), threading.Event()
+
+    def fault(point):
+        if point == "before_reserve_publish":
+            inside.set()
+            assert go.wait(WAIT)
+
+    got = {}
+
+    def reserve(name, j, command):
+        try:
+            got[name] = j.reserve(*KEY, command, name)[1]
+        except ex.ConflictingIntent:
+            got[name] = "conflict"
+
+    first = threading.Thread(target=reserve, args=("first", ex.ExecutionJournal(tmp_path, fault=fault), CMD))
+    first.start()
+    assert inside.wait(WAIT)
+    second = threading.Thread(target=reserve, args=("second", ex.ExecutionJournal(tmp_path), OTHER))
+    second.start()
+    second.join(1.0)
+    go.set()
+    first.join(WAIT)
+    second.join(WAIT)
+    assert got == {"first": True, "second": "conflict"}
 
 
 # --- limits, recorded so that a change is noticed ---------------------------------------------------------------------------

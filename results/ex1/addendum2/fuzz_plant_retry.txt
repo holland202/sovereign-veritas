@@ -1,0 +1,8 @@
+$ python3 tools/ex1_fuzz.py --plant retry-on-raise
+ex1_fuzz | 2000 sequences (seed 20261007) | ops tried: {'raw': 8, 'submit': 44, 'receipt': 8, 'replay': 7, 'reconcile': 9, 'tamper': 3}
+  VIOLATION in sequence 14: I4: 2 effects
+  minimized to 1 op(s) of the same class (I4): [{"kind": "submit", "decision": "ALLOW", "executor": "raise_after", "observe": true}]
+  the minimized sequence reports: I4: 2 effects
+mode: PLANTED retry-on-raise (anti-vacuity)
+VERDICT  violation found
+exit 1

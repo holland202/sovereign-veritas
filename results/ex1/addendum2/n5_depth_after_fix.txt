@@ -1,0 +1,21 @@
+3.11.18
+  depth     10  receipt: no problem                                     journal line: read
+  depth    200  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+  depth    900  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+  depth   1500  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+  depth   5000  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+  depth  20000  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+3.12.3
+  depth     10  receipt: no problem                                     journal line: read
+  depth    200  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+  depth    900  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+  depth   1500  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+  depth   5000  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+  depth  20000  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+3.13.18
+  depth     10  receipt: no problem                                     journal line: read
+  depth    200  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+  depth    900  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+  depth   1500  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+  depth   5000  receipt: receipt is nested more than 32 deep            journal line: nested too deeply
+  depth  20000  receipt: receipt is nested more than 32 deep            journal line: nested too deeply

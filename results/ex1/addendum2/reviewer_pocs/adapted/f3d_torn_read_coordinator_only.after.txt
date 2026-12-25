@@ -1,0 +1,6 @@
+# f3d_torn_read_coordinator_only (adapted) on after
+  setup: submit -> EFFECT_UNCONFIRMED
+  {"role": "R submit loop", "submits": 7537, "outcomes": {"EFFECT_UNCONFIRMED": 7536, "EFFECT_ATTESTED": 1}}
+  {"role": "W accept_receipt", "returned": "EFFECT_ATTESTED"}
+  journal afterwards: ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EFFECT_UNCONFIRMED', 'EFFECT_ATTESTED'] (valid chain)
+exit 0

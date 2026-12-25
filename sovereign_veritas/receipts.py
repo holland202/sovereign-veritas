@@ -2,8 +2,9 @@
 
 What a valid receipt establishes: the holder of a key listed for `executor_id` in the receipts trust store, under the
 `sv-effect-receipt` namespace, stated `effect_result` about exactly this record, attempt, command and authorization.
-What it does NOT establish: that the external effect happened. A receipt is the executor's attributable claim. Only an
-independent observation (EffectObserver in execution.py) can move an intent past EFFECT_ATTESTED.
+What it does NOT establish: that the external effect happened (a receipt is the executor's attributable claim), or that the
+executor who signed is the one that was dispatched (any listed executor_id attests; executor_key_id is not checked against the
+key). INDEPENDENTLY_CONFIRMED needs an observer's claim; FINALIZED needs only a declared human: or observer: actor.
 
 Purpose separation: receipts are signed and verified under NAMESPACE, packages under "sv-package". ssh-keygen binds the
 namespace into the signature, so a signature made for one purpose does not verify for the other, even with the same key;
@@ -14,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -25,6 +27,10 @@ SCHEMA = "sv.effect-receipt/1"
 NAMESPACE = "sv-effect-receipt"
 RESULTS = ("ATTESTED", "FAILED", "UNCONFIRMED")
 BINDING = ("record_id", "attempt_id", "command_digest", "authorization_digest")
+MAX_RECEIPT_BYTES = 64 * 1024  # canonical JSON, signature included; an ed25519 receipt is about 1 KiB
+MAX_DEPTH = 32  # nested containers in a receipt; a receipt is flat unless effect_reference is not
+# executor_id becomes an argument of ssh-keygen: no NUL, no leading "-", no principal-pattern characters.
+EXECUTOR_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._@:+-]{0,255}")
 FIELDS = frozenset({"schema", "receipt_id", "record_id", "attempt_id", "authorization_digest", "command_digest",
                     "executor_id", "executor_key_id", "effect_type", "effect_result", "effect_reference", "observed_at",
                     "prior_receipt_digest"})
@@ -40,6 +46,15 @@ def _canon(value: Any) -> bytes:
     return canonical_json(value).encode("utf-8")
 
 
+def deeper_than(value: Any, limit: int) -> bool:
+    """Whether containers are nested more than `limit` deep. Python's own limit differs between versions, so without this one a
+    receipt or a journal line at depth 1500 was valid on Python 3.12 and not on 3.11 (docs/EX1_RESULTS.md, addendum 2, N5; the
+    package verifier got its MAX_JSON_DEPTH for the same reason)."""
+    if not isinstance(value, (dict, list, tuple)):
+        return False
+    return limit == 0 or any(deeper_than(v, limit - 1) for v in (value.values() if isinstance(value, dict) else value))
+
+
 def body_bytes(receipt: dict[str, Any]) -> bytes:
     """The signed bytes: canonical JSON of every field except the signature."""
     return _canon({k: v for k, v in receipt.items() if k != "signature"})
@@ -51,9 +66,18 @@ def receipt_digest(receipt: dict[str, Any]) -> str:
 
 
 def problems(receipt: Any) -> list[str]:
-    """Structural problems with a receipt, before any signature or binding check (closed schema)."""
+    """Structural problems with a receipt, before any signature or binding check (closed schema). Never raises: a receipt this
+    module cannot process is a bad receipt, not an error (EX-1 review F1)."""
     if not isinstance(receipt, dict):
         return ["receipt is not an object"]
+    if deeper_than(receipt, MAX_DEPTH):
+        return [f"receipt is nested more than {MAX_DEPTH} deep"]
+    try:
+        size = len(_canon(receipt))
+    except (TypeError, ValueError) as exc:  # NaN, a lone surrogate, mixed keys, not JSON
+        return [f"receipt has no canonical form ({type(exc).__name__})"]
+    if size > MAX_RECEIPT_BYTES:
+        return [f"receipt is {size} bytes, over the limit of {MAX_RECEIPT_BYTES}"]
     found = []
     keys = set(receipt) - {"signature"}
     if keys != FIELDS:
@@ -66,15 +90,24 @@ def problems(receipt: Any) -> list[str]:
     for k in BINDING + ("receipt_id", "executor_id", "executor_key_id", "effect_type"):
         if not isinstance(receipt.get(k), str) or not receipt.get(k):
             found.append(f"{k} is not a non-empty string")
+    if isinstance(receipt.get("executor_id"), str) and not EXECUTOR_ID.fullmatch(receipt["executor_id"]):
+        found.append("executor_id is not 1 to 256 of A-Z a-z 0-9 . _ @ : + -, starting with a letter or digit")
     if not isinstance(receipt.get("signature"), str) or not receipt.get("signature"):
         found.append("no signature")
+    elif not receipt["signature"].isascii():
+        found.append("signature is not ASCII")
     return found
 
 
 def _ssh_keygen() -> str:
+    """Absolute path of ssh-keygen. The same rule as resolve_ssh_keygen in tools/verify_package.py, which stands alone and cannot
+    share it: with an empty or relative PATH entry, shutil.which finds a program in the current directory, and a planted
+    ./ssh-keygen that exits 0 made a junk receipt attest (docs/EX1_RESULTS.md, addendum 2, N2)."""
     exe = shutil.which("ssh-keygen")
     if exe is None:
         raise SignatureUnavailable("ssh-keygen not found")
+    if not os.path.isabs(exe):
+        raise SignatureUnavailable(f"ssh-keygen resolved to the relative path {exe!r}; refusing to run it")
     return exe
 
 

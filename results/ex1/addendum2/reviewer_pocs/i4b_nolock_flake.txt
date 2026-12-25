@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "<copy>_out/pocs/i4b_nolock_flake.py", line 9, in <module>
+    res = [mut.run("no-lock", [mut.MUTANTS["no-lock"]], base) for _ in range(N)]
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: run() takes 2 positional arguments but 3 were given
+exit 1

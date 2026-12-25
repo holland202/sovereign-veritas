@@ -1,0 +1,8 @@
+submit -> EFFECT_UNCONFIRMED
+  fsync on file      .307ea8eac94a5c527e53468c2682bbc66c4900e
+  fsync on DIRECTORY f5-7p4dzeq2
+  fsync on file      307ea8eac94a5c527e53468c2682bbc66c4900e7
+  fsync on file      307ea8eac94a5c527e53468c2682bbc66c4900e7
+  fsync on file      307ea8eac94a5c527e53468c2682bbc66c4900e7
+directory fsyncs: 1 of 5 fsync calls
+exit 0

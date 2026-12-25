@@ -1,0 +1,5 @@
+  setup: submit -> EFFECT_UNCONFIRMED
+  {"role": "R submit loop", "submits": 14069, "outcomes": {"EFFECT_UNCONFIRMED": 14069}}
+  {"role": "W accept_receipt", "returned": "EFFECT_UNCONFIRMED"}
+  journal afterwards: ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EFFECT_UNCONFIRMED'] (valid chain)
+exit 0
