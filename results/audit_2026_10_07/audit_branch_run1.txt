@@ -1,0 +1,25 @@
+repo HEAD 230f3e4  audited code vs 980ded9: different  Python 3.13.18  linux
+A01  ABSENT        as expected    registry authorized=False; decision=REFUSE; effects=0
+A02  ABSENT        as expected    decision=ALLOW reasons=[]
+A03  ABSENT        as expected    exit 1: VERDICT  1 check(s) failed  freshness=NOT_PROVEN  authenticity=NOT_PROVEN
+A04  ABSENT        as expected    effects=1; second instance: ValueError: duplicate record_id refused before execution: txn-42
+A05  ABSENT        as expected    effects=0 records=0; ValueError: record_id and input_digest must be non-empty strings: refused before execution
+A06  ABSENT        as expected    {'bob': 'released', 'alice': 'refused (ValueError)'}
+A07  ABSENT        as expected    via link: exit 0: CONSUMER  ACCEPTED  (state updated) | via real path: exit 1: CONSUMER  REFUSED  (state unchanged)
+A08  ABSENT        as expected    exit 2: COULD NOT LOOK: --signature, --allowed-signers and --identity must be given together; state written=False
+A09  ABSENT        as expected    exit 2: COULD NOT LOOK: ValueError: number '1e400' is not a finite double
+A10  ABSENT        as expected    exit 2: COULD NOT LOOK: OverflowError: int too large to convert to float
+A11  ABSENT        as expected    accepts per trial, 4 processes, 0.5 s pause between read and write: [1, 1, 1, 1, 1]
+A12  ABSENT        as expected    ValueError: Out of range float values are not JSON compliant: nan
+A13  ABSENT        as expected    exit 0: VERDICT  CONSISTENT  freshness=NOT_PROVEN  authenticity=SIGNED:alice[pattern:*]
+A14  PRESENT       as expected    ssh-keygen -r: exit 255; verifier has a revocation option=False; exit 0: VERDICT  CONSISTENT  freshness=NOT_PROVEN  authenticity=SIGNED:alice
+A15  PRESENT       as expected    20 MiB: exit 0: VERDICT  CONSISTENT  freshness=NOT_PROVEN  authenticity=NOT_PROVEN
+A16  ABSENT        as expected    exit 2: COULD NOT LOOK: MemoryError:
+A17  PRESENT       as expected    effects=1 records=0; OSError: disk full
+A18  ABSENT        as expected    plain: ValueError: capability_missing_after_preflight:read; effects=0 | -O: ValueError: capability_missing_after_preflight:read; effects=0
+A19  ABSENT        as expected    tempfile.mktemp( at no place (source scan)
+A20  PRESENT       as expected    30 of 30 action uses are not pinned to a full commit SHA (source scan)
+A21  ABSENT        as expected    with its skip removed and pymavlink absent: exit 1: 1 failed in 0.22s
+A22  PRESENT       as expected    verifier without 'high': exit 0: VERDICT  CONFORMS
+A23  PRESENT       as expected    required_evidence="ab": go=ALLOW, kernel=DEFER
+RESULT  23 as expected, 0 differ, 0 could not run

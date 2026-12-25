@@ -1,0 +1,25 @@
+repo HEAD 13ff6b9  audited code vs 980ded9: identical  Python 3.13.18  linux
+A01  PRESENT       as registered  registry authorized=False; decision=ALLOW; effects=1
+A02  PRESENT       as registered  decision=REFUSE reasons=['capability_parent_requires_registry']
+A03  PRESENT       as registered  exit 0: VERDICT  CONSISTENT  freshness=NOT_PROVEN  authenticity=NOT_PROVEN
+A04  PRESENT       as registered  effects=2; second instance: ValueError: duplicate record_id: txn-42
+A05  PRESENT       as registered  effects=1 records=0; ValueError: record_id and input_digest are required
+A06  ABSENT        as registered  {'bob': 'released', 'alice': 'refused (ValueError)'}
+A07  PRESENT       as registered  via link: exit 0: CONSUMER  ACCEPTED  authenticity=SIGNED:alice  contr | via real path: exit 0: CONSUMER  ACCEPTED  authenticity=SIGNED:alice  contr
+A08  ABSENT        as registered  exit 2: consumer.py: error: the following arguments are required: --signature; state written=False
+A09  PRESENT       as registered  exit 0: VERDICT  CONSISTENT  freshness=NOT_PROVEN  authenticity=NOT_PROVEN
+A10  ABSENT        DIFFERS (expected PRESENT) exit 1: VERDICT  1 check(s) failed  freshness=NOT_PROVEN  authenticity=NOT_PROVEN
+A11  PRESENT       as registered  accepts per trial, 4 processes, 0.5 s pause between read and write: [4, 4, 4, 4, 4]
+A12  PRESENT       as registered  written; its own verifier says exit 2: COULD NOT LOOK: ValueError: non-standard JSON literal NaN (NaN and Infinity are not JSON)
+A13  PRESENT       as registered  exit 0: VERDICT  CONSISTENT  freshness=NOT_PROVEN  authenticity=SIGNED:alice
+A14  PRESENT       as registered  ssh-keygen -r: exit 255; verifier has a revocation option=False; exit 0: VERDICT  CONSISTENT  freshness=NOT_PROVEN  authenticity=SIGNED:alice
+A15  ABSENT        as registered  20 MiB: exit 2: COULD NOT LOOK: ValueError: package exceeds the verifier limit of 16777216 bytes
+A16  ABSENT        DIFFERS (expected PRESENT) 700 MiB sparse log, 512 MiB cap: exit 2: Python was stopped because it couldn't allocate memory. Programs in this sandbox can't catch that as a MemoryError. Reduce the program's memory use. If the program was re
+A17  PRESENT       as registered  effects=1 records=0; OSError: disk full
+A18  ABSENT        DIFFERS (expected PRESENT) plain: AssertionError: ; effects=0 | -O: AttributeError: 'PlanResult' object has no attribute 'results'; effects=0
+A19  PRESENT       as registered  tempfile.mktemp( at ['gpu4_probs.py:131'] (source scan)
+A20  ABSENT        as registered  0 of 43 action uses are not pinned to a full commit SHA (source scan)
+A21  PRESENT       as registered  with its skip removed and pymavlink absent: exit 0: 1 passed in 0.24s
+A22  PRESENT       as registered  verifier without 'high': exit 0: VERDICT  CONFORMS
+A23  COULD NOT RUN ????           StopIteration: 
+RESULT  19 as expected, 3 differ, 1 could not run
