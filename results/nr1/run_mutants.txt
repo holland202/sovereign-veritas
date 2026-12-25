@@ -1,0 +1,18 @@
+$ python tools/nr1_probe.py --mutants   # at 571d658, Linux x86_64
+  1 nesting limit off                          KILLED  
+  1 no spare frames                            KILLED  
+  1 record not serialised first                KILLED  S1 S2 S3 S4 S5 S6 S7 S8 S9
+  2 error text taken as it is                  KILLED  E1 E2
+  3 only Exception is recorded                 KILLED  E3 E4 E5 E6
+  4 a failed complete() skips the record       KILLED  K1
+  5 ledger path relative                       KILLED  P1
+  5 anchored ledger path relative              KILLED  P2
+  5 anchor path relative                       KILLED  P4
+  5 lock path relative                         KILLED  P4
+  5 reservation directory relative             KILLED  P1 P2 P3
+  6 executed asks for a result                 KILLED  R1
+  6 executed ignores the decision              KILLED  C3
+  added: record written after the key moves    KILLED  E7
+  added: key taken before the check            KILLED  S1 S2 S3 S4 S5 S6 S7 S8 S9
+VERDICT 15 of 15 killed
+exit 0

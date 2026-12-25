@@ -46,7 +46,7 @@ from sovereign_veritas.workflow import EvidenceWorkflow  # noqa: E402
 BAD_TEXT = "\ud800"  # a lone surrogate: json.loads accepts it, UTF-8 cannot carry it
 RUNTIME = RuntimeState("probe", "3")
 BEFORE = os.path.join(ROOT, "results", "nr1", "before")
-RECORDED = None  # (P1, P2, P4 held, DIGEST) once the registered run is recorded
+RECORDED = "4500769cd235b7b7d010e0b3f0d3493e16759df34630b2b5dae0cd1362fee639"  # results/nr1/run_registered.txt, at 571d658
 
 
 class Unprintable(Exception):
@@ -534,9 +534,10 @@ def main(argv):
         return 2
     if before:
         return 1  # the control: this code has the defect, whatever was predicted about it
-    if RECORDED is not None:
-        print(f"RECORDED {'MATCH' if digest == RECORDED else 'MISMATCH'}")
-    return 0 if all(held.values()) and RECORDED in (None, digest) else 1
+    if afl.fcntl is None:  # P2 and P4 need flock, so the digest is another one on Windows
+        return 0 if all(held.values()) else 1
+    print(f"RECORDED {'MATCH' if digest == RECORDED else 'MISMATCH'}")
+    return 0 if all(held.values()) and digest == RECORDED else 1
 
 
 def rivals():

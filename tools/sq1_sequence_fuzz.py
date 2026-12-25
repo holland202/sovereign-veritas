@@ -43,7 +43,8 @@ DIED, LEASE = 137, 3600.0
 RECORDED_FULL = "f9582d6418170c61eeb6dbfad9677cc33c3dde7dce4cda5fd9bca245b887666f"  # results/sq1/amendment1/run.txt
 PLANT = "--plant" in sys.argv
 FIXED = "--expect-fix" in sys.argv
-RECORDED_FIX = None  # (DIGEST, FULL_DIGEST) of the run after SQ-2, pinned once it is recorded
+RECORDED_FIX = ("e25859a8d4fdf693938d4f8b4af2dceabcafcbc58875edbfd7d08727c9a98321",  # results/sq2/run_expect_fix.txt, at 837d0bb
+                "5793f433c78ec86c8a7ec3292fef87583c098a98ce9b389def9d14593f444709")
 RAISED = {"E1": "RuntimeError: raised before the effect", "E2": "TimeoutError: raised after the effect",
           "E3": "OSError: evidence write failed"}
 RECORDED = "04a71da6b728222136bc17cc9e38da27705c237b4e4c602f3903dbdf5224a79c"  # results/sq1/run_registered.txt

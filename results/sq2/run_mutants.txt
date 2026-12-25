@@ -1,0 +1,16 @@
+$ python tools/sq2_mutants.py   # at 837d0bb, Linux x86_64
+  1 COMPLETED is not final                   KILLED  test_s1_s2_no_transition_case_gives_a_second_effect[memory]
+  2 a move creates an entry (file store)     KILLED  test_s1_s2_no_transition_case_gives_a_second_effect[file]
+  2 no error for a key nobody reserved       KILLED  test_s1_s2_no_transition_case_gives_a_second_effect[memory]
+  3 a claim is not synced                    KILLED  test_s3_one_claim_syncs_its_directory_once_and_survives_the_posix_minimum
+  3 a change of state is not synced          KILLED  test_s3_every_change_of_state_and_the_new_directories_are_synced
+  3 a release is not synced                  KILLED  test_s3_every_change_of_state_and_the_new_directories_are_synced
+  3 a new directory is not synced            KILLED  test_s3_every_change_of_state_and_the_new_directories_are_synced
+  4 every Windows error is retried           KILLED  test_s4_only_a_held_lock_is_waited_for[9-99-1-9]
+  4 no Windows error is retried              KILLED  test_s4_only_a_held_lock_is_waited_for[35-3-4-None]
+  5 any state is accepted                    KILLED  test_s5_every_damaged_entry_is_read_the_same_way[b'{"state":
+  5 any lease is accepted                    KILLED  test_s5_every_damaged_entry_is_read_the_same_way[b'{"state":
+  5 nesting is not damage                    KILLED  test_s5_every_damaged_entry_is_read_the_same_way[b'[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[']
+  6 a move without a token is not marked     KILLED  test_s6_a_move_without_a_token_is_marked[memory]
+VERDICT 13 of 13 killed
+exit 0

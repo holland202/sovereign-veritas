@@ -1,0 +1,5 @@
+$ python tools/nr1_probe.py --rivals   # at 571d658, Linux x86_64
+  serialise first, nothing else: effect and no record in ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'K1', 'O1', 'O2', 'P1', 'P2', 'P3']; nesting depths none; later runs none; most records per run 1; R1 executed [False, False]
+  write to the ledger first: effect and no record in no case; nesting depths none; later runs none; most records per run 2; R1 executed [False, False]
+VERDICT rivals as registered
+exit 0

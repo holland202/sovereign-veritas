@@ -1,0 +1,72 @@
+$ python tools/nr1_probe.py --before   # at 571d658, Linux x86_64
+NR-1 | BEFORE the change | python 3.13.18
+  C0  none    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  C0  file    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  C1  none    effects=1 records=1 ['FAILED']      RuntimeError         executed=None  as registered
+  C1  file    effects=1 records=1 ['UNKNOWN']     RuntimeError         executed=None  as registered
+  C2  none    effects=0 records=1 [None]          returned             executed=False as registered
+  C2  file    effects=0 records=1 [None]          returned             executed=False as registered
+  S1  none    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S1  file    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S2  none    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S2  file    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S3  none    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S3  file    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S4  none    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S4  file    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S5  none    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S5  file    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S6  none    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S6  file    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S7  none    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S7  file    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S8  memory  effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  S9  none    effects=1 records=0 []              TypeError            executed=None  as registered
+  S9  file    effects=1 records=0 []              TypeError            executed=None  as registered
+  E1  none    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  E1  file    effects=1 records=0 []              UnicodeEncodeError   executed=None  as registered
+  E2  none    effects=1 records=0 []              RuntimeError         executed=None  as registered
+  E2  file    effects=1 records=0 []              RuntimeError         executed=None  as registered
+  E3  none    effects=1 records=0 []              KeyboardInterrupt    executed=None  as registered
+  E3  file    effects=1 records=0 []              KeyboardInterrupt    executed=None  as registered
+  E4  none    effects=1 records=0 []              SystemExit           executed=None  as registered
+  E4  file    effects=1 records=0 []              SystemExit           executed=None  as registered
+  E5  none    effects=1 records=0 []              GeneratorExit        executed=None  as registered
+  E5  file    effects=1 records=0 []              GeneratorExit        executed=None  as registered
+  E6  none    effects=1 records=0 []              CancelledError       executed=None  as registered
+  E6  file    effects=1 records=0 []              CancelledError       executed=None  as registered
+  K1  file    effects=1 records=0 []              OSError              executed=None  as registered
+  K1  memory  effects=1 records=0 []              OSError              executed=None  as registered
+  P1  none    effects=1 records=0 []              returned             executed=True  as registered
+  P1  file    effects=1 records=0 []              FileNotFoundError    executed=None  as registered
+  P2  none    effects=1 records=0 []              returned             executed=True  as registered
+  P2  file    effects=1 records=0 []              FileNotFoundError    executed=None  as registered
+  P3  file    effects=1 records=0 []              FileNotFoundError    executed=None  as registered
+  R1  none    effects=1 records=1 ['SUCCEEDED']   returned             executed=False as registered
+  R1  file    effects=1 records=1 ['SUCCEEDED']   returned             executed=False as registered
+  O1  none    effects=1 records=0 []              OSError              executed=None  as registered
+  O1  file    effects=1 records=0 []              OSError              executed=None  as registered
+  O2  none    effects=1 records=0 []              KeyboardInterrupt    executed=None  as registered
+  O2  file    effects=1 records=0 []              KeyboardInterrupt    executed=None  as registered
+  C3  none    effects=0 records=1 ['SUCCEEDED']   returned             executed=False as registered
+  C3  file    effects=0 records=1 ['SUCCEEDED']   returned             executed=False as registered
+  E7  file    effects=1 records=0 []              KeyboardInterrupt    executed=None  as registered
+  E7  memory  effects=1 records=0 []              KeyboardInterrupt    executed=None  as registered
+  P4  none    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  P4  file    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  N1  depths 1..1000: deepest that runs {'list': 495, 'dict': 983}; effect without a record at [('dict', 982), ('dict', 983)]; depth 5 runs: True, depth 200 runs: True
+  N2  a harmless run after one nested N deep loses its record: N=5: never; N=46: 14 of 951 stack depths, from 937 on; N=200: 168 of 951 stack depths, from 783 on; N=480: 448 of 951 stack depths, from 503 on
+  R2  three-step plan, executor returns None: [1, 0, False, 'allow_without_execution']
+  search: 4000 runs, 1805 with an effect, 707 of those carried a bad value
+  after an effect: cancelled=67 empty=318 error=62 error_surrogate=74 exit=75 file_name=83 generator_exit=81 interrupt=79 none=308 store:complete=139 store:unknown=116 unprintable=55 value=315 zero=288
+  violations: 1195  {'V1': 870, 'V2': 272, 'V5': 187, 'V3': 293}
+    seed 3 ['V1'] {'ending': 'generator_exit', 'when': 'after', 'store': 'memory', 'store_fault': 'unknown', 'moves': True} -> [1, 0, [], 'GeneratorExit', None]
+    seed 7 ['V1'] {'ending': 'exit', 'when': 'after', 'store': 'memory', 'anchored': True} -> [1, 0, [], 'SystemExit', None]
+    seed 9 ['V1'] {'ending': 'generator_exit', 'when': 'after', 'store': 'none'} -> [1, 0, [], 'GeneratorExit', None]
+    seed 20 ['V1'] {'place': 'prediction', 'bad': 'nan', 'ending': 'empty', 'store': 'file', 'store_fault': 'complete'} -> [1, 0, [], 'OSError', None]
+  P3 matrix                    HELD
+  P3 at least 100 violations   HELD
+  P4                           HELD
+VERDICT 3 of 3 as registered for the code before the change
+DIGEST dd1d7eb4f4f67c0bfa589a8848a774e638b7d3f5a14d795bbda71ee4968b14d0
+exit 1

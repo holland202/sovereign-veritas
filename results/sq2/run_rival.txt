@@ -1,0 +1,5 @@
+$ python tools/sq2_mutants.py --rival   # at 837d0bb, Linux x86_64
+  memory  T1=['COMPLETED', 'UNKNOWN', 'accepted', 'accepted', 2]  T2=['COMPLETED', 'COMPLETED', 'ValueError', 'ReservationRefused', 1]  T3=['accepted', None, 'accepted', 1]  T4=['COMPLETED', 'COMPLETED', 'ValueError', 'ReservationRefused', 1]
+  file    T1=['COMPLETED', 'UNKNOWN', 'accepted', 'accepted', 2]  T2=['COMPLETED', 'COMPLETED', 'ValueError', 'ReservationRefused', 1]  T3=['accepted', None, 'accepted', 1]  T4=['COMPLETED', 'COMPLETED', 'ValueError', 'ReservationRefused', 1]
+VERDICT rival as registered: T1 still gives 2 effects
+exit 0

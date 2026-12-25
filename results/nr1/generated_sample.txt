@@ -1,0 +1,22 @@
+$ python tools/nr1_probe.py --show 20   # at 571d658, Linux x86_64
+900001 {'ending': 'file_name', 'when': 'before', 'store': 'memory'} -> 0 ['UNKNOWN'] FileNotFoundError executed None
+900002 {'place': 'input_digest', 'bad': 'mixed_keys', 'ending': 'cancelled', 'when': 'before', 'store': 'none'} -> 0 [] refused executed None
+900003 {'ending': 'empty', 'store': 'none', 'moves': True, 'anchored': True} -> 1 ['SUCCEEDED'] returned executed True
+900004 {'place': 'prediction', 'bad': 'nested_5', 'ending': 'value', 'store': 'none'} -> 1 ['SUCCEEDED'] returned executed True
+900005 {'place': 'input_digest', 'bad': 'object', 'ending': 'none', 'store': 'memory'} -> 0 [] refused executed None
+900006 {'ending': 'zero', 'store': 'none', 'sink_fault': True} -> 1 [] OSError executed None
+900007 {'place': 'reason', 'bad': 'nested_5', 'ending': 'interrupt', 'when': 'after', 'store': 'file', 'store_fault': 'complete', 'anchored': True} -> 1 ['UNKNOWN'] KeyboardInterrupt executed None
+900008 {'ending': 'zero', 'store': 'memory', 'sink_fault': True, 'anchored': True} -> 1 [] OSError executed None
+900009 {'place': 'reason', 'bad': 'int_key', 'ending': 'error_surrogate', 'when': 'before', 'store': 'memory', 'moves': True} -> 0 ['UNKNOWN'] RuntimeError executed None
+900010 {'place': 'record_id', 'bad': 'nested_200', 'ending': 'file_name', 'when': 'after', 'store': 'none', 'anchored': True} -> 0 [] refused executed None
+900011 {'ending': 'empty', 'store': 'memory', 'store_fault': 'unknown', 'moves': True} -> 1 ['SUCCEEDED'] returned executed True
+900012 {'ending': 'none', 'store': 'memory', 'moves': True} -> 1 ['SUCCEEDED'] returned executed True
+900013 {'place': 'record_id', 'bad': 'nested_2000', 'ending': 'exit', 'when': 'after', 'store': 'memory', 'anchored': True} -> 0 [] refused executed None
+900014 {'ending': 'none', 'store': 'file'} -> 1 ['SUCCEEDED'] returned executed True
+900015 {'ending': 'error', 'when': 'before', 'store': 'none'} -> 0 ['FAILED'] RuntimeError executed None
+900016 {'place': 'metadata', 'bad': 'nested_2000', 'ending': 'exit', 'when': 'before', 'store': 'memory'} -> 0 [] RecursionError executed None
+900017 {'place': 'parameters', 'bad': 'nested_200', 'ending': 'error', 'when': 'after', 'store': 'memory', 'moves': True} -> 0 [] refused executed None
+900018 {'place': 'parameters', 'bad': 'huge_int', 'ending': 'error_surrogate', 'when': 'after', 'store': 'file', 'moves': True} -> 0 [] TypeError executed None
+900019 {'ending': 'zero', 'store': 'file', 'store_fault': 'reserve', 'moves': True, 'anchored': True} -> 0 [] OSError executed None
+900020 {'ending': 'empty', 'store': 'file', 'store_fault': 'unknown'} -> 1 ['SUCCEEDED'] returned executed True
+exit 2

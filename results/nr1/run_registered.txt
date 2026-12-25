@@ -1,0 +1,68 @@
+$ python tools/nr1_probe.py   # at 571d658, Linux x86_64
+NR-1 | registered run | python 3.13.18
+  C0  none    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  C0  file    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  C1  none    effects=1 records=1 ['FAILED']      RuntimeError         executed=None  as registered
+  C1  file    effects=1 records=1 ['UNKNOWN']     RuntimeError         executed=None  as registered
+  C2  none    effects=0 records=1 [None]          returned             executed=False as registered
+  C2  file    effects=0 records=1 [None]          returned             executed=False as registered
+  S1  none    effects=0 records=0 []              refused              executed=None  as registered
+  S1  file    effects=0 records=0 []              refused              executed=None  as registered
+  S2  none    effects=0 records=0 []              refused              executed=None  as registered
+  S2  file    effects=0 records=0 []              refused              executed=None  as registered
+  S3  none    effects=0 records=0 []              refused              executed=None  as registered
+  S3  file    effects=0 records=0 []              refused              executed=None  as registered
+  S4  none    effects=0 records=0 []              refused              executed=None  as registered
+  S4  file    effects=0 records=0 []              refused              executed=None  as registered
+  S5  none    effects=0 records=0 []              refused              executed=None  as registered
+  S5  file    effects=0 records=0 []              refused              executed=None  as registered
+  S6  none    effects=0 records=0 []              refused              executed=None  as registered
+  S6  file    effects=0 records=0 []              refused              executed=None  as registered
+  S7  none    effects=0 records=0 []              refused              executed=None  as registered
+  S7  file    effects=0 records=0 []              refused              executed=None  as registered
+  S8  memory  effects=0 records=0 []              refused              executed=None  as registered
+  S9  none    effects=0 records=0 []              refused              executed=None  as registered
+  S9  file    effects=0 records=0 []              refused              executed=None  as registered
+  E1  none    effects=1 records=1 ['FAILED']      RuntimeError         executed=None  as registered
+  E1  file    effects=1 records=1 ['UNKNOWN']     RuntimeError         executed=None  as registered
+  E2  none    effects=1 records=1 ['FAILED']      Unprintable          executed=None  as registered
+  E2  file    effects=1 records=1 ['UNKNOWN']     Unprintable          executed=None  as registered
+  E3  none    effects=1 records=1 ['FAILED']      KeyboardInterrupt    executed=None  as registered
+  E3  file    effects=1 records=1 ['UNKNOWN']     KeyboardInterrupt    executed=None  as registered
+  E4  none    effects=1 records=1 ['FAILED']      SystemExit           executed=None  as registered
+  E4  file    effects=1 records=1 ['UNKNOWN']     SystemExit           executed=None  as registered
+  E5  none    effects=1 records=1 ['FAILED']      GeneratorExit        executed=None  as registered
+  E5  file    effects=1 records=1 ['UNKNOWN']     GeneratorExit        executed=None  as registered
+  E6  none    effects=1 records=1 ['FAILED']      CancelledError       executed=None  as registered
+  E6  file    effects=1 records=1 ['UNKNOWN']     CancelledError       executed=None  as registered
+  K1  file    effects=1 records=1 ['SUCCEEDED']   OSError              executed=None  as registered
+  K1  memory  effects=1 records=1 ['SUCCEEDED']   OSError              executed=None  as registered
+  P1  none    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  P1  file    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  P2  none    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  P2  file    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  P3  file    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  R1  none    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  R1  file    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  O1  none    effects=1 records=0 []              OSError              executed=None  as registered
+  O1  file    effects=1 records=0 []              OSError              executed=None  as registered
+  O2  none    effects=1 records=0 []              KeyboardInterrupt    executed=None  as registered
+  O2  file    effects=1 records=0 []              KeyboardInterrupt    executed=None  as registered
+  C3  none    effects=0 records=1 ['SUCCEEDED']   returned             executed=False as registered
+  C3  file    effects=0 records=1 ['SUCCEEDED']   returned             executed=False as registered
+  E7  file    effects=1 records=1 ['UNKNOWN']     KeyboardInterrupt    executed=None  as registered
+  E7  memory  effects=1 records=1 ['UNKNOWN']     KeyboardInterrupt    executed=None  as registered
+  P4  none    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  P4  file    effects=1 records=1 ['SUCCEEDED']   returned             executed=True  as registered
+  N1  depths 1..1000: deepest that runs {'list': 47, 'dict': 47}; effect without a record at none; depth 5 runs: True, depth 200 runs: False
+  N2  a harmless run after one nested N deep loses its record: N=5: never; N=46: never; N=200: never; N=480: never
+  R2  three-step plan, executor returns None: [3, 3, True, None]
+  search: 4000 runs, 1434 with an effect, 336 of those carried a bad value
+  after an effect: cancelled=57 empty=256 error=52 error_surrogate=61 exit=61 file_name=68 generator_exit=70 interrupt=60 none=226 store:complete=111 store:unknown=99 unprintable=40 value=256 zero=227
+  violations: 0  {}
+  P1                           HELD
+  P2                           HELD
+  P4                           HELD
+VERDICT 3 of 3 as registered
+DIGEST 4500769cd235b7b7d010e0b3f0d3493e16759df34630b2b5dae0cd1362fee639
+exit 0
