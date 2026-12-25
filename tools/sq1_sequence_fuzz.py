@@ -36,6 +36,7 @@ FAULTS = ["N", "B0", "B1", "B2", "B3", "B4", "B5", "B6", "E1", "E2", "E3"]
 ARMS = ["FILE", "MEM", "NOKEY", "FRESH", "SAB"]
 DEATHS = {"B0", "B1", "B2", "B3", "B4", "B5", "B6"}
 DIED, LEASE = 137, 3600.0
+RECORDED_FULL = "f9582d6418170c61eeb6dbfad9677cc33c3dde7dce4cda5fd9bca245b887666f"  # results/sq1/amendment1/run.txt
 PLANT = "--plant" in sys.argv
 RAISED = {"E1": "RuntimeError: raised before the effect", "E2": "TimeoutError: raised after the effect",
           "E3": "OSError: evidence write failed"}
@@ -447,8 +448,8 @@ def main():
         print(f"INCONCLUSIVE: never fired in FILE: {silent_faults}")
         return 2
     if not sabotage:
-        print("RECORDED MATCH" if digest == RECORDED else "RECORDED MISMATCH")
-    return 0 if all(held.values()) and digest == RECORDED and not any(unexpected.values()) else 1
+        print(f"RECORDED {'MATCH' if digest == RECORDED else 'MISMATCH'}; FULL {'MATCH' if full == RECORDED_FULL else 'MISMATCH'}")
+    return 0 if all(held.values()) and (digest, full) == (RECORDED, RECORDED_FULL) and not any(unexpected.values()) else 1
 
 
 if __name__ == "__main__":

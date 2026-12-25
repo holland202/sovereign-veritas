@@ -146,3 +146,48 @@ Register fix 1 and rerun SQ-1, RK-2, RK-3 and SEC-005 against it.
 Requirements: a read-only source review by ChatGPT (OpenAI), passed on by Chad Holland on 2026-12-25; it ran nothing.
 Registration, harness, runs and this text: Claude (Anthropic, Opus 5.6) → human validation: not performed → human
 direction and responsibility: Chad Holland. Review level: direction only.
+
+---
+
+## Update, 2026-12-25: two weaknesses in this harness, and a rerun on the new `main` (the text above is unchanged)
+
+A source review of PR #132 by ChatGPT (OpenAI), at `f4ed15b`, raised the points below. It ran nothing.
+
+**The first harness could hide a software failure (confirmed).** It treated every exception as an ordinary lost answer. With
+a planted `TypeError`, the original scoring still said `17 of 17` with the same `DIGEST` and `RECORDED MATCH`. The hardened
+harness reports 412 unexpected exceptions and exits 1. On the real code it finds **0**, so the first run's result stands,
+but the first run alone could not have shown that.
+
+**The digest left out the evidence measurements (confirmed).** `FULL_DIGEST` now covers every per-trial measurement and
+every attempt outcome.
+
+| ID | Prediction | Result |
+|---|---|---|
+| R1 | 0 unexpected exceptions in 2000 arm-trials | HELD |
+| R2 | original result and `DIGEST` unchanged | HELD |
+| R3 | the original scoring is blind to the planted bug | HELD (a defect in the harness) |
+| R4 | the new check sees it in every arm, exit 1 | HELD |
+| R5 | `FULL_DIGEST` identical in 4 runs | HELD |
+| R6 | on `main` at `22d5b5b`: same result, both digests, 0 unexpected | HELD |
+| R7 | T1, T2, T3 and D1 still present there | HELD |
+| R8 | `--sabotage` and `--plant` still exit 1 there | HELD |
+
+Registrations: [Amendment 1](SQ1_AMENDMENT1.md) (`71f72e7`), [Amendment 2](SQ1_AMENDMENT2.md) (`e6bc61a`), each pushed before
+the work it covers. Raw output: `results/sq1/amendment1/`, `results/sq1/amendment2/`.
+
+**Corrections to the text above**
+
+- EX-1 was in PR #131 when this was written. It reached `main` with PR #130. `EvidenceWorkflow` does not use it yet; joining
+  the two is registered there as X9 and unrun.
+- The fixes listed above are proposals. **No fix has been written**, in this PR or elsewhere.
+
+**Points that stay open**
+
+- **Shared author.** The rule model and the harness are both Claude's.
+  [`independent_model/`](../results/sq1/amendment1/independent_model/README.md) holds the inputs and the observed counts in
+  separate files so someone else can check with their own model.
+- **Power loss.** Killed processes and a copied disk image do not establish physical power-loss resilience.
+- **The B1 deviation** stays on record above.
+
+Provenance: review points by ChatGPT (OpenAI), source review only. Amendments, code, runs and this text: Claude (Anthropic,
+Opus 5.6) → human validation: not performed → human direction and responsibility: Chad Holland. Review level: direction only.

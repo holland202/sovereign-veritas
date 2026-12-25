@@ -38,6 +38,8 @@ editing/curation: direction by Chad Holland → human responsibility: Chad Holla
 - **Open:** `complete()` then `unknown()` reopens a COMPLETED key, and a release then allows a second effect. Needs direct
   store access; not reached through `EvidenceWorkflow`. **Open:** `reserve()` never syncs its directory; it survived on an
   ext4 image, other filesystems untested. Nothing was fixed.
+- The first harness could not see a software bug disguised as a retry (17 of 17 with one planted). Fixed and rerun: no
+  such bug was present, and the result is the same on `22d5b5b`.
 - Self-tested, container only, not run on the S25. [docs/SQ1_RESULTS.md](docs/SQ1_RESULTS.md)
 
 ## SV-ATTACK-001 Q1/Q3 — fixed in current `main` within tested scope; vulnerable in tagged `v0.2.0`
