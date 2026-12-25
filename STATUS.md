@@ -9,6 +9,7 @@
 > Cross-platform legs on the release revision `ecd4de9`: all 6 PASS, including s390x big-endian and ppc64le under QEMU emulation (not IBM hardware), run after the tag (xplat run `37990718927`, attempt 3).
 > Issues and breaks are still welcome; the owner will answer them.
 > **Maintenance release v0.2.1: tagged 2026-10-30.** It fixes SV-ATTACK-001 Q1/Q3 (self-tested, **not independently reviewed**). The independent review the tag waited for from 2026-10-16 did not take place; the release was made without it so that the latest release is no longer one affected by Q1/Q3. See [docs/RELEASE_NOTES_v0.2.1.md](docs/RELEASE_NOTES_v0.2.1.md).
+> **Note, 2026-12-25: that tag is not on GitHub.** `git ls-remote --tags` lists `v0.2.0` and one archive tag, and there is no `v0.2.1`. Until it is pushed, use `main`: the newest published tag, `v0.2.0`, still has Q1 and Q3.
 
 ### Status record — maintenance-only period ended (2026-10-22)
 
@@ -104,7 +105,14 @@ editing/curation: direction by Chad Holland → human responsibility: Chad Holla
 
 ## VERIFIED — automated tests
 
-**Latest (2026-12-25, EX-1 addendum 2): a blind review and a second look found 19 more defects in the execution prototype; 13 are fixed, 2 in part, 4 stay open or are limits** ([docs/EX1_RESULTS.md](docs/EX1_RESULTS.md), addendum 2; `3de5715`, `501903a`). Self-tested, in a container, **NOT VALIDATED on the S25**.
+**Latest (2026-12-25): a research report in 23 sections, with every chart drawn from committed result files** ([docs/FINAL_REPORT.md](docs/FINAL_REPORT.md); `tools/report_figures.py`, `tests/test_report_figures.py`). It makes no new security claim. Self-tested, in a container, **NOT VALIDATED on the S25**.
+- Tests keep the charts equal to the result files, the state diagram equal to `execution.TRANSITIONS`, and the claim ledger equal to `docs/claims.json`.
+- **A published command was broken.** Following the reproduction steps in a fresh clone showed that `tools/package_recovery_sim.py` had answered COULD NOT LOOK for the S25 package since 2026-10-09, when the verifier began to require `--legacy` for `sv.package/0`. It now takes `--legacy`, with a test that failed first. The result is unchanged: 0 of 17157 truncations and 0 of 200 bit flips accepted.
+- **The tag `v0.2.1` does not exist on GitHub,** although this file and the README say it was made on 2026-10-30. A dated note now stands beside both statements. Creating the tag is the owner's step.
+- **"4 fail-open" understated the differential result.** In 6 further cases an ALLOW stands beside an implementation that raises or refuses the input (`docs/DIFFERENTIAL_RESULTS.md`, note).
+- Measured for the report: 405 of 796 one-field rewrites of an unsigned S25 package still verify, and 0 of 796 with the signature required (`results/report/measurements.json`).
+
+**Earlier (2026-12-25, EX-1 addendum 2): a blind review and a second look found 19 more defects in the execution prototype; 13 are fixed, 2 in part, 4 stay open or are limits** ([docs/EX1_RESULTS.md](docs/EX1_RESULTS.md), addendum 2; `3de5715`, `501903a`). Self-tested, in a container, **NOT VALIDATED on the S25**.
 - Two were serious. The command could change after it was authorized (N1: authorized 100, executed 999999, journal valid). `receipts.py` ran `ssh-keygen` from a relative `PATH` entry (N2). Both had already been fixed in another file that did the same job.
 - As first written, the prototype could not have reserved anything on the phone: it needed hard links, which Android is reported to deny to apps (N3).
 - Invariant I10 is false as registered: removing a journal's last events is not detected, and the intent then runs again (F4, OPEN).

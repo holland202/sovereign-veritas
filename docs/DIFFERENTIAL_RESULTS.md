@@ -123,3 +123,20 @@ The two fail-open cases the first report missed are both Go: `min_evidence_quali
 
 The decision is unchanged: DOCUMENT ONLY for sv.gate/0, EXPERIMENT FIRST for a rule 0 in sv.gate/1. No port was edited to agree.
 Self-tested by the author session (Claude, Opus 5.6). Container only; S25 NOT VALIDATED.
+
+### Note, 2026-12-25: 6 of the 1558 DOMAIN cases also contain an ALLOW
+
+DOMAIN means that at least one implementation raised or refused the input and the rest agreed. In 6 of those cases the rest agreed on
+**ALLOW**, so "4 FAIL-OPEN" understates the class. From `results/differential/gate_differential_3000_six.jsonl`:
+
+| Input | kernel | verifier | Go, `ports/rust`, `rust_blind` | `python_independent` |
+|---|---|---|---|---|
+| `capability.parent` deleted | KeyError | ALLOW | **ALLOW** | ALLOW |
+| `record.action = -1` | AttributeError | AttributeError | **ALLOW** | refuses the input |
+| `required_evidence = null` | TypeError | ALLOW | **ALLOW** | refuses the input |
+| `min_evidence_quality = "0.5"` | TypeError | TypeError | **ALLOW** | refuses the input |
+| `max_steps = "3"`, `step_count = 5` | TypeError | TypeError | **ALLOW** | refuses the input |
+| `policy = []` | ALLOW | ALLOW | **ALLOW** | refuses the input |
+
+An error in the kernel executes nothing, so these are not failures of the Python workflow. They are inputs on which a port that conforms
+to every vector would let an action through. The decision above is unchanged: they need the same rule 0.

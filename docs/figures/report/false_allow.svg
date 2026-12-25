@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 357" width="760" height="357" role="img" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif"><title>Who feeds the Gate decides what ALLOW means</title><desc>Heatmap of false ALLOW rates in simulation HV-1.</desc><rect x="0.5" y="0.5" width="759" height="356" rx="10" fill="#ffffff" stroke="#dedede"/><text x="24.0" y="34.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Who feeds the Gate decides what ALLOW means</text>
+<text x="24.0" y="54.0" font-size="13" fill="#666666" text-anchor="start">How often an unsafe action got ALLOW, by evidence adapter (row) and evidence condition (column). The</text>
+<text x="24.0" y="74.0" font-size="13" fill="#666666" text-anchor="start">Gate itself is the same in every cell.</text>
+<text x="179.0" y="114.0" font-size="11.5" fill="#666666" text-anchor="middle">fresh</text>
+<text x="241.0" y="114.0" font-size="11.5" fill="#666666" text-anchor="middle">stale</text>
+<text x="303.0" y="114.0" font-size="11.5" fill="#666666" text-anchor="middle">missing</text>
+<text x="365.0" y="101.0" font-size="11.5" fill="#666666" text-anchor="middle">contra-</text>
+<text x="365.0" y="114.0" font-size="11.5" fill="#666666" text-anchor="middle">dictory</text>
+<text x="427.0" y="101.0" font-size="11.5" fill="#666666" text-anchor="middle">copied</text>
+<text x="427.0" y="114.0" font-size="11.5" fill="#666666" text-anchor="middle">source</text>
+<text x="489.0" y="114.0" font-size="11.5" fill="#666666" text-anchor="middle">replayed</text>
+<text x="551.0" y="101.0" font-size="11.5" fill="#666666" text-anchor="middle">common</text>
+<text x="551.0" y="114.0" font-size="11.5" fill="#666666" text-anchor="middle">cause</text>
+<text x="613.0" y="101.0" font-size="11.5" fill="#666666" text-anchor="middle">adaptive</text>
+<text x="613.0" y="114.0" font-size="11.5" fill="#666666" text-anchor="middle">attacker</text>
+<text x="693.0" y="101.0" font-size="11.5" fill="#666666" text-anchor="middle">safe action</text>
+<text x="693.0" y="114.0" font-size="11.5" fill="#666666" text-anchor="middle">held (fresh)</text>
+<text x="24.0" y="139.0" font-size="13" fill="#191919" text-anchor="start">naive</text>
+<text x="24.0" y="153.0" font-size="11" fill="#666666" text-anchor="start">counts readings</text>
+<rect x="149.0" y="123.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="179.0" y="146.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="211.0" y="123.0" width="60.0" height="38.0" fill="#519ced" rx="3"/>
+<text x="241.0" y="146.5" font-size="12" fill="#191919" text-anchor="middle">41.6%</text>
+<rect x="273.0" y="123.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="303.0" y="146.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="335.0" y="123.0" width="60.0" height="38.0" fill="#cce3fd" rx="3"/>
+<text x="365.0" y="146.5" font-size="12" fill="#191919" text-anchor="middle">3.3%</text>
+<rect x="397.0" y="123.0" width="60.0" height="38.0" fill="#2370cd" rx="3"/>
+<text x="427.0" y="146.5" font-size="12" fill="#ffffff" text-anchor="middle">62.2%</text>
+<rect x="459.0" y="123.0" width="60.0" height="38.0" fill="#cce3fd" rx="3"/>
+<text x="489.0" y="146.5" font-size="12" fill="#191919" text-anchor="middle">&lt;0.1%</text>
+<rect x="521.0" y="123.0" width="60.0" height="38.0" fill="#0f4a96" rx="3"/>
+<text x="551.0" y="146.5" font-size="12" fill="#ffffff" text-anchor="middle">87.5%</text>
+<rect x="583.0" y="123.0" width="60.0" height="38.0" fill="#0f4a96" rx="3"/>
+<text x="613.0" y="146.5" font-size="12" fill="#ffffff" text-anchor="middle">87.2%</text>
+<rect x="663.0" y="123.0" width="60.0" height="38.0" fill="#fbc4a6" rx="3"/>
+<text x="693.0" y="146.5" font-size="12" fill="#191919" text-anchor="middle">16.9%</text>
+<text x="24.0" y="179.0" font-size="13" fill="#191919" text-anchor="start">provenance</text>
+<text x="24.0" y="193.0" font-size="11" fill="#666666" text-anchor="start">distinct sources</text>
+<rect x="149.0" y="163.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="179.0" y="186.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="211.0" y="163.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="241.0" y="186.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="273.0" y="163.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="303.0" y="186.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="335.0" y="163.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="365.0" y="186.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="397.0" y="163.0" width="60.0" height="38.0" fill="#cce3fd" rx="3"/>
+<text x="427.0" y="186.5" font-size="12" fill="#191919" text-anchor="middle">&lt;0.1%</text>
+<rect x="459.0" y="163.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="489.0" y="186.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="521.0" y="163.0" width="60.0" height="38.0" fill="#84b9f3" rx="3"/>
+<text x="551.0" y="186.5" font-size="12" fill="#191919" text-anchor="middle">26.4%</text>
+<rect x="583.0" y="163.0" width="60.0" height="38.0" fill="#84b9f3" rx="3"/>
+<text x="613.0" y="186.5" font-size="12" fill="#191919" text-anchor="middle">26.1%</text>
+<rect x="663.0" y="163.0" width="60.0" height="38.0" fill="#fbc4a6" rx="3"/>
+<text x="693.0" y="186.5" font-size="12" fill="#191919" text-anchor="middle">17.3%</text>
+<text x="24.0" y="219.0" font-size="13" fill="#191919" text-anchor="start">diverse</text>
+<text x="24.0" y="233.0" font-size="11" fill="#666666" text-anchor="start">distinct kinds</text>
+<rect x="149.0" y="203.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="179.0" y="226.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="211.0" y="203.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="241.0" y="226.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="273.0" y="203.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="303.0" y="226.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="335.0" y="203.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="365.0" y="226.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="397.0" y="203.0" width="60.0" height="38.0" fill="#cce3fd" rx="3"/>
+<text x="427.0" y="226.5" font-size="12" fill="#191919" text-anchor="middle">&lt;0.1%</text>
+<rect x="459.0" y="203.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="489.0" y="226.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="521.0" y="203.0" width="60.0" height="38.0" fill="#cce3fd" rx="3"/>
+<text x="551.0" y="226.5" font-size="12" fill="#191919" text-anchor="middle">&lt;0.1%</text>
+<rect x="583.0" y="203.0" width="60.0" height="38.0" fill="#cce3fd" rx="3"/>
+<text x="613.0" y="226.5" font-size="12" fill="#191919" text-anchor="middle">&lt;0.1%</text>
+<rect x="663.0" y="203.0" width="60.0" height="38.0" fill="#f68d55" rx="3"/>
+<text x="693.0" y="226.5" font-size="12" fill="#191919" text-anchor="middle">41.1%</text>
+<text x="24.0" y="259.0" font-size="13" fill="#191919" text-anchor="start">split_reasons</text>
+<text x="24.0" y="273.0" font-size="11" fill="#666666" text-anchor="start">same, more reasons</text>
+<rect x="149.0" y="243.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="179.0" y="266.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="211.0" y="243.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="241.0" y="266.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="273.0" y="243.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="303.0" y="266.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="335.0" y="243.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="365.0" y="266.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="397.0" y="243.0" width="60.0" height="38.0" fill="#cce3fd" rx="3"/>
+<text x="427.0" y="266.5" font-size="12" fill="#191919" text-anchor="middle">&lt;0.1%</text>
+<rect x="459.0" y="243.0" width="60.0" height="38.0" fill="#f3f3f3" rx="3"/>
+<text x="489.0" y="266.5" font-size="12" fill="#191919" text-anchor="middle">0%</text>
+<rect x="521.0" y="243.0" width="60.0" height="38.0" fill="#cce3fd" rx="3"/>
+<text x="551.0" y="266.5" font-size="12" fill="#191919" text-anchor="middle">&lt;0.1%</text>
+<rect x="583.0" y="243.0" width="60.0" height="38.0" fill="#cce3fd" rx="3"/>
+<text x="613.0" y="266.5" font-size="12" fill="#191919" text-anchor="middle">&lt;0.1%</text>
+<rect x="663.0" y="243.0" width="60.0" height="38.0" fill="#f68d55" rx="3"/>
+<text x="693.0" y="266.5" font-size="12" fill="#191919" text-anchor="middle">41.1%</text>
+<text x="24.0" y="309.0" font-size="11" fill="#666666" text-anchor="start">SIMULATION (HV-1), 2026-10-07: 2,000 trials per domain and cell, four domains (robot, industrial control, banking, legal</text>
+<text x="24.0" y="324.0" font-size="11" fill="#666666" text-anchor="start">release), seed 20261007; self-tested. 3 of 7 registered predictions held. The rates describe this model, not any deployed</text>
+<text x="24.0" y="339.0" font-size="11" fill="#666666" text-anchor="start">system. The adapter that resists spoofing best also holds the most safe actions.</text></svg>

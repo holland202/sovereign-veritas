@@ -20,3 +20,8 @@ TRUNCATION  0 of 17157 strict prefixes accepted
 CORRUPTION  0 of 200 single-bit flips accepted []
 VERDICT     nothing damaged was accepted
 ```
+
+**Since 2026-10-09 both commands need `--legacy`.** The package is an `sv.package/0`, and the verifier accepts that format only on
+request (P-001). Until 2026-12-25 the second tool had no such option, so the command above ended in `COULD NOT LOOK`. With `--legacy`
+it prints the same four lines (`tests/test_package_recovery_sim.py`), and the verifier prints
+`CONTRACT LEGACY_UNBOUND` before its verdict.

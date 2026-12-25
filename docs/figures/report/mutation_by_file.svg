@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 496" width="760" height="496" role="img" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif"><title>The contract vectors see the Gate and little else</title><desc>Grouped bars: mutants caught by the test suite and by the contract vectors, per kernel file.</desc><rect x="0.5" y="0.5" width="759" height="495" rx="10" fill="#ffffff" stroke="#dedede"/><text x="24.0" y="34.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600">The contract vectors see the Gate and little else</text>
+<text x="24.0" y="54.0" font-size="13" fill="#666666" text-anchor="start">Share of planted kernel mutants caught, by file. The number of mutants is in brackets.</text>
+<rect x="24.0" y="68.0" width="12.0" height="12.0" fill="#257de0" rx="3"/>
+<text x="42.0" y="78.0" font-size="12" fill="#666666" text-anchor="start">Whole test suite</text>
+<rect x="171.2" y="68.0" width="12.0" height="12.0" fill="#f47230" rx="3"/>
+<text x="189.2" y="78.0" font-size="12" fill="#666666" text-anchor="start">4,690 contract vectors alone</text>
+<line x1="190.0" y1="94.0" x2="190.0" y2="416.0" stroke="#c2c2c2" stroke-width="1.0"/>
+<text x="190.0" y="434.0" font-size="12" fill="#666666" text-anchor="middle">0%</text>
+<line x1="307.5" y1="94.0" x2="307.5" y2="416.0" stroke="#e7e7e7" stroke-width="1.0"/>
+<text x="307.5" y="434.0" font-size="12" fill="#666666" text-anchor="middle">25%</text>
+<line x1="425.0" y1="94.0" x2="425.0" y2="416.0" stroke="#e7e7e7" stroke-width="1.0"/>
+<text x="425.0" y="434.0" font-size="12" fill="#666666" text-anchor="middle">50%</text>
+<line x1="542.5" y1="94.0" x2="542.5" y2="416.0" stroke="#e7e7e7" stroke-width="1.0"/>
+<text x="542.5" y="434.0" font-size="12" fill="#666666" text-anchor="middle">75%</text>
+<line x1="660.0" y1="94.0" x2="660.0" y2="416.0" stroke="#e7e7e7" stroke-width="1.0"/>
+<text x="660.0" y="434.0" font-size="12" fill="#666666" text-anchor="middle">100%</text>
+<text x="178.0" y="122.0" font-size="13" fill="#191919" text-anchor="end">decision.py (88)</text>
+<path d="M190.0 102.0h434.0q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-434.0z" fill="#257de0"/>
+<text x="636.0" y="113.5" font-size="12" fill="#191919" text-anchor="start">93.2%</text>
+<path d="M190.0 118.0h428.4q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-428.4z" fill="#f47230"/>
+<text x="630.4" y="129.5" font-size="12" fill="#191919" text-anchor="start">92.0%</text>
+<text x="178.0" y="168.0" font-size="13" fill="#191919" text-anchor="end">runtime.py (9)</text>
+<path d="M190.0 148.0h413.8q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-413.8z" fill="#257de0"/>
+<text x="615.8" y="159.5" font-size="12" fill="#191919" text-anchor="start">88.9%</text>
+<path d="M190.0 164.0h361.7q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-361.7z" fill="#f47230"/>
+<text x="563.7" y="175.5" font-size="12" fill="#191919" text-anchor="start">77.8%</text>
+<text x="178.0" y="214.0" font-size="13" fill="#191919" text-anchor="end">verification.py (7)</text>
+<path d="M190.0 194.0h466.0q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-466.0z" fill="#257de0"/>
+<text x="668.0" y="205.5" font-size="12" fill="#191919" text-anchor="start">100.0%</text>
+<path d="M190.0 210.0h264.4q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-264.4z" fill="#f47230"/>
+<text x="466.4" y="221.5" font-size="12" fill="#191919" text-anchor="start">57.1%</text>
+<text x="178.0" y="260.0" font-size="13" fill="#191919" text-anchor="end">evidence.py (80)</text>
+<path d="M190.0 240.0h372.0q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-372.0z" fill="#257de0"/>
+<text x="574.0" y="251.5" font-size="12" fill="#191919" text-anchor="start">80.0%</text>
+<path d="M190.0 256.0h113.5q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-113.5z" fill="#f47230"/>
+<text x="315.5" y="267.5" font-size="12" fill="#191919" text-anchor="start">25.0%</text>
+<text x="178.0" y="306.0" font-size="13" fill="#191919" text-anchor="end">capability.py (26)</text>
+<path d="M190.0 286.0h375.8q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-375.8z" fill="#257de0"/>
+<text x="577.8" y="297.5" font-size="12" fill="#191919" text-anchor="start">80.8%</text>
+<path d="M190.0 302.0h13.9q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-13.9z" fill="#f47230"/>
+<text x="215.9" y="313.5" font-size="12" fill="#191919" text-anchor="start">3.8%</text>
+<text x="178.0" y="352.0" font-size="13" fill="#191919" text-anchor="end">idempotency.py (71)</text>
+<path d="M190.0 332.0h353.7q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-353.7z" fill="#257de0"/>
+<text x="555.7" y="343.5" font-size="12" fill="#191919" text-anchor="start">76.1%</text>
+<text x="198.0" y="359.5" font-size="12" fill="#191919" text-anchor="start">0.0%</text>
+<text x="178.0" y="398.0" font-size="13" fill="#191919" text-anchor="end">workflow.py (68)</text>
+<path d="M190.0 378.0h438.3q4.0 0 4.0 4.0v6.0q0 4.0 -4.0 4.0h-438.3z" fill="#257de0"/>
+<text x="640.3" y="389.5" font-size="12" fill="#191919" text-anchor="start">94.1%</text>
+<text x="198.0" y="405.5" font-size="12" fill="#191919" text-anchor="start">0.0%</text>
+<text x="24.0" y="463.0" font-size="11" fill="#666666" text-anchor="start">Measured (BT-001), 349 mutants, 2026-10-22, Linux container, Python 3.13; self-tested. 49 mutants survived the suite: 7</text>
+<text x="24.0" y="478.0" font-size="11" fill="#666666" text-anchor="start">argued equivalent, 42 gaps, 15 of them shown by an input; BT-002 later closed those 15.</text></svg>

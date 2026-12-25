@@ -13,7 +13,7 @@ assessment. Threats are numbered as in `docs/THREAT_MODEL.md`.
 |---|---|---|---|
 | Gate decides per its contract | MEASURED, multi-platform | 4690 vectors (kernel and verifier CONFORM), 4608-case lattice digest identical on S25 and CI, 19 of 19 planted Gate bugs caught, contract rules switched off: 22 of 23 fail a vector | the vectors are generated from the kernel (a regression pin, not an independent oracle); the supplement is a derived oracle |
 | Second implementation | REPRODUCED, including one port directed by another person | PR #86 (`ports/python_independent`, written by OpenAI Codex at Putluru Sandeep's direction, from `CONTRACT.md`): 4690 of 4690, re-run here. Same-vendor ports: Rust (two), Go | a conforming port can still fail open off-contract (Go: four input types; Rust C7: one). AMB-1: a program can match all 4690 vectors and still ALLOW 12.35% of recombined inputs it should not |
-| Package integrity and closed schema | MEASURED | `verify_package.py` with 28 guards; verifier mutants all killed (CI, `b7d072b`) | unbound fields are pinned, not closed (T6) |
+| Package integrity and closed schema | MEASURED | `verify_package.py` with 29 guards; removing any one makes a test fail (CI, `b200eb0`: `results/report/ci_red_team_b200eb0.txt`) | unbound fields are pinned, not closed (T6) |
 | Authenticity | MEASURED, narrow | KL-1 8 of 8; KL-P5 fixed | no revocation, no signing time, no release or root key (T9, T10) |
 | Freshness | MEASURED (order only) | witness and consumer tests | unsigned log, no clock, first use |
 | Relying-party consumer | MEASURED | RP-1, K1, F3, F4 fixes; metamorphic replay | first use; stdlib JSON parse with no size cap (T4) |
@@ -61,8 +61,8 @@ Also needed for High-Assurance, though not for Controlled Service:
 | Gate | Criterion | State |
 |---|---|---|
 | G1 | every registered prediction has a result, and refutations are kept | met for EX-1 (X7 REFUTED kept), KL-1, RE-1, JG-2 Record 2 |
-| G2 | every test can fail (mutants or planted defects) | met for the verifier (28 guards), the Gate (19 planted bugs, 22 of 23 rules), EX-1 (73 of 74 + 1 equivalent), KL-1 and RE-1 (sabotage), supply-chain scanners (planted). **Not** measured for the whole suite |
-| G3 | CI green on every platform at the head | see the entry for this commit in `docs/FINAL_REPORT.md`, section 11. On 2026-12-25 it turned out that the `eo1` job had been red from `b7d072b` to `230f3e4` while this branch's records said CI passed: only one workflow had been looked at |
+| G2 | every test can fail (mutants or planted defects) | met for the verifier (29 guards), the Gate (19 planted bugs, 22 of 23 rules), EX-1 (73 of 74 + 1 equivalent), KL-1 and RE-1 (sabotage), supply-chain scanners (planted). **Not** measured for the whole suite |
+| G3 | CI green on every platform at the head | see the table in `docs/FINAL_REPORT.md`, section 21. On 2026-12-25 it turned out that the `eo1` job had been red from `b7d072b` to `230f3e4` while this branch's records said CI passed: only one workflow had been looked at |
 | G4 | no open High in the threat model | **not met**: T18, T23, T10, T35 |
 | G5 | independent reproduction of the safety-relevant claims | **not met** |
 | G6 | the deployment target validated at the deployed commit | **not met**: no S25 run of this branch. EX-1's first version needed hard links, which Android is reported to deny to apps; that is fixed but not confirmed on the phone |
@@ -97,6 +97,7 @@ The cheapest real independence available:
    outside reproduction (Amos Tipton's, in the damaged-copies row), and `STATUS.md` lists his two bounded reproductions
    under CREDITED reproductions. Both cannot stand as written. Which wording is right is the owner's call. My reading:
    "bounded reproduction of earlier commits by one person, not of this week's work".
+*(Resolved 2026-12-25: the row now says 29 of 29, from the CI log kept in `results/report/ci_red_team_b200eb0.txt`. The entry is kept.)*
 2. **README `Verifier guards switched off one at a time | 27 of 27`** predates the 28th guard (`capability_matches_registry`,
    `ca8ba8b`). CI's verifier-mutants step passed at `b7d072b`, but I have not copied its count into the README, because the
    rule is that numbers come from output I quote.

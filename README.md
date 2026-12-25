@@ -13,6 +13,8 @@
 > Cross-platform legs on the release revision `ecd4de9`: all 6 PASS, including s390x big-endian and ppc64le under QEMU emulation (not IBM hardware), run after the tag (xplat run `37990718927`, attempt 3).
 > Issues and breaks are still welcome; the owner will answer them.
 > **Maintenance release v0.2.1: tagged 2026-10-30.** It fixes SV-ATTACK-001 Q1/Q3 (self-tested, **not independently reviewed**). The independent review the tag waited for from 2026-10-16 did not take place; the release was made without it so that the latest release is no longer one affected by Q1/Q3. See [docs/RELEASE_NOTES_v0.2.1.md](docs/RELEASE_NOTES_v0.2.1.md).
+> **Note, 2026-12-25: that tag is not on GitHub.** `git ls-remote --tags` lists `v0.2.0` and one archive tag, and there is no `v0.2.1`. Until it is pushed, use `main`: the newest published tag, `v0.2.0`, still has Q1 and Q3.
+> **Research report, 2026-12-25:** [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) shows, with charts, what the evidence supports, what broke and what is still open.
 
 ## AI governance and agent action authorization — project overview
 
@@ -241,7 +243,7 @@ Every package states these, and the verifier fails a package that drops one:
 | Gate: 4608-case decision lattice | identical decision digest | S25 3.14.6; container 3.10 and 3.12 |
 | Gate: deliberate bugs planted | 19 of 19 caught | S25 and container |
 | A real package made on the S25 | 16 of 16 checks, `CONSISTENT` | S25 |
-| Damaged copies of that package | 0 of 17,157 truncations, 0 of 200 bit flips accepted | S25 (2026-09-25, and rerun 2026-10-04 with main's verifier); same result in a Linux container. The package is now published, unsigned: `evidence/device/sv_package_de9fee31b190.json` (`python tools/package_recovery_sim.py evidence/device/sv_package_de9fee31b190.json`). Until 2026-10-04 it was on the device only, which an outside reproduction ([docs/external](docs/external/amos-tipton_2026-10-04_reproduction_README.md)) pointed out. The tool calls `verify()` directly, so it does not exercise the hardened parser or the signature and witness path |
+| Damaged copies of that package | 0 of 17,157 truncations, 0 of 200 bit flips accepted | S25 (2026-09-25, and rerun 2026-10-04 with main's verifier); same result in a Linux container. The package is now published, unsigned: `evidence/device/sv_package_de9fee31b190.json` (`python tools/package_recovery_sim.py evidence/device/sv_package_de9fee31b190.json --legacy`). Until 2026-10-04 it was on the device only, which an outside reproduction ([docs/external](docs/external/amos-tipton_2026-10-04_reproduction_README.md)) pointed out. The tool calls `verify()` directly, so it does not exercise the hardened parser or the signature and witness path |
 | Fully consistent rewrite | verifies — the documented limit | container |
 | Single-field rewrites of a real S25 package, every digest recomputed | 405 of 796 verify (33 fields: recorded data nothing can recompute) | S25, unsigned |
 | Same sweep, same S25 package, signed | 0 of 796 verify | S25 |
@@ -254,7 +256,7 @@ Every package states these, and the verifier fails a package that drops one:
 | The two measured packages, signed and published, checked from a fresh clone | 20 of 20 each, `SIGNED:holland202` | container |
 | Single-field rewrites of the published DEFER package | 0 of 807 verify signed (408 unsigned) | container |
 | Published evidence re-checked on every push | every package signed and consistent; every witness entry published | CI, 9 jobs |
-| Verifier guards switched off one at a time | 27 of 27 make a test fail (2 needed new tests; full run 2026-10-03, ssh-keygen and pymavlink installed so no test skipped) | container, CI |
+| Verifier guards switched off one at a time | 29 of 29 make a test fail (CI at `b200eb0`, 2026-12-25, `results/report/ci_red_team_b200eb0.txt`; 27 of 27 on 2026-10-03, when 2 needed new tests) | CI; container for the 2026-10-03 run |
 | Static scan for verification code with no fail path (vacuity_lint) | 0 findings in 66 files | container, CI |
 | Gate contract: kernel and verifier against 4690 vectors | both conform, one digest | container, CI, S25 |
 | Contract rules switched off one at a time | 22 of 23 fail a vector; the 23rd cannot be reached | container, CI |

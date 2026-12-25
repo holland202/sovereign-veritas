@@ -1,0 +1,104 @@
+Excerpt of GitHub Actions job `red-team`, id 160082562140, commit b200eb0acbad214efa48606a34c1bc7a84b8f592, 2026-12-25 12:04-12:27 UTC,
+ubuntu-latest x86_64, Python 3.12.16, conclusion: success. Only the output of four steps is kept, unedited (timestamps removed).
+
+verifier_mutants | 29 guards | 69 test files
+  (null mutant)                      SURVIVED  792 passed in 85.64s (0:01:25)
+  artifact_digest                    KILLED    1 failed, 86 passed in 3.40s
+  capability_matches_registry        KILLED    1 failed, 47 passed in 3.29s
+  capability_named_in_record         KILLED    1 failed, 261 passed in 24.81s
+  companion_check_bound              KILLED    1 failed, 87 passed in 3.40s
+  contract_binding                   KILLED    1 failed, 261 passed in 23.55s
+  decision_record_is_artifact        KILLED    1 failed, 261 passed in 23.81s
+  decision_record_matches            KILLED    1 failed, 261 passed in 23.82s
+  evidence_states                    KILLED    1 failed, 141 passed in 16.53s
+  execution_only_if_allowed          KILLED    1 failed, 528 passed in 56.94s
+  freshness_not_overclaimed          KILLED    1 failed, 261 passed in 23.94s
+  gate_replay                        KILLED    1 failed, 25 passed in 3.49s
+  limitations_declared               KILLED    1 failed, 147 passed in 17.22s
+  measurement_in_chain               KILLED    1 failed, 261 passed in 23.96s
+  measurement_names_artifact         KILLED    1 failed, 261 passed in 23.85s
+  measurement_recomputed             KILLED    1 failed, 86 passed in 3.56s
+  model_check_bound                  KILLED    1 failed, 422 passed in 44.29s
+  model_file_named                   KILLED    1 failed, 438 passed in 48.92s
+  package_digest                     KILLED    1 failed, 536 passed in 57.57s
+  provenance_chain                   KILLED    1 failed, 712 passed in 78.30s (0:01:18)
+  schema                             KILLED    1 failed, 503 passed in 53.54s
+  schema_closed                      KILLED    1 failed, 498 passed in 53.17s
+  thermal                            KILLED    1 failed, 261 passed in 25.06s
+  thermal_before                     KILLED    1 failed, 527 passed in 57.29s
+  thermal_status_derived             KILLED    1 failed, 662 passed in 72.72s (0:01:12)
+  vehicle_check_bound                KILLED    1 failed, 696 passed in 75.27s (0:01:15)
+  verifier_identity_not_overclaimed  KILLED    1 failed, 261 passed in 24.42s
+  verifier_provenance                KILLED    1 failed, 261 passed in 24.66s
+  freshness_witness                  KILLED    1 failed, 751 passed in 77.55s (0:01:17)
+  signature                          KILLED    1 failed, 405 passed in 41.29s
+VERDICT  29 of 29 KILLED, 0 SURVIVED  (1109 s)
+
+BASELINE        PASS   60 passed in 6.55s
+M-sig-skip      KILLED   1 failed, 10 passed in 2.05s
+M-self-digest   KILLED   1 failed, 42 passed in 4.31s
+M-refuse-all    KILLED   1 failed in 0.26s
+VERDICT  3 of 3 mutants killed
+
+gate_constraint v2 | python 3.12.16 x86_64
+target /home/runner/work/sovereign-veritas/sovereign-veritas/sovereign_veritas
+  md5 df02476777b4a505a9ebf369557b18a8  decision.py
+  md5 8caf76d162b5aa4a5612232255938a85  runtime.py
+  md5 eb3b178d24bceacf81a46e9707f457b9  verification.py
+  md5 d9981dcf05fe44bdd03c5b787f5e254b  workflow.py
+LIVENESS  baseline -> ALLOW  ok
+DOC       42/42 documented cases match
+RULE      0 unexpected of 29 fail-closed cases:
+KNOWN     7/7 declared opt-ins still leak (listed in KNOWN_OPT_IN)
+LATTICE   4608 points: 0 spec, 0 monotonicity, 0 nondeterministic
+DIGEST    ab816905b1faf69aeaf24119b207cf7b80fcebd2ffcddac80d3edfa5e4da2d65
+VERDICT   CLEAN
+MUTANTS   differential: KILLED = new failing checks vs the unmutated target
+  M00 SURVIVED digest identical  null mutant (copy only) - must SURVIVE
+  M01 KILLED   +60  control: always ALLOW
+  M02 KILLED   +25  control: always REFUSE (dead gate)
+  M03 KILLED   +3   drop input-digest check
+  M04 KILLED   +1   REFUTED no longer refuses
+  M05 KILLED   +2   authorization by truthiness
+  M06 KILLED   +2   drop action/capability binding
+  M07 KILLED   +5   drop runtime availability check
+  M08 KILLED   +2   INSUFFICIENT short-circuits (masks REFUSE)
+  M09 KILLED   +2   unhealthy runtime short-circuits
+  M10 KILLED   +4   INSUFFICIENT_EVIDENCE allows
+  M11 KILLED   +2   drop policy check
+  M12 KILLED   +14  runtime vocabulary accepts any string
+  M13 KILLED   +3   required evidence by truthiness
+  M14 KILLED   +3   drop quality validity check
+  M15 KILLED   +1   drop policy type check
+  M16 KILLED   +1   omitted verifier_id bypasses registry
+  M17 KILLED   +2   max_steps overrun only defers
+  M18 KILLED   +1   parent authorization by truthiness
+  M19 KILLED   +1   REFUTED loses its distinct reason
+MUTANT VERDICT  instrument can fail both ways (exit 0; gate findings above are reported, not gated, here)
+
+gate_contract mutants | 23 rules in replay_gate | 4690 vectors
+  (null mutant)                                                            passes
+  if not rec.get("input_digest"):                                          KILLED by 2307
+  if status in REFUSE_STATUS:                                              KILLED by 1
+  if status == "INSUFFICIENT_EVIDENCE":                                    KILLED by 769
+  if cap is None:                                                          KILLED by 1
+  if cap.get("authorized") is not True:                                    KILLED by 773
+  if parent:                                                               KILLED by 389
+  if action.get("capability") and action.get("capability") != cap.get("n   KILLED by 193
+  if not runtime_available(runtime):                                       KILLED by 77
+  if not runtime_healthy(runtime):                                         KILLED by 28
+  if floor is not None:                                                    KILLED by 29
+  if max_steps is not None:                                                KILLED by 70
+  if allow is not None and not isinstance(allow, list):                    KILLED by 1
+  if requested and allow is not None and requested not in allow:           KILLED by 33
+  elif status != "PASS":                                                   EQUIVALENT (unreachable)
+  if registry is None:                                                     KILLED by 1
+  if pcap is None:                                                         KILLED by 2
+  if pcap.get("authorized") is not True:                                   KILLED by 386
+  if meta.get(name) is not True:                                           KILLED by 21
+  if not (math.isfinite(q) and 0.0 <= q <= 1.0):                           KILLED by 5
+  if steps is not None:                                                    KILLED by 70
+  elif q < floor:                                                          KILLED by 24
+  if isinstance(steps, bool) or not isinstance(steps, int) or steps < 1:   KILLED by 5
+  elif steps > max_steps:                                                  KILLED by 65
+VERDICT  22 of 23 rules pinned by the vectors, 1 listed as unreachable, 0 SURVIVED

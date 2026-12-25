@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 516" width="760" height="516" role="img" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif"><title>Where a crash leaves the execution journal</title><desc>Grid of crash points by fault type with the final state and the number of effects.</desc><rect x="0.5" y="0.5" width="759" height="515" rx="10" fill="#ffffff" stroke="#dedede"/><text x="24.0" y="34.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Where a crash leaves the execution journal</text>
+<text x="24.0" y="54.0" font-size="13" fill="#666666" text-anchor="start">Fault points in the order they are reached, and the state after two restarts. The number is how many</text>
+<text x="24.0" y="74.0" font-size="13" fill="#666666" text-anchor="start">times the effect happened.</text>
+<rect x="24.0" y="88.0" width="12.0" height="12.0" fill="#257de0" rx="3"/>
+<text x="42.0" y="98.0" font-size="12" fill="#666666" text-anchor="start">EFFECT_ATTESTED: finished after restart</text>
+<rect x="325.3" y="88.0" width="12.0" height="12.0" fill="#f47230" rx="3"/>
+<text x="343.3" y="98.0" font-size="12" fill="#666666" text-anchor="start">EFFECT_UNCONFIRMED: a person must look</text>
+<text x="453.0" y="130.0" font-size="12" fill="#666666" text-anchor="middle">Process killed</text>
+<text x="633.0" y="130.0" font-size="12" fill="#666666" text-anchor="middle">Storage error</text>
+<text x="24.0" y="156.0" font-size="13" fill="#191919" text-anchor="start">Before the reservation is published</text>
+<rect x="370.0" y="141.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="453.0" y="156.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<rect x="550.0" y="141.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="633.0" y="156.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<text x="24.0" y="181.0" font-size="13" fill="#191919" text-anchor="start">After the reservation is published</text>
+<rect x="370.0" y="166.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="453.0" y="181.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<rect x="550.0" y="166.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="633.0" y="181.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<text x="24.0" y="206.0" font-size="13" fill="#191919" text-anchor="start">After AUTHORIZED</text>
+<rect x="370.0" y="191.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="453.0" y="206.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<rect x="550.0" y="191.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="633.0" y="206.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<text x="24.0" y="231.0" font-size="13" fill="#191919" text-anchor="start">Before DISPATCHED is written</text>
+<rect x="370.0" y="216.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="453.0" y="231.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<rect x="550.0" y="216.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="633.0" y="231.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<line x1="24.0" y1="245.0" x2="716.0" y2="245.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="24.0" y="261.0" font-size="12" fill="#666666" text-anchor="start">From here on DISPATCHED is on disk. In these runs nothing was sent twice</text>
+<text x="24.0" y="286.0" font-size="13" fill="#191919" text-anchor="start">After DISPATCHED is written</text>
+<rect x="370.0" y="271.0" width="166.0" height="22.0" fill="#f47230" rx="4"/>
+<text x="453.0" y="286.5" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600">0 effects</text>
+<rect x="550.0" y="271.0" width="166.0" height="22.0" fill="#f47230" rx="4"/>
+<text x="633.0" y="286.5" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600">0 effects</text>
+<text x="24.0" y="311.0" font-size="13" fill="#191919" text-anchor="start">Just before the executor is called</text>
+<rect x="370.0" y="296.0" width="166.0" height="22.0" fill="#f47230" rx="4"/>
+<text x="453.0" y="311.5" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600">0 effects</text>
+<rect x="550.0" y="296.0" width="166.0" height="22.0" fill="#f47230" rx="4"/>
+<text x="633.0" y="311.5" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600">0 effects</text>
+<text x="24.0" y="336.0" font-size="13" fill="#191919" text-anchor="start">After the effect, before anything is recorded</text>
+<rect x="370.0" y="321.0" width="166.0" height="22.0" fill="#f47230" rx="4"/>
+<text x="453.0" y="336.5" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600">1 effect</text>
+<rect x="550.0" y="321.0" width="166.0" height="22.0" fill="#f47230" rx="4"/>
+<text x="633.0" y="336.5" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600">1 effect</text>
+<text x="24.0" y="361.0" font-size="13" fill="#191919" text-anchor="start">Before the acknowledgement is written</text>
+<rect x="370.0" y="346.0" width="166.0" height="22.0" fill="#f47230" rx="4"/>
+<text x="453.0" y="361.5" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600">1 effect</text>
+<rect x="550.0" y="346.0" width="166.0" height="22.0" fill="#f47230" rx="4"/>
+<text x="633.0" y="361.5" font-size="12.5" fill="#0b0b0b" text-anchor="middle" font-weight="600">1 effect</text>
+<text x="24.0" y="386.0" font-size="13" fill="#191919" text-anchor="start">After the acknowledgement</text>
+<rect x="370.0" y="371.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="453.0" y="386.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<rect x="550.0" y="371.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="633.0" y="386.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<text x="24.0" y="411.0" font-size="13" fill="#191919" text-anchor="start">Before EFFECT_ATTESTED is written</text>
+<rect x="370.0" y="396.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="453.0" y="411.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<rect x="550.0" y="396.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="633.0" y="411.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<text x="24.0" y="436.0" font-size="13" fill="#191919" text-anchor="start">After EFFECT_ATTESTED</text>
+<rect x="370.0" y="421.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="453.0" y="436.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<rect x="550.0" y="421.0" width="166.0" height="22.0" fill="#257de0" rx="4"/>
+<text x="633.0" y="436.5" font-size="12.5" fill="#ffffff" text-anchor="middle" font-weight="600">1 effect</text>
+<text x="24.0" y="468.0" font-size="11" fill="#666666" text-anchor="start">Measured (EX-1), 22 cases, 2026-12-25, Linux x86_64 container, Python 3.13; self-tested, prototype only. fsync is trusted:</text>
+<text x="24.0" y="483.0" font-size="11" fill="#666666" text-anchor="start">power loss is not tested. Not run on Android. The workflow users run today does not have this journal: there a crash after</text>
+<text x="24.0" y="498.0" font-size="11" fill="#666666" text-anchor="start">the effect left an effect without a record in 2 of 2 cases.</text></svg>

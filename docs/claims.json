@@ -115,12 +115,13 @@
     "tests/test_verifier_mutants_verdict.py::test_pass_with_no_skips_still_reports_survived"
    ],
    "evidence": [
-    "tools/verifier_mutants.py"
+    "tools/verifier_mutants.py",
+    "results/report/ci_red_team_b200eb0.txt"
    ],
    "oracle": "PARTIALLY INDEPENDENT",
    "independence": "self-tested; CI",
    "can_fail": "the null mutant must pass",
-   "gap": "README still says 27 of 27; the 28th guard is from ca8ba8b"
+   "gap": "29 of 29 in CI at b200eb0; it shows that each guard is tested, not that the guards are complete"
   },
   {
    "id": "C08",
