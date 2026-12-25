@@ -29,6 +29,16 @@ editing/curation: direction by Chad Holland → human responsibility: Chad Holla
 
 ---
 
+## Security audit of 2026-10-07 — 18 of 23 re-checked findings still present on `main` (2026-12-25)
+
+The audit's fixes were pushed to a branch and never merged. A re-check against `980ded9` found 18 of its 23 code-level
+findings still present, including a revoked capability that still executes (A01) and a repeated `record_id` that executes
+twice through two ledger instances (A04). Nothing is fixed by this entry. **Self-tested, not independently reproduced, not
+run on the S25.** Findings, evidence and suggested order of fixes:
+[docs/SECURITY_AUDIT_2026-10-07.md](docs/SECURITY_AUDIT_2026-10-07.md).
+
+---
+
 ## SV-ATTACK-001 Q1/Q3 — fixed in current `main` within tested scope; vulnerable in tagged `v0.2.0`
 
 > **Revision-specific status (2026-10-12):** PR #71 merged targeted fixes F1/F2 into `main` at
