@@ -1,0 +1,22 @@
+# python results/sq2/exploration/probe.py, at bd7de69, Python 3.13.18, Linux x86_64
+1 Windows loop, with a stand-in msvcrt whose error never goes away:
+   errno EBADF -> KeyboardInterrupt after 1000 tries
+   errno EINVAL -> KeyboardInterrupt after 1000 tries
+   errno EDEADLOCK -> KeyboardInterrupt after 1000 tries
+   errno EACCES -> KeyboardInterrupt after 1000 tries
+2 clock moved while a key is IN_FLIGHT:
+   +10 years state UNKNOWN | reserve again: ReservationRefused | release: accepted
+   -10 years state IN_FLIGHT | reserve again: ReservationRefused | release: ValueError
+4 token=None:
+   complete() with no token on a held key -> COMPLETED
+   unknown() with no token on a held key  -> UNKNOWN | release accepted | reserve accepted
+5 a process that can write the directory:
+   entry deleted -> reserve accepted
+other corrupt entries (reserve / state / release):
+   {"state": null} -> ReservationRefused / None / ValueError
+   {"state": "IN_FLIGHT", "lease_expires": null} -> TypeError / TypeError / TypeError
+   {"state": "IN_FLIGHT", "lease_expires": "x"} -> ValueError / ValueError / ValueError
+   {"state": "IN_FLIGHT"} -> ReservationRefused / UNKNOWN / accepted
+   {"state": "IN_FLIGHT", "lease_expires": NaN} -> ReservationRefused / IN_FLIGHT / ValueError
+   [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[ -> RecursionError / RecursionError / RecursionError
+   \udcff -> ReservationRefused / IN_FLIGHT / ValueError
