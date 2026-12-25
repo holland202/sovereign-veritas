@@ -1,0 +1,38 @@
+SQ-1 | registered run | 400 trials per arm
+arm     N=0  N=1  N>1  max | N=1 no record | false FAILED | fired
+FILE    130  270    0    1 |           160 |            0 | B0:107 B1:38 B2:46 B3:38 B4:30 B5:47 B6:39 E1:46 E2:38 E3:45
+MEM      57  178  165    4 |            46 |            0 | B0:107 B1:61 B2:80 B3:68 B4:63 B5:78 B6:74 E1:79 E2:70 E3:72
+NOKEY    25  196  179    4 |             0 |           69 | B0:88 B1:0 B2:72 B3:66 B4:0 B5:77 B6:77 E1:85 E2:69 E3:72
+FRESH    28  125  247    4 |             0 |            0 | B0:107 B1:76 B2:92 B3:80 B4:79 B5:97 B6:88 E1:101 E2:83 E3:85
+SAB      28  125  247    4 |             0 |            0 | B0:107 B1:76 B2:92 B3:80 B4:79 B5:97 B6:88 E1:101 E2:83 E3:85
+file   T1=['COMPLETED', 'UNKNOWN', 'accepted', 'accepted', 2]  T2=['COMPLETED', 'UNKNOWN', 'accepted', 'accepted', 2]  T3=['accepted', 'COMPLETED', 'ReservationRefused', 0]  T4=['COMPLETED', 'COMPLETED', 'ValueError', 'ReservationRefused', 1]
+memory T1=['COMPLETED', 'UNKNOWN', 'accepted', 'accepted', 2]  T2=['COMPLETED', 'UNKNOWN', 'accepted', 'accepted', 2]  T3=['TypeError', None, 'accepted', 1]  T4=['COMPLETED', 'COMPLETED', 'ValueError', 'ReservationRefused', 1]
+dirs   {'as_is': {'fsync_file': 1, 'fsync_dir': 0, 'effects': 2}, 'dirsync': {'fsync_file': 1, 'fsync_dir': 1, 'effects': 1}}
+  P1   HELD
+  P2   HELD
+  P3   HELD
+  P4   HELD
+  P5   HELD
+  P6   HELD
+  P7   HELD
+  P8   HELD
+  P9   HELD
+  P10  HELD
+  T1   HELD
+  T2   HELD
+  T4   HELD
+  T3   HELD
+  D1   HELD
+  D2   HELD
+  D3   HELD
+VERDICT 17 of 17 as registered (D4 and D5: tools/sq1_block_image.py)
+DIGEST 04a71da6b728222136bc17cc9e38da27705c237b4e4c602f3903dbdf5224a79c
+outcomes FILE  UNEXPECTED TypeError: planted bug=46  executed=33  raised:E2=38  raised:E3=45  refused:key=814  refused:record_id=183
+outcomes MEM   UNEXPECTED TypeError: planted bug=79  executed=154  raised:E2=70  raised:E3=72  refused:key=307  refused:record_id=243
+outcomes NOKEY UNEXPECTED TypeError: planted bug=85  executed=287  raised:E2=69  raised:E3=72  refused:record_id=254
+outcomes FRESH UNEXPECTED TypeError: planted bug=101  executed=277  raised:E2=83  raised:E3=85  refused:record_id=269
+outcomes SAB   UNEXPECTED TypeError: planted bug=101  executed=277  raised:E2=83  raised:E3=85  refused:record_id=269
+UNEXPECTED EXCEPTIONS 412 {'FILE': 46, 'MEM': 79, 'NOKEY': 85, 'FRESH': 101, 'SAB': 101}
+FULL_DIGEST 679989204fc3b1e056d87958c497e96e8ba120b78293e5a5e4bb4d6747076081
+RECORDED MATCH
+exit 1
