@@ -1,0 +1,12 @@
+"""I-4b: run ex1_test_mutants.py's own run() for the 'no-lock' mutant N times (its exact command: pytest -q -x on the
+whole tests/test_execution.py in a fresh copy). Any SURVIVED makes the tool print VERDICT NOT ESTABLISHED."""
+import importlib.util, os, sys
+TARGET = "/home/user/review_ex1"
+spec = importlib.util.spec_from_file_location("mut", os.path.join(TARGET, "tools/ex1_test_mutants.py"))
+mut = importlib.util.module_from_spec(spec); spec.loader.exec_module(mut)
+base = open(os.path.join(TARGET, "sovereign_veritas/execution.py"), encoding="utf-8").read()
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 20
+res = [mut.run("no-lock", [mut.MUTANTS["no-lock"]], base) for _ in range(N)]
+for r in res:
+    print("  " + r)
+print(f"no-lock: KILLED {sum(r.startswith('KILLED') for r in res)} of {N}, SURVIVED {sum(r.startswith('SURVIVED') for r in res)}")

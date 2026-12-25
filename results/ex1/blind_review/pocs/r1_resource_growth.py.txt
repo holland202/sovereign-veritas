@@ -1,0 +1,36 @@
+"""R1: no bound on journal size or event size. (a) Every retry of a DEFERRED intent appends one event, and every
+submit() re-reads and re-verifies the whole journal three times, so the cost of one submit grows linearly with the number
+of earlier retries (quadratic in total). (b) The executor controls receipt size: one large receipt is stored twice
+(EXECUTOR_ACKNOWLEDGED and EFFECT_ATTESTED) and re-read on every later call for that intent. ExecutionCoordinator alone."""
+import os, tempfile, time
+from sovereign_veritas import execution as ex
+from sovereign_veritas.receipts import BINDING, SCHEMA
+
+d = tempfile.mkdtemp(prefix="r1-")
+co = ex.ExecutionCoordinator(ex.ExecutionJournal(d), decide=lambda c: ("DEFER", ["rate limited"]), executor=None,
+                             verify=lambda r, c: (False, "", []))
+args = ("payments", "client:alice", "invoice-7", {"op": "transfer", "amount": 100}, "sha256:auth")
+marks = {1, 100, 1000, 3000}
+t_last = None
+for n in range(1, 3001):
+    t = time.perf_counter()
+    co.submit(*args)
+    dt = time.perf_counter() - t
+    if n in marks:
+        print(f"(a) DEFER retry #{n:>5}: submit took {dt*1000:8.1f} ms, journal {os.path.getsize(co.j.path(co.j.intent_id(*args[:3]))):>9} bytes")
+
+def verify(r, ctx):
+    ok = r.get("signature") == "ok" and all(r.get(k) == ctx.get(k) for k in BINDING)
+    return ok, ex.ATTESTED if ok else ex.UNCONFIRMED, []
+class BigReceipt:
+    def execute(self, c, ctx):
+        return {"schema": SCHEMA, "receipt_id": "r", "executor_id": "e", "executor_key_id": "k", "effect_type": "t",
+                "effect_result": "ATTESTED", "effect_reference": "x" * 50_000_000, "observed_at": None,
+                "prior_receipt_digest": None, "signature": "ok", **{k: ctx[k] for k in BINDING}}
+d2 = tempfile.mkdtemp(prefix="r1b-")
+co2 = ex.ExecutionCoordinator(ex.ExecutionJournal(d2), decide=lambda c: ("ALLOW", []), executor=BigReceipt(), verify=verify)
+t = time.perf_counter(); st = co2.submit(*args); t1 = time.perf_counter() - t
+size = os.path.getsize(co2.j.path(co2.j.intent_id(*args[:3])))
+t = time.perf_counter(); co2.submit(*args); t2 = time.perf_counter() - t
+print(f"(b) one 50 MB receipt: submit -> {st} in {t1:.2f}s; journal now {size/1e6:.0f} MB; a later idempotent retry "
+      f"(returns the state, does nothing) took {t2:.2f}s")

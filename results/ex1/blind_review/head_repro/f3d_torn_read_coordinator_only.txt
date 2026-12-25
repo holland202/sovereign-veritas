@@ -1,0 +1,7 @@
+# f3d_torn_read_coordinator_only on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 220 characters when it was printed. The uncut file is lost.
+  setup: submit -> EFFECT_UNCONFIRMED
+  {"role": "R submit loop", "submits": 8825, "outcomes": {"EFFECT_UNCONFIRMED": 8745, "JournalCorrupt: last line is torn (no newline)": 79, "EFFECT_ATTESTED": 1}}
+  {"role": "W accept_receipt", "returned": "EFFECT_ATTESTED"}
+  journal afterwards: ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EFFECT_UNCONFIRMED', 'EFFECT_ATTESTED'] (valid chain)
+exit 0

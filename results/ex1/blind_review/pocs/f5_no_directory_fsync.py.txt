@@ -1,0 +1,27 @@
+"""F5: reserve() publishes the journal with os.link() but never fsyncs the journal DIRECTORY, so the reservation's name
+(and with it every later fsynced event, including DISPATCHED) is not guaranteed durable after power loss, even on an
+honest filesystem: fsync(2) "does not necessarily ensure that the entry in the directory containing the file has also
+reached disk. For that an explicit fsync() on a file descriptor for the directory is also needed." The repository's own
+package.py and anchored_file_ledger.py do fsync the directory after a rename. This PoC records every fsync the code
+makes during a full coordinator run and reports whether any of them is a directory. (It cannot show power loss.)"""
+import os, stat, tempfile
+from sovereign_veritas import execution as ex
+
+calls = []
+real_fsync = os.fsync
+def spy(fd):
+    st = os.fstat(fd)
+    target = os.readlink(f"/proc/self/fd/{fd}")
+    calls.append(("DIRECTORY" if stat.S_ISDIR(st.st_mode) else "file", os.path.basename(target)))
+    return real_fsync(fd)
+os.fsync = spy
+
+d = tempfile.mkdtemp(prefix="f5-")
+class E:
+    def execute(self, c, ctx): return None
+co = ex.ExecutionCoordinator(ex.ExecutionJournal(d), decide=lambda c: ("ALLOW", []), executor=E(),
+                             verify=lambda r, ctx: (False, ex.UNCONFIRMED, []))
+print("submit ->", co.submit("payments", "client:alice", "invoice-7", {"op": "transfer"}, "sha256:auth"))
+for kind, name in calls:
+    print(f"  fsync on {kind:<9} {name[:40]}")
+print(f"directory fsyncs: {sum(k == 'DIRECTORY' for k, _ in calls)} of {len(calls)} fsync calls")

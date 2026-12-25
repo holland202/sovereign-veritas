@@ -1,0 +1,46 @@
+"""F6: a receipt is bound to (record, attempt, command, authorization) but not to WHICH executor was dispatched, and
+executor_key_id is never checked. With a receipts trust store that lists more than one executor (one store is what
+the docstring calls "the receipts trust store"), executor-2 can attest a dispatch that only executor-1 received, and a
+receipt may name any executor_key_id. ExecutionCoordinator alone, real ssh-keygen signatures."""
+import os, subprocess, tempfile
+from sovereign_veritas import execution as ex
+from sovereign_veritas import receipts
+
+tmp = tempfile.mkdtemp(prefix="f6-")
+keys = {}
+for name in ("executor-1", "executor-2"):
+    keys[name] = os.path.join(tmp, name)
+    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", name, "-f", keys[name]], check=True)
+signers = os.path.join(tmp, "signers")
+with open(signers, "w") as fh:
+    for name, k in keys.items():
+        pub = open(k + ".pub").read().split()
+        fh.write(f'{name} namespaces="sv-effect-receipt" {pub[0]} {pub[1]}\n')
+verify = lambda r, ctx: receipts.verify_receipt(r, expected=ctx, allowed_signers=signers)
+
+def receipt_by(signer, ctx, key_id):
+    r = {"schema": receipts.SCHEMA, "receipt_id": "r", "executor_id": signer, "executor_key_id": key_id,
+         "effect_type": "transfer/1", "effect_result": "ATTESTED", "effect_reference": "ref", "observed_at": None,
+         "prior_receipt_digest": None, **{k: ctx[k] for k in receipts.BINDING}}
+    return receipts.sign_receipt(r, keys[signer])
+
+dispatched_to = []
+class Executor1:  # the executor the coordinator actually dispatches to; its response is lost
+    def execute(self, command, ctx):
+        dispatched_to.append("executor-1")
+        return None
+
+d = tempfile.mkdtemp(dir=tmp)
+co = ex.ExecutionCoordinator(ex.ExecutionJournal(d), decide=lambda c: ("ALLOW", []), executor=Executor1(), verify=verify)
+args = ("payments", "client:alice", "invoice-7", {"op": "transfer", "amount": 100}, "sha256:auth")
+print("submit ->", co.submit(*args), "| dispatched to:", dispatched_to)
+intent = co.j.intent_id(*args[:3])
+ctx = next(e["detail"]["context"] for e in co.j.events(intent) if e["to"] == ex.DISPATCHED)
+r2 = receipt_by("executor-2", ctx, "SHA256:not-a-real-key-id")
+print("receipt signed by executor-2 (never dispatched), executor_key_id='SHA256:not-a-real-key-id':",
+      verify(r2, ctx)[:2])
+print("accept_receipt ->", co.accept_receipt(intent, r2))
+last = co.j.events(intent)[-1]
+print(f"journal: {last['to']} by receipt executor_id={last['detail']['receipt']['executor_id']!r}, "
+      f"executor_key_id={last['detail']['receipt']['executor_key_id']!r}; the DISPATCHED context names no executor: "
+      f"{sorted(ctx)}")

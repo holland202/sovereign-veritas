@@ -1,0 +1,54 @@
+"""F10: a process that dies in the middle of writing a journal line (power cut, OOM kill, ENOSPC after a partial write)
+leaves a torn last line; from then on every read raises JournalCorrupt and the intent can never progress through the
+API. The campaign's "storage failure" is an exception raised before or after a complete write, never a partial line,
+so this case is untested. Discarding the torn tail would be safe here: the coordinator acts only after append() returns."""
+import json, os, subprocess, sys, tempfile
+from sovereign_veritas import execution as ex
+CHILD = r'''
+import os, sys
+from sovereign_veritas import execution as ex
+target = sys.argv[2]
+real_open = open
+class Torn:
+    def __init__(s, fh): s.fh = fh
+    def __enter__(s): return s
+    def __exit__(s, *a): s.fh.close()
+    def write(s, b):
+        if b'"to":"%s"' % target.encode() in b:
+            s.fh.write(b[: len(b) // 2]); s.fh.flush(); os._exit(9)    # dies mid-write
+        return s.fh.write(b)
+    def flush(s): s.fh.flush()
+    def fileno(s): return s.fh.fileno()
+ex.open = lambda p, m="r", *a, **k: Torn(real_open(p, m, *a, **k)) if m == "ab" else real_open(p, m, *a, **k)
+class E:
+    def execute(self, c, ctx):
+        open(sys.argv[3], "a").write("effect\n")
+        return {"not": "a valid receipt"}
+co = ex.ExecutionCoordinator(ex.ExecutionJournal(sys.argv[1]), decide=lambda c: ("ALLOW", []), executor=E(),
+                             verify=lambda r, ctx: (False, "EFFECT_UNCONFIRMED", []))
+co.submit("payments", "client:alice", "k", {"op": "t"}, "sha256:auth")
+'''
+for target in ("DISPATCHED", "EXECUTOR_ACKNOWLEDGED"):
+    d = tempfile.mkdtemp(prefix="f10-")
+    world = os.path.join(d, "world")
+    subprocess.run([sys.executable, "-c", CHILD, os.path.join(d, "j"), target, world])
+    calls = []
+    class E:
+        def execute(self, c, ctx):
+            calls.append(1); return None
+    co = ex.ExecutionCoordinator(ex.ExecutionJournal(os.path.join(d, "j")), decide=lambda c: ("ALLOW", []), executor=E(),
+                                 verify=lambda r, ctx: (False, ex.UNCONFIRMED, []))
+    out = []
+    for _ in range(3):
+        try:
+            out.append(co.submit("payments", "client:alice", "k", {"op": "t"}, "sha256:auth"))
+        except ex.JournalCorrupt as exc:
+            out.append("JournalCorrupt")
+    effects = len(open(world).read().split()) if os.path.exists(world) else 0
+    print(f"killed mid-write of {target}: effects so far={effects}; three restarts -> {out}; executor calls={len(calls)}")
+    intent = co.j.intent_id("payments", "client:alice", "k")
+    raw = co.j.path(intent).read_bytes()
+    co.j.path(intent).write_bytes(raw[: raw.rfind(b"\n") + 1])   # what a WAL does: drop the incomplete last line
+    print(f"   after dropping the torn tail: state {co.j.state(intent)} -> submit -> "
+          f"{co.submit('payments', 'client:alice', 'k', {'op': 't'}, 'sha256:auth')}; total effects "
+          f"{effects + len(calls)}")

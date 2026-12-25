@@ -1,0 +1,40 @@
+"""F8: the reader verifies a digest over the RE-SERIALIZED parsed object, not over the bytes on disk, and never checks
+that a line is canonical (the writer's canonical form is only asserted by a test of the writer). So byte-level edits that
+parse to the same Python object are read as valid: whitespace, key order, CRLF line ends, and DUPLICATE KEYS, where
+Python keeps the last value. A reader that keeps the first value (or rejects duplicates) sees a different history from
+the same "valid" file. Needs write access to the file (I10 is about tampering)."""
+import json, os, tempfile
+from sovereign_veritas import execution as ex
+from sovereign_veritas.receipts import BINDING
+
+d = tempfile.mkdtemp(prefix="f8-")
+class E:
+    def execute(self, c, ctx): return None
+co = ex.ExecutionCoordinator(ex.ExecutionJournal(d), decide=lambda c: ("ALLOW", []), executor=E(),
+                             verify=lambda r, ctx: (False, ex.UNCONFIRMED, []))
+co.submit("payments", "client:alice", "invoice-7", {"op": "transfer", "amount": 100}, "sha256:auth")
+intent = co.j.intent_id("payments", "client:alice", "invoice-7")
+path = co.j.path(intent)
+orig = path.read_bytes()
+want = co.j.events(intent)
+
+# (a) whitespace + reversed key order + CRLF
+lines = [json.dumps(dict(reversed(list(json.loads(l).items()))), separators=(" , ", " : "), ensure_ascii=True).encode()
+         for l in orig.splitlines()]
+path.write_bytes(b"\r\n".join(lines) + b"\r\n")
+got = co.j.events(intent)
+print(f"(a) re-serialized (spaces, reversed keys, \\u-escapes, CRLF): bytes changed={path.read_bytes() != orig}, "
+      f"read as valid={got == want}")
+
+# (b) duplicate keys: prefix the DISPATCHED line with a shadowed "to" (and "from") value
+out = []
+for l in orig.splitlines():
+    if json.loads(l)["to"] == ex.DISPATCHED:
+        l = b'{"to":"REFUSED","from":"RESERVED",' + l[1:]
+    out.append(l)
+path.write_bytes(b"\n".join(out) + b"\n")
+py = [e["to"] for e in co.j.events(intent)]
+first_wins = lambda pairs: {k: v for k, v in reversed(pairs)}
+alt = [json.loads(l, object_pairs_hook=first_wins)["to"] for l in path.read_bytes().splitlines()]
+print(f"(b) duplicate keys: events() accepts the file; Python (last wins) reads {py}")
+print(f"    the same bytes read by a first-wins JSON parser: {alt}")

@@ -1,0 +1,43 @@
+"""F4: removing the LAST events of a journal (truncating at a line boundary) is not detected: the prefix is a valid
+chain, so events() reads it as valid and the coordinator re-decides and dispatches again -> a second external effect for
+one (domain, principal, key). Needs write access to the journal file (or a storage stack that loses the tail of a file).
+I10 says "a tampered journal is detected (chain), never read as valid"; events() says it raises on a "removed event"."""
+import os, tempfile
+from sovereign_veritas import execution as ex
+from sovereign_veritas.receipts import BINDING
+
+def stand_in_verify(r, ctx):  # structure+binding as receipts.py; signature stand-in (the point is not the signature)
+    ok = isinstance(r, dict) and r.get("signature") == "ok" and all(r.get(k) == ctx.get(k) for k in BINDING)
+    return ok, ex.ATTESTED if ok else ex.UNCONFIRMED, [] if ok else ["stand-in"]
+
+for keep in (2, 1, 0):
+    d = tempfile.mkdtemp(prefix="f4-")
+    world = []
+    class Executor:
+        def execute(self, command, ctx):
+            world.append(ctx["attempt_id"])
+            from sovereign_veritas import receipts
+            return {"schema": receipts.SCHEMA, "receipt_id": "r", "executor_id": "e", "executor_key_id": "k",
+                    "effect_type": "t", "effect_result": "ATTESTED", "effect_reference": "ref", "observed_at": None,
+                    "prior_receipt_digest": None, "signature": "ok", **{k: ctx[k] for k in BINDING}}
+    co = ex.ExecutionCoordinator(ex.ExecutionJournal(d), decide=lambda c: ("ALLOW", []), executor=Executor(),
+                                 verify=stand_in_verify, observer=lambda c, ctx: True)
+    args = ("payments", "client:alice", "invoice-7", {"op": "transfer", "amount": 100}, "sha256:auth")
+    first = co.submit(*args)
+    intent = co.j.intent_id(*args[:3])
+    path = co.j.path(intent)
+    lines = path.read_bytes().splitlines(keepends=True)
+    before = [e["to"] for e in co.j.events(intent)]
+    path.write_bytes(b"".join(lines[:keep]))           # drop the tail at a line boundary
+    try:
+        after = [e["to"] for e in co.j.events(intent)]
+        read = f"events() reads it as VALID: {after}"
+    except ex.JournalCorrupt as exc:
+        read = f"JournalCorrupt: {exc}"
+    try:
+        second = co.submit(*args)
+    except Exception as exc:
+        second = f"raised {type(exc).__name__}: {exc}"
+    print(f"keep {keep} of {len(lines)} lines: first submit -> {first} {before}")
+    print(f"   after truncation: {read}")
+    print(f"   retry with the same key -> {second}; external effects for this key: {len(world)} (attempts {world})")

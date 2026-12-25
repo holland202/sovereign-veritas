@@ -1,0 +1,8 @@
+# r1_resource_growth on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 220 characters when it was printed. The uncut file is lost.
+(a) DEFER retry #    1: submit took      2.5 ms, journal      1357 bytes
+(a) DEFER retry #  100: submit took      8.8 ms, journal     71145 bytes
+(a) DEFER retry # 1000: submit took     54.6 ms, journal    706546 bytes
+(a) DEFER retry # 3000: submit took    196.9 ms, journal   2120546 bytes
+(b) one 50 MB receipt: submit -> EFFECT_ATTESTED in 2.59s; journal now 100 MB; a later idempotent retry (returns the state, does nothing) took 2.40s
+exit 0

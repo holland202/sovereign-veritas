@@ -1,0 +1,6 @@
+# f8_noncanonical_and_duplicate_keys on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 200 characters when it was printed. The uncut file is lost.
+(a) re-serialized (spaces, reversed keys, \u-escapes, CRLF): bytes changed=True, read as valid=True
+(b) duplicate keys: events() accepts the file; Python (last wins) reads ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EFFECT_UNCONFIRMED']
+    the same bytes read by a first-wins JSON parser: ['RESERVED', 'AUTHORIZED', 'REFUSED', 'EFFECT_UNCONFIRMED']
+exit 0

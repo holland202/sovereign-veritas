@@ -1,0 +1,51 @@
+"""F3 (coordinator-only): the intent is EFFECT_UNCONFIRMED; process W records a late receipt with
+ExecutionCoordinator.accept_receipt() (a large receipt: the executor controls its size); process R is a client retrying
+the same request with ExecutionCoordinator.submit(), which only reads in this state. R's submit() raises JournalCorrupt
+while W's append is in progress, for a journal that is valid before and after. Stand-in verifier (structure+binding)."""
+import json, os, subprocess, sys, tempfile, time
+from sovereign_veritas import execution as ex
+from sovereign_veritas.receipts import BINDING, SCHEMA
+SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 64_000_000
+COMMON = r'''
+import json, sys, time
+from sovereign_veritas import execution as ex
+from sovereign_veritas.receipts import BINDING, SCHEMA
+def verify(r, ctx):
+    ok = isinstance(r, dict) and r.get("signature") == "ok" and all(r.get(k) == ctx.get(k) for k in BINDING)
+    return ok, "EFFECT_ATTESTED" if ok else "EFFECT_UNCONFIRMED", []
+d, size, start, until = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4])
+co = ex.ExecutionCoordinator(ex.ExecutionJournal(d), decide=lambda c: ("ALLOW", []), executor=None, verify=verify)
+intent = co.j.intent_id("payments", "client:alice", "invoice-7")
+'''
+WRITER = COMMON + r'''
+ctx = next(e["detail"]["context"] for e in co.j.events(intent) if e["to"] == "DISPATCHED")
+r = {"schema": SCHEMA, "receipt_id": "r", "executor_id": "e", "executor_key_id": "k", "effect_type": "t",
+     "effect_result": "ATTESTED", "effect_reference": "x" * size, "observed_at": None, "prior_receipt_digest": None,
+     "signature": "ok", **{k: ctx[k] for k in BINDING}}
+while time.time() < start: pass
+print(json.dumps({"role": "W accept_receipt", "returned": co.accept_receipt(intent, r)}))
+'''
+READER = COMMON + r'''
+n = corrupt = 0; seen = {}
+while time.time() < until:
+    n += 1
+    try:
+        s = co.submit("payments", "client:alice", "invoice-7", {"op": "transfer", "amount": 100}, "sha256:auth")
+        seen[s] = seen.get(s, 0) + 1
+    except ex.JournalCorrupt as exc:
+        corrupt += 1; seen["JournalCorrupt: " + str(exc)[14:44]] = corrupt
+print(json.dumps({"role": "R submit loop", "submits": n, "outcomes": seen}))
+'''
+d = tempfile.mkdtemp(prefix="f3d-")
+class E:
+    def execute(self, c, ctx): return None   # the receipt is lost: EFFECT_UNCONFIRMED
+co = ex.ExecutionCoordinator(ex.ExecutionJournal(d), decide=lambda c: ("ALLOW", []), executor=E(),
+                             verify=lambda r, ctx: (False, ex.UNCONFIRMED, []))
+print("  setup: submit ->", co.submit("payments", "client:alice", "invoice-7", {"op": "transfer", "amount": 100}, "sha256:auth"))
+start = time.time() + 1.5
+ps = [subprocess.Popen([sys.executable, "-c", src, d, str(SIZE), str(start), str(start + 3)], stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, text=True) for src in (READER, WRITER)]
+for p in ps:
+    print(" ", p.communicate(timeout=120)[0].strip())
+evs = co.j.events(co.j.intent_id("payments", "client:alice", "invoice-7"))
+print(f"  journal afterwards: {[e['to'] for e in evs]} (valid chain)")
