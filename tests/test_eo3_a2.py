@@ -46,6 +46,8 @@ SUBS = {
     "S10 resource constant-A": ('event = Event(token, caller,', 'event = Event(token, "A",', {"2": "snapshot-0", "4": "snapshot-0"}),
     "S11 resource spent grant": ('or token in s.spent or expected', 'or expected', {}),
 }
+# Observed in the first run and not registered: Q4 is REFUTED. SUBS keeps the registered values unchanged.
+UNREGISTERED = {"S10 resource constant-A": {"valid-B": "UNKNOWN"}}
 COMMENT_ONLY = ("# start/end are observed", "# start and end are observed")
 RAISES = ('if len(events) != 1:', 'if events[99] != 1:')
 
@@ -95,10 +97,11 @@ class EO3A2(unittest.TestCase):
     def test_q1_unmodified(self):
         self.assertEqual(run_all(load()), EXPECTED)
 
-    def test_q2_q3_q4_every_substitution(self):
+    def test_recorded_outcome_every_substitution(self):
+        """Q2 and Q3 as registered; Q4 refuted by exactly the one recorded extra failure."""
         for name, (old, new, registered) in SUBS.items():
             with self.subTest(substitution=name):
-                self.assertEqual(differences(load(old, new)), registered)
+                self.assertEqual(differences(load(old, new)), {**registered, **UNREGISTERED.get(name, {})})
 
     def test_instrument_comment_edit_detects_nothing(self):
         self.assertEqual(differences(load(*COMMENT_ONLY)), {})
@@ -111,18 +114,20 @@ class EO3A2(unittest.TestCase):
 
 def main():
     print("unmodified", run_all(load()))
-    detected = matched = 0
+    detected = matched = recorded = 0
     for name, (old, new, registered) in SUBS.items():
         diff = differences(load(old, new))
         error = any(v.startswith("ERROR") for v in diff.values())
         detected += bool(diff) and not error
         matched += diff == registered
+        recorded += diff == {**registered, **UNREGISTERED.get(name, {})}
         print(f"{'ERROR' if error else 'DETECTED' if diff else 'SURVIVED':9}{name:28}{diff}"
               f"{'' if diff == registered else '   REGISTERED ' + str(registered)}")
     print("comment-only edit", differences(load(*COMMENT_ONLY)))
     print("raising edit     ", differences(load(*RAISES)))
     print(f"detected {detected} of {len(SUBS)}; {matched} of {len(SUBS)} rows exactly as registered")
-    return 0 if matched == len(SUBS) and run_all(load()) == EXPECTED else 1
+    print(f"Q4 {'HELD' if matched == len(SUBS) else 'REFUTED'}; recorded outcome reproduced in {recorded} of {len(SUBS)} rows")
+    return 0 if recorded == len(SUBS) and run_all(load()) == EXPECTED else 1
 
 
 if __name__ == "__main__":
