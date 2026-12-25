@@ -117,6 +117,18 @@ jobs:
           set +e; python tools/rk2_probe.py --sabotage > rk2_sab.txt; rc=$?; set -e
           tail -3 rk2_sab.txt
           test "$rc" -eq 1 || { echo "expected exit 1 from --sabotage, got $rc"; exit 1; }
+      - name: SQ-1 random retry sequences with process deaths - recorded outcome (docs/SQ1_RESULTS.md)
+        run: python tools/sq1_sequence_fuzz.py
+      - name: SQ-1 can fail (--sabotage store that never refuses -> exit 1)
+        run: |
+          set +e; python tools/sq1_sequence_fuzz.py --sabotage > sq1_sab.txt; rc=$?; set -e
+          tail -3 sq1_sab.txt
+          test "$rc" -eq 1 || { echo "expected exit 1 from --sabotage, got $rc"; exit 1; }
+      - name: SQ-1 sees a bug hidden as a retry (--plant -> exit 1, docs/SQ1_AMENDMENT1.md)
+        run: |
+          set +e; python tools/sq1_sequence_fuzz.py --plant > sq1_plant.txt; rc=$?; set -e
+          grep "UNEXPECTED EXCEPTIONS" sq1_plant.txt
+          test "$rc" -eq 1 || { echo "expected exit 1 from --plant, got $rc"; exit 1; }
       - name: XB-2 durable-once boundary - 35/35 cells as registered (docs/XB2_RESULTS.md)
         run: python tools/xb2_boundary_probe.py
       - name: XB-2 probe can fail (A4 external stops cooperating -> exit 1)

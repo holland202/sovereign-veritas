@@ -30,6 +30,18 @@ editing/curation: direction by Chad Holland → human responsibility: Chad Holla
 
 ---
 
+## SQ-1 (2026-12-25): the keyed file path is at-most-once, not exactly-once, and a completed key can be reopened
+
+- 400 random retry sequences with real process deaths: a stable key with the file store gave 0 double effects, but 130
+  intents never ran and 160 of 270 effects have no evidence record. No key, a fresh key per attempt, or the memory store
+  all doubled.
+- **Open:** `complete()` then `unknown()` reopens a COMPLETED key, and a release then allows a second effect. Needs direct
+  store access; not reached through `EvidenceWorkflow`. **Open:** `reserve()` never syncs its directory; it survived on an
+  ext4 image, other filesystems untested. Nothing was fixed.
+- The first harness could not see a software bug disguised as a retry (17 of 17 with one planted). Fixed and rerun: no
+  such bug was present, and the result is the same on `22d5b5b`.
+- Self-tested, container only, not run on the S25. [docs/SQ1_RESULTS.md](docs/SQ1_RESULTS.md)
+
 ## SV-ATTACK-001 Q1/Q3 — fixed in current `main` within tested scope; vulnerable in tagged `v0.2.0`
 
 > **Revision-specific status (2026-10-12):** PR #71 merged targeted fixes F1/F2 into `main` at

@@ -1,0 +1,6 @@
+kernel 6.18.44-fc-v5705
+ext4 {'files': ['.json', '.lock'], 'state': 'IN_FLIGHT', 'retry': 'ReservationRefused', 'effects': 1, 'unsynced_lost': True}
+ext2 {'files': ['.json', '.lock'], 'state': 'IN_FLIGHT', 'retry': 'ReservationRefused', 'effects': 1, 'unsynced_lost': True}   (D5: not scored)
+  D4   HELD
+  D4c  HELD
+exit 0
