@@ -7,6 +7,8 @@ counted only from the target's own append-only file, never from return values, t
   python tools/sq1_sequence_fuzz.py              exit 0 only if every registered prediction holds
   python tools/sq1_sequence_fuzz.py --sabotage   the FILE arm gets a store that never refuses; must exit 1
   python tools/sq1_sequence_fuzz.py --dev        dev seeds only, never scored
+  python tools/sq1_sequence_fuzz.py --plant      a bug hidden as an ordinary retry (Amendment 1); must exit 1
+  python tools/sq1_sequence_fuzz.py --export DIR trial inputs and observed N, in two files, for an independent model
 Needs os.fork (Linux, macOS). Stdlib only. Exit 2: could not run or INCONCLUSIVE.
 """
 import hashlib
@@ -34,6 +36,9 @@ FAULTS = ["N", "B0", "B1", "B2", "B3", "B4", "B5", "B6", "E1", "E2", "E3"]
 ARMS = ["FILE", "MEM", "NOKEY", "FRESH", "SAB"]
 DEATHS = {"B0", "B1", "B2", "B3", "B4", "B5", "B6"}
 DIED, LEASE = 137, 3600.0
+PLANT = "--plant" in sys.argv
+RAISED = {"E1": "RuntimeError: raised before the effect", "E2": "TimeoutError: raised after the effect",
+          "E3": "OSError: evidence write failed"}
 RECORDED = "04a71da6b728222136bc17cc9e38da27705c237b4e4c602f3903dbdf5224a79c"  # results/sq1/run_registered.txt
 
 
@@ -81,6 +86,8 @@ class Executor:
         self.ctl.die_at("B2")
         if self.ctl.fault == "E1":
             self.ctl.note()
+            if PLANT:
+                raise TypeError("planted bug")
             raise RuntimeError("raised before the effect")
         self.target.apply(self.ctl.attempt)
         self.ctl.die_at("B3")
@@ -167,6 +174,16 @@ def draw(seed):
     return {"same_id": rng.random() < 0.5, "faults": [rng.choice(FAULTS) for _ in range(3)] + ["N"]}
 
 
+def classify(exc, fault):
+    """Amendment 1: an exception is expected only if this attempt's fault raised it, or it is one of the two refusals."""
+    text = f"{type(exc).__name__}: {exc}"
+    if type(exc).__name__ == "ReservationRefused" and text.endswith("refused before execution"):
+        return "refused:key"
+    if text.startswith("ValueError: duplicate record_id refused before execution: "):
+        return "refused:record_id"
+    return f"raised:{fault}" if text == RAISED.get(fault) else f"UNEXPECTED {text}"
+
+
 def make_store(arm, d, ctl):
     if arm == "NOKEY":
         return None
@@ -180,6 +197,11 @@ def child(arm, trial, d, start):
     target = Target(os.path.join(d, "target"))
     store = make_store(arm, d, ctl)
     sink = Sink(FileLedger(os.path.join(d, "ledger.jsonl")), ctl)
+
+    def log(outcome):
+        with open(os.path.join(d, "outcomes"), "a", encoding="utf-8") as fh:
+            fh.write(f"{ctl.attempt} {outcome}\n")
+
     for a in range(start, 4):
         with open(os.path.join(d, "started"), "a", encoding="utf-8") as fh:
             fh.write(f"{a}\n")
@@ -188,8 +210,10 @@ def child(arm, trial, d, start):
         key = None if arm == "NOKEY" else (f"K-{a}" if arm == "FRESH" else "K")
         try:
             result = run_workflow(Executor(target, ctl), sink, store, "r" if trial["same_id"] else f"r{a}", key, a)
-        except Exception:  # noqa: BLE001  the client only knows that it got no answer
+        except Exception as exc:  # noqa: BLE001  the client only knows that it got no answer; the log knows why
+            log(classify(exc, trial["faults"][a]))
             continue
+        log("executed" if result.executed else "UNEXPECTED no execution")
         if result.executed:
             os._exit(0)
     os._exit(0)
@@ -215,8 +239,10 @@ def run_trial(arm, trial, d):
     effects = Target(os.path.join(d, "target")).attempts()
     records = [r.metadata for r in FileLedger(os.path.join(d, "ledger.jsonl")).all()]
     fired = open(os.path.join(d, "fired"), encoding="utf-8").read().split() if os.path.exists(os.path.join(d, "fired")) else []
+    outcomes_path = os.path.join(d, "outcomes")
+    outcomes = open(outcomes_path, encoding="utf-8").read().splitlines() if os.path.exists(outcomes_path) else []
     history = [h["to"] for h in FileReservations(os.path.join(d, "res")).history("K")] if arm == "FILE" else []
-    return {"n": len(effects), "records": len(records), "fired": fired, "history": history,
+    return {"n": len(effects), "records": len(records), "fired": fired, "history": history, "outcomes": outcomes,
             "deaths": sum(f in DEATHS for f in fired),
             "false_failed": sum(m.get("execution_status") == "FAILED" and m["attempt"] in effects for m in records)}
 
@@ -401,6 +427,20 @@ def main():
     digest = hashlib.sha256(json.dumps([n, T, D], sort_keys=True).encode()).hexdigest()
     print(f"VERDICT {sum(held.values())} of {len(held)} as registered (D4 and D5: tools/sq1_block_image.py)")
     print(f"DIGEST {digest}")
+    full = hashlib.sha256(json.dumps([res, T, D], sort_keys=True).encode()).hexdigest()
+    seen = {arm: Counter(o.split(" ", 1)[1] for r in res[arm] for o in r["outcomes"]) for arm in ARMS}
+    unexpected = {arm: sum(v for k, v in seen[arm].items() if k.startswith("UNEXPECTED")) for arm in ARMS}
+    for arm in ARMS:
+        print(f"outcomes {arm:6}" + "  ".join(f"{k}={v}" for k, v in sorted(seen[arm].items())))
+    print(f"UNEXPECTED EXCEPTIONS {sum(unexpected.values())} {unexpected}")
+    print(f"FULL_DIGEST {full}")
+    if "--export" in sys.argv:
+        out = sys.argv[sys.argv.index("--export") + 1]
+        os.makedirs(out, exist_ok=True)
+        for name, data in (("trial_inputs.json", [{"seed": s, **t} for s, t in zip(seeds, trials)]), ("observed_n.json", n)):
+            with open(os.path.join(out, name), "w", encoding="utf-8") as fh:
+                json.dump(data, fh)
+                fh.write("\n")
     if dev:
         return 2
     if silent_faults and not sabotage:
@@ -408,7 +448,7 @@ def main():
         return 2
     if not sabotage:
         print("RECORDED MATCH" if digest == RECORDED else "RECORDED MISMATCH")
-    return 0 if all(held.values()) and digest == RECORDED else 1
+    return 0 if all(held.values()) and digest == RECORDED and not any(unexpected.values()) else 1
 
 
 if __name__ == "__main__":
