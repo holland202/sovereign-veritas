@@ -1,0 +1,36 @@
+{
+ "by_arm": {
+  "baseline": {
+   "HELD": 6,
+   "NOT RUN": 1,
+   "REFUTED": 0
+  },
+  "control": {
+   "HELD": 7,
+   "NOT RUN": 0,
+   "REFUTED": 2
+  },
+  "sabotage": {
+   "HELD": 32,
+   "NOT RUN": 0,
+   "REFUTED": 27
+  },
+  "unclassified": {
+   "HELD": 198,
+   "NOT RUN": 2,
+   "REFUTED": 16
+  }
+ },
+ "commit": "6db45d51398623797b2f1bcbd4e22d93d95d71f3",
+ "experiments": 19,
+ "files_read": 86,
+ "files_with_rows": 49,
+ "rows": 291,
+ "verdict_files_without_rows": [
+  "results/c7/first_run.txt",
+  "results/c7/mutant_rule4.txt",
+  "results/jg1/p6_run.txt",
+  "results/ovf1/after_fix.txt",
+  "results/std1/sabotage.txt"
+ ]
+}

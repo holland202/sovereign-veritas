@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""verify_package.py - challenge an sv.package/0 evidence package without the producer's code.
+"""verify_package.py - challenge an sv.package/1 (or, with --legacy, a legacy sv.package/0) evidence
+package without the producer's code.
 
 Stdlib only. Imports nothing from sovereign_veritas: digests, the Gate, runtime vocabulary,
 thermal classification and verifier-validation rules are re-implemented here from the
 documented contract. Same author as the producer, so this is N-version, not independent.
 
-  python tools/verify_package.py PACKAGE.json [--allow-recorded-only]
+  python tools/verify_package.py PACKAGE.json [--allow-recorded-only] [--legacy]
          [--signature PACKAGE.json.sig --allowed-signers FILE --identity ID]
          [--witness-log witness/packages.log]
       exit 0 all checks pass | 1 a check failed | 2 unreadable, or a signature or witness check
@@ -19,8 +20,15 @@ append-only witness log that you pulled yourself (a log handed to you by the pro
 nothing). That shows it is the newest package the author made public - order, not time, and not
 packages the author never logged. The VERDICT line reports each layer separately: authenticity is
 SIGNED whenever the signature check passed, even if another check failed.
+
+Contract binding (P-001 W2): an sv.package/1 names the Gate contract it was decided under
+(contract.id, contract.conformance_digest). This verifier compares both with its own locally pinned
+TRUSTED_CONTRACTS, never with anything else in the package, so a package cannot vouch for itself.
+An sv.package/0 has no binding: without --legacy it fails contract_binding; with --legacy it is
+inspected and reported CONTRACT LEGACY_UNBOUND. Inspection is never acceptance (tools/consumer.py
+accepts only signed sv.package/1).
 """
-import base64, hashlib, json, math, os, shutil, subprocess, sys, tempfile
+import base64, hashlib, json, math, os, shutil, stat, subprocess, sys, tempfile
 from pathlib import Path
 
 NAMESPACE = "sv-package"
@@ -35,6 +43,51 @@ WITNESS_HEADER = "# sv witness log v0"
 
 class WitnessUnreadable(Exception):
     """The witness log is missing or malformed: freshness could not be judged at all."""
+
+
+# SEC-1 port (docs/SEC1_PORT_PREREG.md, F2/F3): the verifier read any size, and blocked forever on a FIFO with no
+# writer. A package must be a regular file of at most MAX_PACKAGE_BYTES; anything else is COULD NOT LOOK (exit 2).
+# Genuine packages are a few KB.
+MAX_PACKAGE_BYTES = 16 * 1024 * 1024
+
+
+def read_package_bytes(path):
+    """The package file's bytes, or ValueError: not a regular file, or larger than MAX_PACKAGE_BYTES.
+
+    Opened non-blocking so a FIFO cannot hang open(), checked with fstat on the same descriptor (no check-then-open
+    race), refused on st_size before any read, and read with a bound in case the file grows."""
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0))
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise ValueError("package is not a regular file (FIFO, device, directory or socket)")
+        if st.st_size > MAX_PACKAGE_BYTES:
+            raise ValueError(f"package exceeds the verifier limit of {MAX_PACKAGE_BYTES} bytes")
+        fh = os.fdopen(fd, "rb")
+        fd = None
+        with fh:
+            data = fh.read(MAX_PACKAGE_BYTES + 1)
+    finally:
+        if fd is not None:
+            os.close(fd)
+    if len(data) > MAX_PACKAGE_BYTES:
+        raise ValueError(f"package exceeds the verifier limit of {MAX_PACKAGE_BYTES} bytes")
+    return data
+
+
+def resolve_ssh_keygen():
+    """Absolute path of ssh-keygen, or SignatureUnavailable.
+
+    SEC-1 port F1: shutil.which returns a RELATIVE path when PATH has an empty or relative entry (PATH=:/usr/bin means
+    the current directory). Run from inside a downloaded package directory, a planted ./ssh-keygen that exits 0 made a
+    junk signature verify as SIGNED. Only an absolute path is run."""
+    exe = shutil.which("ssh-keygen")
+    if exe is None:
+        raise SignatureUnavailable("ssh-keygen not found (Termux: pkg install openssh)")
+    if not os.path.isabs(exe):
+        raise SignatureUnavailable(f"ssh-keygen resolved to the relative path {exe!r} (PATH has an empty or relative "
+                                   "entry); refusing to run it")
+    return exe
 
 
 # Nesting limit for every JSON document the verifier parses. Before 2026-10-02 the limit was whatever
@@ -200,9 +253,7 @@ def check_witness(pkg, log_path):
 
 
 def _ssh_keygen(args, data=None):
-    exe = shutil.which("ssh-keygen")
-    if exe is None:
-        raise SignatureUnavailable("ssh-keygen not found (Termux: pkg install openssh)")
+    exe = resolve_ssh_keygen()
     try:
         return subprocess.run([exe, *args], input=data, capture_output=True, timeout=60)
     except (OSError, subprocess.SubprocessError) as exc:
@@ -236,6 +287,13 @@ def signature_listing(data, sig_path, allowed_signers, identity):
     return ",".join(matched) or "unknown"
 
 
+def authenticity_label(identity, listing):
+    """SIGNED:<identity>, naming the principal pattern when the key is not listed under that identity by name (KL-P5).
+    One function for the verifier and tools/consumer.py: P-001 gave the consumer its own SIGNED line without the pattern."""
+    how = listing[0] if listing else "unknown"
+    return f"SIGNED:{identity}" + ("" if how == "literal" else f"[pattern:{how}]")
+
+
 def check_signature(data, sig_path, allowed_signers, identity, listing=None):
     """(ok, detail) for a detached ssh-keygen signature over `data` (bytes). When ok and `listing` is a list, the result
     of signature_listing() is appended to it, so the caller can label the verdict without running ssh-keygen again."""
@@ -251,7 +309,12 @@ def check_signature(data, sig_path, allowed_signers, identity, listing=None):
     msg = (p.stderr or p.stdout).decode("utf-8", "replace").strip().splitlines()
     return False, msg[0] if msg else f"ssh-keygen exit {p.returncode}"
 
-SCHEMA = "sv.package/0"
+SCHEMA_V0 = "sv.package/0"  # legacy, contract-unbound: inspected only with --legacy
+SCHEMA_V1 = "sv.package/1"
+SCHEMA = SCHEMA_V1
+# Local trust anchor for contract binding. Pinned here, not read from the package; CI checks that the
+# digest equals the one tools/gate_contract.py recomputes from the shipped vectors (tests/test_p001_w2.py).
+TRUSTED_CONTRACTS = {"sv.gate/0": "44823d0ff707213ae8bc310ed8b21e135f8e742fd8834e8f9474743d3a250628"}
 # v0 packages carry exactly these four statements. Exact match: an appended line could contradict
 # one ("authenticity: signed by hardware") while every required prefix is still present.
 V0_LIMITATIONS = (
@@ -273,6 +336,7 @@ MEASURED_RESOURCE_STATEMENT = (
 # so unchecked text could ride inside a package that passes.
 PACKAGE_KEYS = frozenset({"artifact", "decision", "freshness", "gate_inputs", "known_limitations", "measurement",
                           "package_sha256", "provenance", "resource_state", "schema", "verifier"})
+PACKAGE_KEYS_V1 = PACKAGE_KEYS | {"contract"}
 RECORD_KEYS = frozenset({"action", "capability", "decision", "evidence_quality", "input_digest", "metadata",
                          "prediction", "previous_digest", "reasons", "record_id", "timestamp", "uncertainty",
                          "verification"})
@@ -288,6 +352,7 @@ CAPABILITY_KEYS = frozenset({"authorized", "description", "max_steps", "min_evid
                              "required_evidence"})
 CLOSED = {
     "artifact": {"bytes_b64", "name", "sha256"},
+    "contract": {"conformance_digest", "id"},
     "decision": {"decision", "reasons"},
     "freshness": {"status", "witness"},
     "gate_inputs": {"capability", "capability_registry", "policy"},
@@ -356,6 +421,45 @@ def canon(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
+def sent_command_problems(backend, requested, params, sent):
+    """SV-FIX-001 F2: compare the commands a vehicle backend recorded with the authorized parameters.
+
+    fake: exactly one command, "<requested> <canonical params>" (FakeVehicle.run's format).
+    mavlink: ARM and SET_MODE <name> carry no movement parameters; NAV_TAKEOFF <alt_m> and
+    SET_POSITION_TARGET_GLOBAL_INT <lat_e7> <lon_e7> <alt_m> must equal the authorized values (formatted
+    as MavlinkVehicle.run formats them); a goto has exactly one position command, a takeoff exactly one
+    NAV_TAKEOFF; any other command name fails (closed list). Any other backend fails.
+    """
+    if not all(isinstance(c, str) for c in sent):
+        return ["a sent command is not a string"]
+    if backend == "fake":
+        want = [f"{requested} {canon(params)}"]
+        return [] if sent == want else [f"commands sent {sent!r} are not the authorized {want!r}"]
+    if backend != "mavlink":
+        return [f"unknown backend {backend!r}: sent commands cannot be checked"]
+    out, takeoffs, gotos = [], 0, 0
+    for c in sent:
+        name = c.split(" ", 1)[0]
+        if c == "ARM" or (name == "SET_MODE" and len(c.split(" ")) == 2):
+            continue
+        if name == "NAV_TAKEOFF":
+            takeoffs += 1
+            if c != f"NAV_TAKEOFF {params.get('alt_m')}":
+                out.append(f"sent {c!r} is not the authorized takeoff altitude")
+        elif name == "SET_POSITION_TARGET_GLOBAL_INT":
+            gotos += 1
+            want = f"SET_POSITION_TARGET_GLOBAL_INT {params.get('lat_e7')} {params.get('lon_e7')} {params.get('alt_m')}"
+            if c != want:
+                out.append(f"sent {c!r} is not the authorized {want!r}")
+        else:
+            out.append(f"sent command {c!r} is not on the closed list")
+    if requested == "goto" and gotos != 1:
+        out.append(f"goto sent {gotos} position command(s), not exactly 1")
+    if requested == "takeoff" and takeoffs != 1:
+        out.append(f"takeoff sent {takeoffs} NAV_TAKEOFF command(s), not exactly 1")
+    return out
+
+
 def sha(text_or_bytes):
     data = text_or_bytes.encode("utf-8") if isinstance(text_or_bytes, str) else text_or_bytes
     return hashlib.sha256(data).hexdigest()
@@ -396,6 +500,14 @@ def as_quality(value):
         return float(value)
     except OverflowError:
         return math.inf if value > 0 else -math.inf
+
+
+def fixed4(value):
+    """Four-place fixed point; an integer too large for a double prints as a signed infinity (OVF-1)."""
+    try:
+        return format(value, ".4f")
+    except OverflowError:
+        return format(math.inf if value > 0 else -math.inf, ".4f")
 
 
 def quality_of(rec):
@@ -450,7 +562,7 @@ def replay_gate(rec, cap, registry, runtime, policy):
         if not (math.isfinite(q) and 0.0 <= q <= 1.0):
             reasons.append(f"evidence_quality_invalid:{q!r}")
         elif q < floor:
-            reasons.append(f"evidence_quality_below_threshold:{q:.4f}<{floor:.4f}")
+            reasons.append(f"evidence_quality_below_threshold:{q:.4f}<{fixed4(floor)}")
     max_steps = cap.get("max_steps")
     if max_steps is not None:
         steps = meta.get("step_count")
@@ -826,16 +938,49 @@ def recompute_measurement(m, artifact):
     return None
 
 
-def verify(pkg, allow_recorded_only=False):
+def contract_binding(pkg):
+    """(ok, detail) for an sv.package/1: both contract fields must equal the LOCAL trust anchor."""
+    c = pkg.get("contract")
+    if not isinstance(c, dict):
+        return False, "contract missing or not an object"
+    cid, dig = c.get("id"), c.get("conformance_digest")
+    if not isinstance(cid, str) or not cid:
+        return False, f"contract.id missing or malformed: {cid!r}"
+    if not isinstance(dig, str) or not dig:
+        return False, f"contract.conformance_digest missing or malformed: {dig!r}"
+    if cid not in TRUSTED_CONTRACTS:
+        return False, f"contract.id {cid!r} is not a locally trusted contract"
+    if dig != TRUSTED_CONTRACTS[cid]:
+        return False, f"contract.conformance_digest {dig[:16]}... is not the locally trusted digest for {cid}"
+    return True, f"BOUND {cid}: digest matches the local trust anchor"
+
+
+def contract_status(pkg, legacy=False):
+    """The CONTRACT line printed just before VERDICT."""
+    if pkg.get("schema") == SCHEMA_V0:
+        return "LEGACY_UNBOUND"
+    if pkg.get("schema") == SCHEMA_V1:
+        return f"BOUND:{pkg['contract']['id']}" if contract_binding(pkg)[0] else "UNBOUND"
+    return "UNKNOWN_SCHEMA"
+
+
+def verify(pkg, allow_recorded_only=False, legacy=False):
     """allow_recorded_only: accept a measurement kind this verifier cannot recompute. Off by default:
-    otherwise relabelling the kind (e.g. sha256_chain -> anything else) lets a forged output pass."""
+    otherwise relabelling the kind (e.g. sha256_chain -> anything else) lets a forged output pass.
+    legacy: inspect an sv.package/0 without failing contract_binding (it is reported LEGACY_UNBOUND)."""
     checks = []
 
     def check(name, ok, detail=""):
         checks.append((name, bool(ok), detail))
 
-    check("schema", pkg.get("schema") == SCHEMA, str(pkg.get("schema")))
-    extra = sorted(set(pkg) - PACKAGE_KEYS)
+    schema = pkg.get("schema")
+    check("schema", schema in (SCHEMA_V0, SCHEMA_V1), str(schema))
+    if schema == SCHEMA_V1:
+        check("contract_binding", *contract_binding(pkg))
+    elif schema == SCHEMA_V0 and not legacy:
+        check("contract_binding", False,
+              "LEGACY_UNBOUND: sv.package/0 carries no contract binding; inspect it with --legacy")
+    extra = sorted(set(pkg) - (PACKAGE_KEYS_V1 if schema == SCHEMA_V1 else PACKAGE_KEYS))
     for i, entry in enumerate((pkg.get("provenance") or {}).get("chain") or []):
         extra += [f"chain[{i}].{k}" for k in sorted(set((entry.get("record") or {})) - RECORD_KEYS)]
         extra += [f"chain[{i}]:{k}" for k in sorted(set(entry) - {"record", "record_digest"})]
@@ -1015,6 +1160,11 @@ def verify(pkg, allow_recorded_only=False):
             broken.append(f"{len(sent)} command(s) sent under {dec['decision']} with execution {status}")
         if (m.get("outcome") is not None) != (status == "SUCCEEDED"):
             broken.append("an outcome is recorded exactly when the action ran")
+        if isinstance(sent, list) and dec["decision"] == "ALLOW" and status in ("SUCCEEDED", "FAILED"):
+            # SV-FIX-001 F2 (docs/SV_FIX_001_PREREG.md; SV-ATTACK-001 Q3): what was sent must carry exactly
+            # the authorized parameters. The reference is the record's action, already bound to the request
+            # above; nothing the package says about the commands is trusted as the reference.
+            broken += sent_command_problems(m.get("backend"), act.get("requested"), act.get("parameters") or {}, sent)
         check("vehicle_check_bound", not broken, "; ".join(broken) or
               f"verdict {chk.get('verdict')}, {act.get('requested')!r}, {len(sent or [])} command(s) sent")
 
@@ -1052,11 +1202,13 @@ def verify(pkg, allow_recorded_only=False):
 
 
 def parse_args(argv):
-    opts, rest, allow, witness = {}, [], False, None
+    opts, rest, allow, witness, legacy = {}, [], False, None, False
     it = iter(argv)
     for a in it:
         if a == "--allow-recorded-only":
             allow = True
+        elif a == "--legacy":
+            legacy = True
         elif a in ("--signature", "--allowed-signers", "--identity"):
             opts[a] = next(it, None)
         elif a == "--witness-log":
@@ -1068,23 +1220,22 @@ def parse_args(argv):
     sig = (opts.get("--signature"), opts.get("--allowed-signers"), opts.get("--identity"))
     if len(rest) != 1 or (opts and (len(opts) != 3 or None in sig)):
         return None
-    return rest[0], allow, sig if opts else None, witness
+    return rest[0], allow, sig if opts else None, witness, legacy
 
 
 def main():
     parsed = parse_args(sys.argv[1:])
     if parsed is None:
-        print("\n".join(__doc__.strip().splitlines()[7:10]))
+        print("\n".join(__doc__.strip().splitlines()[7:12]))
         sys.exit(2)
-    path, allow, sig, witness = parsed
+    path, allow, sig, witness, legacy = parsed
     freshness, listing = None, []
     try:
-        with open(path, "rb") as fh:
-            data = fh.read()
+        data = read_package_bytes(path)
         pkg = loads_bounded(data.decode("utf-8"))
         if not isinstance(pkg, dict):
             raise ValueError(f"top level is {type(pkg).__name__}, not an object")
-        checks = verify(pkg, allow_recorded_only=allow)
+        checks = verify(pkg, allow_recorded_only=allow, legacy=legacy)
         if sig is not None:
             ok, detail = check_signature(data, *sig, listing=listing)
             checks.append(("signature", ok, detail))
@@ -1112,9 +1263,9 @@ def main():
     # Each layer is reported on its own. A valid signature stays SIGNED when another check fails:
     # then the named key holder signed exactly these failing bytes, which is itself worth knowing.
     signed = sig is not None and any(n == "signature" and ok for n, ok, _ in checks)
-    authenticity = f"SIGNED:{sig[2]}" if signed else "NOT_PROVEN"
-    if signed and listing and listing[0] != "literal":  # KL-P5: say how the identity matched
-        authenticity += f"[pattern:{listing[0]}]"
+    authenticity = authenticity_label(sig[2], listing) if signed else "NOT_PROVEN"
+    # Own line, before VERDICT: the VERDICT line's format is parsed by registered probes (EO-1 E4 digests it).
+    print(f"CONTRACT {contract_status(pkg)}")
     print(f"VERDICT  {'CONSISTENT' if not failed else f'{len(failed)} check(s) failed'}"
           f"  freshness={freshness or pkg['freshness']['status']}  authenticity={authenticity}")
     sys.exit(1 if failed else 0)

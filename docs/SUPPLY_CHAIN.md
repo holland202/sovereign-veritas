@@ -35,7 +35,7 @@ advance. This is an audit, and every number below is quoted from those files.
 | CI: GitHub actions | `actions/checkout@v4` ×7 and `@v5` ×6, `actions/setup-python@v5` ×7 and `@v6` ×5, `actions/upload-artifact@v4` ×2, `actions/download-artifact@v4` ×1, `actions/setup-go@v5` ×1, `uraimo/run-on-arch-action@v3` ×1 | tags |
 | CI: `vacuity_lint` | cloned from GitHub | commit `68355bb` |
 | `ports/go` | none (`go.mod`: module and `go 1.21` only) | — |
-| `ports/rust` | none (`Cargo.lock`: 1 package, itself) | lock file |
+| `ports/rust_blind` | none (`Cargo.lock`: 1 package, itself) | lock file |
 | signatures | the system's `ssh-keygen` (OpenSSH), found on `PATH` | whatever is installed; a hostile `PATH` is outside the threat model |
 
 `tests/test_supply_chain.py` pins the first two rows:

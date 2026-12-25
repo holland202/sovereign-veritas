@@ -1,5 +1,64 @@
 # STATUS — Verified vs. Unverified
 
+> **ACTIVE DEVELOPMENT RESUMED (2026-10-22).** The maintenance-only period that began with `v0.2.0` has ended
+> by owner decision. Release `v0.2.0` (annotated tag on `ecd4de9`) remains **NOT PRODUCTION-READY** and
+> **NOT INDEPENDENTLY SECURITY-VALIDATED**. In scope: security reports, correctness fixes, tests, documentation,
+> independent review, and feature proposals opened as issues (the owner decides what is accepted). All findings,
+> negative results and known limits stay published: see [STATUS.md](STATUS.md) and
+> [docs/RELEASE_NOTES_v0.2.0.md](docs/RELEASE_NOTES_v0.2.0.md).
+> Cross-platform legs on the release revision `ecd4de9`: all 6 PASS, including s390x big-endian and ppc64le under QEMU emulation (not IBM hardware), run after the tag (xplat run `37990718927`, attempt 3).
+> Issues and breaks are still welcome; the owner will answer them.
+> **Maintenance release v0.2.1: tagged 2026-10-30.** It fixes SV-ATTACK-001 Q1/Q3 (self-tested, **not independently reviewed**). The independent review the tag waited for from 2026-10-16 did not take place; the release was made without it so that the latest release is no longer one affected by Q1/Q3. See [docs/RELEASE_NOTES_v0.2.1.md](docs/RELEASE_NOTES_v0.2.1.md).
+
+### Status record — maintenance-only period ended (2026-10-22)
+
+Chad Holland ended the maintenance-only period on 2026-10-22. The notice it replaces at the top of this file
+and of README.md, preserved verbatim:
+
+> **MAINTENANCE-ONLY (from v0.2.0).** Active development of this repository has ended. Release `v0.2.0`
+> (annotated tag on `ecd4de9`) is **NOT PRODUCTION-READY** and **NOT INDEPENDENTLY SECURITY-VALIDATED**.
+> From here: security reports and correctness fixes only; no new features. All findings, negative results and
+> known limits stay published: see [STATUS.md](STATUS.md) and [docs/RELEASE_NOTES_v0.2.0.md](docs/RELEASE_NOTES_v0.2.0.md).
+
+Unchanged by this update: release `v0.2.0` and its limits, every finding and negative result below, and the
+historical registrations that describe the repository as maintenance-only at the time they were written
+(`docs/SV_ATTACK_001_PREREG.md`, `docs/SV_FIX_001_PREREG.md`). Those are records and stay as written.
+
+Provenance: Claude (Anthropic, Opus 5.5) drafted this wording → human validation: not performed → human
+editing/curation: direction by Chad Holland → human responsibility: Chad Holland. Review level: direction only.
+
+---
+
+## SV-ATTACK-001 Q1/Q3 — fixed in current `main` within tested scope; vulnerable in tagged `v0.2.0`
+
+> **Revision-specific status (2026-10-12):** PR #71 merged targeted fixes F1/F2 into `main` at
+> `fff4f68`. The original tagged `v0.2.0` release (`ecd4de9`) predates those fixes and retains the
+> demonstrated Q1/Q3 behavior. No amended `v0.2.0` release is claimed here.
+>
+> **Bounded fixes:** SV-FIX-001 F1 executes a separate action reconstructed from the frozen decision record;
+> F2 makes `verify_package.py` compare recorded `commands_sent` with authorized parameters. Registered
+> verification reported F1 PASS and F2 PASS in one x86-64 container execution (not S25), written and tested
+> by the same author; **not independently validated**. See [docs/SV_FIX_001_RESULTS.md](docs/SV_FIX_001_RESULTS.md).
+> These mechanisms do **not** establish complete execution-time authorization, real-world effect observation,
+> malicious-executor resistance, or production readiness.
+>
+> The original attack findings below remain intact as historical observations at the vulnerable revision
+> (PR #70, `36b324a`; evidence `results/sv_attack_001/`). This section does not reclassify other open
+> authorization, crash/replay, or evidence-boundary findings as fixed.
+
+- **SV-ATTACK-001 Q1 (2026-10-09): an ALLOW covers parameters changed after the decision.** `EvidenceWorkflow.run()`
+  decides on a copy of the action's parameters (`workflow.py` L188), but executes the caller's original,
+  mutable `ActionProposal` (L253). A change between the two runs unauthorized parameters, while the ledger
+  records the authorized ones. Reproduced in the kernel and on `FakeVehicle` (a `goto` 500 m north, outside
+  the fence) by a deterministic hook standing in for a concurrent writer. This shows the window exists, not
+  how often it is hit. Container only; not run on the S25. See [docs/SV_ATTACK_001_RESULTS.md](docs/SV_ATTACK_001_RESULTS.md).
+  Motivated by John Rodriguez's external-review concern about gate manipulation. The attack design is not
+  his, and he has not reviewed it.
+- **SV-ATTACK-001 Q3 (2026-10-09): `verify_package.py` does not compare `commands_sent` with the authorized
+  parameters.** The package from the run above verifies `CONSISTENT` (exit 0). Separate component, separate
+  finding.
+- Replay of an earlier approval for a modified action was refused in both forms tested (Q2 PASS).
+
 ---
 
 ## CREDITED breaks
@@ -11,7 +70,7 @@
   This project pre-registered the cases and reproduced the behaviour (a repeated `record_id` gives 2
   external effects, 1 ledger record), merged as PR #7 (`ae6437a`). Credit is for the report and the
   probe idea; the reproduction, results and any fix are this project's, and he has not reviewed or
-  endorsed them. Candidate fix (sequential repeats only): PR #8, open. See
+  endorsed them. Fix for sequential repeats only: PR #8, merged 2026-10-02 (`73de3f7`); the race and effect-without-record cases remain open. See
   [docs/EXECUTION_BOUNDARY_RESULTS.md](docs/EXECUTION_BOUNDARY_RESULTS.md).
 - **Nicholas Kouns** (@nicholaskouns-create) — [issue #5](https://github.com/holland202/sovereign-veritas/issues/5)
   (2026-09-28): two unpublished implementation defects at `8f098e8`.
@@ -45,7 +104,48 @@
 
 ## VERIFIED — automated tests
 
-**Latest (2026-10-07, KL-1 / RE-1): what SIGNED means as keys change, and what large inputs cost; three fixes** ([docs/KL1_RE1_RESULTS.md](docs/KL1_RE1_RESULTS.md); registration `9e52fa2`, pushed before any probe existed). KL-1, 8 of 8 as registered:
+**Latest (2026-12-25): this branch (`ccr-cf971d9c-rz8o5l`) merged with `main` at `980ded9`.** The two had split at `709da9e`
+(2026-10-06): 252 commits on `main`, 25 here. Self-tested, not independently reviewed. Nothing from either side was dropped:
+entries dated 2026-10-07 below are this branch's, written against `709da9e`.
+- **Same port, twice.** Both sides had written a Rust port in `ports/rust`. `main`'s C7 port stays there; this branch's blind
+  port, written from CONTRACT.md alone, is now `ports/rust_blind`. Both reproduce the contract digest.
+- **Same race, fixed twice.** `FileReservations`: `main`'s per-key lock (SEC-005) replaces this branch's directory lock (F5).
+  This branch's F5 regression test passes with it.
+- **Two defects only the merge showed.** P-001 gave the consumer its own `authenticity=SIGNED:<identity>` line, which again
+  hid a `*` principal (KL-P5 had fixed that in the verifier only). And a missing state directory made the consumer exit 1,
+  the code for REFUSED, instead of COULD NOT LOOK. Both fixed, with tests that fail without the fix.
+- **A CI failure this branch had missed.** The `eo1` job was red from `b7d072b` to `230f3e4` while the session reported CI as
+  passing: it had looked at the `tests` workflow only. Cause and fix: deviation 5 in [docs/EO1_RESULTS.md](docs/EO1_RESULTS.md).
+- **README statements that were out of date, superseded:** "No second, independent implementation exists yet" (untrue since
+  PR #86, 2026-10-24), "Reproduction by anyone else | none yet" (untrue since Amos Tipton's bundles, 2026-10-04) and "The
+  project is maintenance-only" (untrue since 2026-10-22).
+- **Tests changed because the behaviour changed on `main`:** the consumer tests now use signed `sv.package/1` packages (P-001
+  refuses the rest), and an unrepresentable quality floor is now judged (printed as `inf`, OVF-1) instead of COULD NOT LOOK.
+
+**Earlier (2026-10-09): P-001 close-out, v0.2.0. EXPERIMENTAL — NOT PRODUCTION-READY, NOT INDEPENDENTLY SECURITY-VALIDATED.**
+- **W1:** `tools/consumer.py accept` requires `--signature --allowed-signers --identity` and accepts only signed `sv.package/1`.
+- **W2:** new packages carry `contract: {id: "sv.gate/0", conformance_digest}`. The verifier checks it against its own pinned `TRUSTED_CONTRACTS`. Legacy `sv.package/0` stays byte-identical and can be inspected with `--legacy` (`CONTRACT LEGACY_UNBOUND`).
+- **A08:** the state file is written atomically. That is atomic replacement, not power-loss durability.
+- **Gate decisions are unchanged:** 4,690 vectors, digest `44823d0f…0628`.
+
+Evidence and test results:
+- Frozen acceptance: `coordination/p001/ACCEPTANCE.md` @ `1c16e66`.
+- [docs/P001_ACCEPTANCE_REPORT.md](docs/P001_ACCEPTANCE_REPORT.md): A01–A08 and B01–B08 PASS, three planted mutants killed (C06).
+- [docs/RELEASE_NOTES_v0.2.0.md](docs/RELEASE_NOTES_v0.2.0.md).
+
+Negative findings merged with this release, kept as findings:
+- **PV-1 (#54):** a DEFAULTED→OPERATOR relabel verifies, and verifies SIGNED when signed. No field names a declarer.
+- **AMB-1 (#55):** impostor gates reproduce all 4,690 vectors; the worst gives a false ALLOW on 1,235 of 10,000 inputs. The 800 extra vectors are not adopted.
+
+Also merged: **VK-1 (#61)**, a hardware negative outside the kernel (`tools/accel/vk1/`). llama.cpp Vulkan on the Adreno 830 gives wrong output, and correct Vulkan inference is NOT DEMONSTRATED. Its perplexity cells are void because their control failed. The raw device results are committed and re-derive the pinned digest.
+
+Still open:
+- **W3:** an all-DEFAULTED package still gets ALLOW.
+- XB-1 X4/X5, EO-1, concurrent consumers and first use.
+
+Self-tested by Claude (Opus 5.5) under Chad Holland's direction. Chad reviewed the outcome summary, not every line. Container and GitHub CI only. S25: NOT VALIDATED for this release.
+
+**Earlier (2026-10-07, KL-1 / RE-1): what SIGNED means as keys change, and what large inputs cost; three fixes** ([docs/KL1_RE1_RESULTS.md](docs/KL1_RE1_RESULTS.md); registration `9e52fa2`, pushed before any probe existed). KL-1, 8 of 8 as registered:
 - a genuine package signed by a rotated-out or expired key fails exactly as a forgery does (exit 1);
 - the verifier never reads a revocation list (a revoked key still verifies SIGNED);
 - SSH signatures carry no signing time;
@@ -58,27 +158,27 @@ RE-1, 6 of 6 as registered:
 
 A default size cap, revocation lists and witness-clock binding are EXPERIMENT FIRST. Self-tested; container only; S25 NOT VALIDATED.
 
-**Latest (2026-10-07): two CI failures at `b7d072b`, both caused by this branch's code, both fixed.**
+**Earlier (2026-10-07): two CI failures at `b7d072b`, both caused by this branch's code, both fixed.**
 1. JG-2 P1 was **REFUTED** by EX-1's three hash sites, which used a local copy of canonical JSON. The code now hashes `canonical_json(...)`: identical bytes on 20000 random finite values, NaN still refused. The rule is unchanged ([docs/JG2_PREREG.md](docs/JG2_PREREG.md), Record 2).
 2. On `windows-latest`, the F2 regression test from `c7a9ee8` ignored the anchored ledger's POSIX-only convention. Checking why showed a pre-existing Windows defect: at `48ab26a`, without `fcntl`, the workflow executed and the ledger refused afterwards, leaving an effect with no record. Since `c7a9ee8` the refusal comes before the effect. A new test pins that order on every platform.
 
 All 105 EX-1 tests passed on Windows (3.10, 3.12, 3.14): the first Windows run of `execution.py`. The red-team job stopped at JG-2, so the EX-1 CI steps had not yet run in CI.
 
-**Latest (2026-10-07, EX-1): a write-ahead execution journal and scoped effect receipts; X7 REFUTED in the registered run; three journal defects of one kind fixed** ([docs/EX1_RESULTS.md](docs/EX1_RESULTS.md), registration `9f92326`). New prototype, beside the workflow: `sovereign_veritas/execution.py` (one hash-chained journal per intent; DISPATCHED is written and fsynced before the executor is called; recovery never dispatches again an intent that reached DISPATCHED) and `receipts.py` (`sv.effect-receipt/1`, ssh-signed under the namespace `sv-effect-receipt`). 7 of 8 as registered. Crash campaign, 22 cases: every one ≤ 1 effect and never a state that denies an effect. The baseline `EvidenceWorkflow` leaves an effect with no record in 2 of 2 cases (X3). X8: 4 of 22 faulted intents end EFFECT_UNCONFIRMED with no effect (the liveness cost). **X7 REFUTED:** the registered fuzz run found RECONCILED_NO_EFFECT accepted from any caller after an effect. Fixing it exposed more defects of one kind: the journal trusted its caller to supply a transition's evidence. Each was reachable only through a caller other than the coordinator:
+**Earlier (2026-10-07, EX-1): a write-ahead execution journal and scoped effect receipts; X7 REFUTED in the registered run; three journal defects of one kind fixed** ([docs/EX1_RESULTS.md](docs/EX1_RESULTS.md), registration `9f92326`). New prototype, beside the workflow: `sovereign_veritas/execution.py` (one hash-chained journal per intent; DISPATCHED is written and fsynced before the executor is called; recovery never dispatches again an intent that reached DISPATCHED) and `receipts.py` (`sv.effect-receipt/1`, ssh-signed under the namespace `sv-effect-receipt`). 7 of 8 as registered. Crash campaign, 22 cases: every one ≤ 1 effect and never a state that denies an effect. The baseline `EvidenceWorkflow` leaves an effect with no record in 2 of 2 cases (X3). X8: 4 of 22 faulted intents end EFFECT_UNCONFIRMED with no effect (the liveness cost). **X7 REFUTED:** the registered fuzz run found RECONCILED_NO_EFFECT accepted from any caller after an effect. Fixing it exposed more defects of one kind: the journal trusted its caller to supply a transition's evidence. Each was reachable only through a caller other than the coordinator:
 - receipt-less EFFECT_ATTESTED (fuzz);
 - a dispatch bound to another command, a reused attempt id, and AUTHORIZED with no decision (proofs of concept);
 - a receipt-less acknowledgement that crashed recovery (found by reading the code after the registered generator printed 0 violations, then by an exploratory run).
 
 The journal now checks each transition's evidence itself (`_admit`), on write and on read. Four instrument defects are kept and corrected. `tests/test_execution.py` has 105 cases; `tools/ex1_test_mutants.py` kills 23 of 24 mutants, and the survivor is equivalent, with a killed witness. **Unchanged: `EvidenceWorkflow`, the path users run, still has the gap X3 measures**; joining the two is X9, registered and unrun. A receipt proves who claimed an effect, not that it happened. World claims name an actor that is declared, not authenticated. The chain is unkeyed. Self-tested, no independent review of EX-1. Container only; S25 and Windows NOT VALIDATED. Full suite: 611 passed, 1 skipped.
 
-**Latest (2026-10-07): differential testing of four sv.gate/0 implementations** ([docs/DIFFERENTIAL_RESULTS.md](docs/DIFFERENTIAL_RESULTS.md); `1315fbe`, `1fbdced`).
+**Earlier (2026-10-07): differential testing of four sv.gate/0 implementations** ([docs/DIFFERENTIAL_RESULTS.md](docs/DIFFERENTIAL_RESULTS.md); `1315fbe`, `1fbdced`).
 - A Rust port written by a Claude subagent from CONTRACT.md and the vectors alone (same vendor, separate context, so not independent judgment) matched the 4690 frozen vectors on its first run.
 - Its author built 8 deliberately wrong variants, and 7 still matched all 4690 vectors: the frozen vectors leave vocabulary words (`high`, `critical`, `unsafe`, `low`) and rounding ties unpinned.
 - Added `contract/gate_vectors_supplement.jsonl`: 53 in-contract cases, each written only because all four implementations agree. That is a derived oracle, labelled as such; the frozen file and its digest are unchanged.
 - Beyond the vectors, 3022 cases gave 6 DISAGREE, all `ports/go` against the other three. Two are fail-open in Go on input types the contract does not define. Decision: DOCUMENT ONLY for sv.gate/0, EXPERIMENT FIRST for an sv.gate/1 rule 0.
 - `1315fbe` silently left out four gitignored `.jsonl` files; `1fbdced` adds them, checked from a fresh clone.
 
-**Latest (2026-10-07): seven findings of an adversarial review of `48ab26a`, reproduced and fixed** ([docs/REVIEW_2026-10-07.md](docs/REVIEW_2026-10-07.md); `c7a9ee8`). The reviewer was a separate Claude (Opus 5.5) agent with a fresh context: separation of context, not independence of judgment. No human reviewed it.
+**Earlier (2026-10-07): seven findings of an adversarial review of `48ab26a`, reproduced and fixed** ([docs/REVIEW_2026-10-07.md](docs/REVIEW_2026-10-07.md); `c7a9ee8`). The reviewer was a separate Claude (Opus 5.5) agent with a fresh context: separation of context, not independence of judgment. No human reviewed it.
 - F2 (High): a sequentially repeated `record_id` gave 2 external effects through two `AnchoredFileLedger` instances on one file.
 - F2b: an empty `record_id` gave an effect with no record.
 - F5: two racing `release()` calls gave 2 effects for one idempotency key.
@@ -89,9 +189,9 @@ The journal now checks each transition's evidence itself (`_admit`), on write an
 
 Each was reproduced before its fix and has a regression test (12 in all). F1 is the custody defect below, found independently by both sessions.
 
-**Latest (2026-10-07): `tools/consumer.py`'s lock left a permanent denial of service after a crash (K1), a defect `7a03566` introduced; fixed** ([docs/RP1_FIX_RESULTS.md](docs/RP1_FIX_RESULTS.md), addendum; `7a1f08b`). **The RP-1 entry below describes the `O_EXCL` lock file that this replaces.** A consumer killed while holding the lock never deleted it, and every later consumer then failed (`COULD NOT LOOK ... within 30.0s`) until a person removed the file. The lock is now an OS advisory lock (`fcntl.flock` / `msvcrt.locking`), which the OS releases when the holder dies; the lock file is never unlinked. Regression test: `tests/test_consumer.py::test_a_killed_lock_holder_does_not_block_the_next_consumer`.
+**Earlier (2026-10-07): `tools/consumer.py`'s lock left a permanent denial of service after a crash (K1), a defect `7a03566` introduced; fixed** ([docs/RP1_FIX_RESULTS.md](docs/RP1_FIX_RESULTS.md), addendum; `7a1f08b`). **The RP-1 entry below describes the `O_EXCL` lock file that this replaces.** A consumer killed while holding the lock never deleted it, and every later consumer then failed (`COULD NOT LOOK ... within 30.0s`) until a person removed the file. The lock is now an OS advisory lock (`fcntl.flock` / `msvcrt.locking`), which the OS releases when the holder dies; the lock file is never unlinked. Regression test: `tests/test_consumer.py::test_a_killed_lock_holder_does_not_block_the_next_consumer`.
 
-**Latest (2026-10-07): a registry revocation did not reach the decision (custody R1–R3); fixed** ([docs/CUSTODY_RESULTS.md](docs/CUSTODY_RESULTS.md); `ca8ba8b`). Found during the same review; not registered in advance.
+**Earlier (2026-10-07): a registry revocation did not reach the decision (custody R1–R3); fixed** ([docs/CUSTODY_RESULTS.md](docs/CUSTODY_RESULTS.md); `ca8ba8b`). Found during the same review; not registered in advance.
 - R1: after a revocation was ledgered and applied, a caller holding the old `Capability` object still got ALLOW and an effect.
 - R2: through the workflow, a child of an authorized root was always refused.
 - R3: a package whose capability said authorized while its registry snapshot said revoked verified CONSISTENT.
@@ -103,9 +203,9 @@ The fix:
 
 Without a registry, the workflow still decides on the object it is passed (documented). 7 tests.
 
-**Latest (2026-10-07, later): the kernel wrote packages its own verifier refuses.** `canonical_json` uses Python's default `allow_nan=True`, so a record with a NaN `evidence_quality` (which the Gate handles: DEFER `evidence_quality_invalid:nan`) or a NaN/Infinity anywhere in metadata or prediction was written as the non-JSON literal `NaN`, and `verify_package.py` then said COULD NOT LOOK (exit 2). Fail closed, never a false CONSISTENT, but producer and verifier disagreed on the format, and `build_package`'s own check ("fail here, not in the verifier, if anything is not JSON") did not fire. Fix: `build_package` also runs `json.dumps(..., allow_nan=False)`. Record digests, the Gate, the contract and the 4608-case lattice are untouched (gate contract CONFORMS; lattice digest `ab816905…2d65` unchanged). Regression `tests/test_package.py::test_build_package_refuses_non_json_numbers`: 3 failed before, 3 pass after. Full suite 484 passed, 1 skipped; verifier mutants 27 of 27 killed; `nonfinite_probe.py` 0 fail-open, 0 crash over 8 packages. Found during the same review, while writing Eunoia's canonical JSON. Not fixed: `EvidenceRecord`/`FileLedger` still accept and persist NaN (changing that touches the frozen lattice, so it belongs to `sv.gate/1`). Container only; S25 NOT VALIDATED.
+**Earlier (2026-10-07, later): the kernel wrote packages its own verifier refuses.** `canonical_json` uses Python's default `allow_nan=True`, so a record with a NaN `evidence_quality` (which the Gate handles: DEFER `evidence_quality_invalid:nan`) or a NaN/Infinity anywhere in metadata or prediction was written as the non-JSON literal `NaN`, and `verify_package.py` then said COULD NOT LOOK (exit 2). Fail closed, never a false CONSISTENT, but producer and verifier disagreed on the format, and `build_package`'s own check ("fail here, not in the verifier, if anything is not JSON") did not fire. Fix: `build_package` also runs `json.dumps(..., allow_nan=False)`. Record digests, the Gate, the contract and the 4608-case lattice are untouched (gate contract CONFORMS; lattice digest `ab816905…2d65` unchanged). Regression `tests/test_package.py::test_build_package_refuses_non_json_numbers`: 3 failed before, 3 pass after. Full suite 484 passed, 1 skipped; verifier mutants 27 of 27 killed; `nonfinite_probe.py` 0 fail-open, 0 crash over 8 packages. Found during the same review, while writing Eunoia's canonical JSON. Not fixed: `EvidenceRecord`/`FileLedger` still accept and persist NaN (changing that touches the frozen lattice, so it belongs to `sv.gate/1`). Container only; S25 NOT VALIDATED.
 
-**Latest (2026-10-07): `tools/consumer.py` state-file race, found and fixed**
+**Earlier (2026-10-07): `tools/consumer.py` state-file race, found and fixed**
 ([docs/RP1_FIX_RESULTS.md](docs/RP1_FIX_RESULTS.md)). Found during an independent adversarial review
 requested by Chad Holland (not an external report; no issue filed). RP-1's P6/P7/P7c had already
 measured that the consumer's load-check-write had no lock (4-15 of roughly 100 trials doubled,
@@ -119,7 +219,7 @@ predictions (0 doubled of 100 and of 20) — the race is closed, not a new gap. 
 file) are unchanged; P3 needs a schema change the note already says is Chad's decision, not an
 implementation bug. Container only; **not validated on Windows, macOS, or the S25.**
 
-**Latest (2026-10-05): RL-1, who released a key** ([docs/RL1_RESULTS.md](docs/RL1_RESULTS.md)). A `release()` record
+**Earlier (2026-10-05): RL-1, who released a key** ([docs/RL1_RESULTS.md](docs/RL1_RESULTS.md)). A `release()` record
 holds only what the caller wrote: a script passing `by="human:chad"` gives the same entry as any other caller (3 of 3
 as registered; `--sabotage` exits 1 because of L1; a no-op sabotage exits 0). The docstring says release is "meant for
 a human"; OBS-1's own system releases automatically with `by="system"` (3 sites). No change made: the options are
@@ -250,4 +350,4 @@ See `docs/PHYSICAL_DURABILITY_RUNS.md`.
 
 ## Version
 
-`__version__ = "0.1.1"`
+`__version__ = "0.2.1"` (prepared 2026-10-16; tagged `v0.2.1` on 2026-10-30). Until v0.2.0, `__init__.py` said 0.1.1 and `pyproject.toml` said 0.1.0; both now agree.

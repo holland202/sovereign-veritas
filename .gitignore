@@ -118,3 +118,6 @@ svgate
 
 # tools/consumer.py OS lock files (persistent by design: unlinking a locked file is unsafe)
 *.state.json.lock
+
+# The prediction ledger dataset is committed so it can be published (exports/prediction_ledger/README.md).
+!exports/prediction_ledger/ledger.jsonl

@@ -10,7 +10,7 @@ assessment. Threats are numbered as in `docs/THREAT_MODEL.md`.
 | Property | Status | Evidence | Remaining gap |
 |---|---|---|---|
 | Gate decides per its contract | MEASURED, multi-platform | 4690 vectors (kernel and verifier CONFORM), 4608-case lattice digest identical on S25 and CI, 19 of 19 planted Gate bugs caught, contract rules switched off: 22 of 23 fail a vector | the vectors are generated from the kernel (a regression pin, not an independent oracle); the supplement is a derived oracle |
-| Second implementation | REPRODUCED (same vendor) | `ports/rust`: a Claude subagent, contract-only, conformed on its first run; `ports/go` conforms | not independent judgment; Go fails open off-contract |
+| Second implementation | REPRODUCED (same vendor) | `ports/rust_blind`: a Claude subagent, contract-only, conformed on its first run; `ports/go` conforms | not independent judgment; Go fails open off-contract |
 | Package integrity and closed schema | MEASURED | `verify_package.py` with 28 guards; verifier mutants all killed (CI, `b7d072b`) | unbound fields are pinned, not closed (T6) |
 | Authenticity | MEASURED, narrow | KL-1 8 of 8; KL-P5 fixed | no revocation, no signing time, no release or root key (T9, T10) |
 | Freshness | MEASURED (order only) | witness and consumer tests | unsigned log, no clock, first use |

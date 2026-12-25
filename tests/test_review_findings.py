@@ -19,6 +19,7 @@ from sovereign_veritas.idempotency import FileReservations, ReservationRefused
 from sovereign_veritas.interfaces.contracts import ActionProposal, Prediction
 from sovereign_veritas.runtime import RuntimeState
 from sovereign_veritas.workflow import EvidenceWorkflow
+from p001_support import Kit, needs_ssh, write_log
 
 ROOT = Path(__file__).resolve().parents[1]
 PKG = ROOT / "runs" / "vehicle_sitl_v13" / "sv_package_a911244dfcf7.json"
@@ -156,14 +157,19 @@ def _consume(*args):
                           text=True)
 
 
+@needs_ssh
 @pytest.mark.skipif(not hasattr(os, "symlink") or sys.platform == "win32", reason="symlinks need POSIX here")
 def test_f4_a_symlinked_state_path_is_one_state(tmp_path):
-    log = _log(tmp_path)
+    k = Kit(tmp_path)  # signed sv.package/1: since P-001 the consumer refuses the unsigned package this test used
+    pkg, sig = k.pkg("pkg.json")
+    log = write_log(tmp_path / "w.log", [pkg])
     (tmp_path / "state.json").write_text('{"consumed": [], "anchor": null}', encoding="utf-8")
     os.symlink("state.json", tmp_path / "link.json")
-    assert _consume("--witness-log", log, "--state", tmp_path / "link.json").returncode == 0
+    first = k.accept(pkg, sig, log, tmp_path / "link.json")
+    assert first.returncode == 0, first.stdout
     assert (tmp_path / "link.json").is_symlink()
-    assert _consume("--witness-log", log, "--state", tmp_path / "state.json").returncode == 1
+    again = k.accept(pkg, sig, log, tmp_path / "state.json")
+    assert again.returncode == 1 and "replay" in again.stdout, again.stdout
 
 
 @pytest.mark.parametrize("given", [("--allowed-signers", "keys/allowed_signers", "--identity", "holland202"),
@@ -192,10 +198,14 @@ def test_f6a_an_overflowing_float_literal_is_refused_like_infinity(tmp_path):
     assert r.returncode == 2 and "COULD NOT LOOK" in r.stdout, r.stdout
 
 
-def test_f6b_an_unrepresentable_quality_floor_is_could_not_look_not_a_crash(tmp_path):
+def test_f6b_an_unrepresentable_quality_floor_is_judged_not_a_crash(tmp_path):
+    # c7a9ee8 reported this as COULD NOT LOOK. OVF-1 (docs/OVF1_RESULTS.md) then made the floor print as `inf` in the kernel
+    # and the verifier, so the package can be judged, and it fails: the recorded ALLOW does not replay. A crash also exits
+    # 1, so the verdict line and the failing check are asserted, not the exit code alone.
     pkg = json.loads(PKG.read_text())
     pkg["gate_inputs"]["capability"]["min_evidence_quality"] = 10 ** 400
     body = {k: v for k, v in pkg.items() if k != "package_sha256"}
     pkg["package_sha256"] = hashlib.sha256(_canon(body).encode()).hexdigest()
     r = _verify_text(tmp_path, _canon(pkg))
-    assert r.returncode == 2 and "COULD NOT LOOK" in r.stdout, r.stdout + r.stderr
+    assert r.returncode == 1 and "Traceback" not in r.stderr, r.stdout + r.stderr
+    assert "evidence_quality_below_threshold:0.0000<inf" in r.stdout and "VERDICT" in r.stdout, r.stdout

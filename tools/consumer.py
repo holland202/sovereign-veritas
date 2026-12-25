@@ -12,12 +12,23 @@ keeps a small state file with two things:
 Registered as round 3 in docs/ATTACK_HARNESS.md (P13-P15), G1-3 in docs/SV_GATE_1_SCOPE.md.
 
   python tools/consumer.py accept PACKAGE.json --witness-log LOG --state STATE.json
-         [--signature SIG --allowed-signers FILE --identity ID]
-Exit: 0 accepted (state updated) | 1 refused (state unchanged) | 2 could not look
+         --signature SIG --allowed-signers FILE --identity ID
+Exit: 0 accepted (state updated) | 1 refused (state unchanged) | 2 could not look, or a usage error
+(argparse prints "usage:" on stderr; a usage error is not a decision)
+
+P-001 W1 (2026-10-09): accepting a package is an authenticated action. The three signature options
+are required; there is no unsigned mode. To look at an unsigned package, inspect it with
+tools/verify_package.py, which never touches consumer state. Only a signed sv.package/1 whose
+contract binding matches the verifier's local trust anchor (W2) can be accepted; a legacy
+sv.package/0 is refused here and can only be inspected (verify_package.py --legacy).
+State is written to a temporary file in the state file's directory and moved into place with
+os.replace (A08): an interrupted write leaves the previous state file as it was. That is atomic
+replacement, not a durability guarantee against power loss or a failing disk.
+
 What it does not do: protect a consumer on first use (no anchor yet), or detect a rollback that
 happened before this consumer ever looked.
 """
-import argparse, hashlib, importlib.util, json, os, sys, time
+import argparse, hashlib, importlib.util, json, os, sys, tempfile, time
 
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -77,18 +88,6 @@ def _release_lock(fd):
         os.close(fd)
 
 
-def _write_state(path, state):
-    """Atomic replace (temp file + os.replace), not a truncating open(path, 'w'): a crash
-    mid-write must never leave a torn file where an intact one was (RP1_RESULTS.md P8 saw this
-    non-atomic write produce a torn state file live, during the very race this lock closes)."""
-    tmp = f"{path}.tmp-{os.getpid()}"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(state, fh, indent=1, sort_keys=True)
-        fh.flush()
-        os.fsync(fh.fileno())
-    os.replace(tmp, path)
-
-
 def load_verifier():
     spec = importlib.util.spec_from_file_location("vp_consumer", os.path.join(ROOT, "tools", "verify_package.py"))
     vp = importlib.util.module_from_spec(spec)
@@ -125,65 +124,98 @@ def consumer_check(vp, pkg, entries, state):
     return True, f"first use; anchor now {len(entries)} entries", new
 
 
+def write_state(path, state):
+    """A08: write the new state to a temp file beside `path`, then os.replace it into place.
+
+    Any failure before the replace leaves `path` exactly as it was (or still absent) and removes the
+    temp file. Raises OSError/ValueError/TypeError on failure."""
+    directory = os.path.dirname(os.path.abspath(path))
+    fd, tmp = tempfile.mkstemp(dir=directory, prefix=".consumer-state-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(state, fh, indent=1, sort_keys=True)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def accept(a, vp):
+    """Check, decide and write the state; always ends in sys.exit. The caller holds the state lock throughout: the state is
+    read, checked and written as one claim (RP-1 P6: a state read before the lock could be stale when it was written)."""
+    try:
+        data = vp.read_package_bytes(a.package)  # SEC-1 port F2/F3: same bounds as the verifier
+        for what, path in (("signature", a.signature), ("allowed-signers", a.allowed_signers)):
+            with open(path, "rb") as fh:  # unreadable trust material is COULD NOT LOOK, not a refusal
+                if not fh.read(1):
+                    raise ValueError(f"{what} file {path} is empty")
+        pkg = vp.loads_bounded(data.decode("utf-8"))  # same strict parser as the verifier (DK)
+        if not isinstance(pkg, dict):
+            raise ValueError(f"top level is {type(pkg).__name__}, not an object")
+        checks = [("signature", *vp.check_signature(data, a.signature, a.allowed_signers, a.identity)),
+                  ("schema_v1_only", pkg.get("schema") == vp.SCHEMA_V1,
+                   f"{pkg.get('schema')}" + ("" if pkg.get("schema") == vp.SCHEMA_V1 else
+                                             " is not accepted here (legacy packages: verify_package.py --legacy)"))]
+        checks += vp.verify(pkg)
+        entries = vp.read_witness_log(a.witness_log)
+        ok_w, fresh, detail = vp.check_witness_entries(pkg, entries)
+        checks.append(("freshness_witness", ok_w, f"{fresh}: {detail}"))
+        state = load_state(a.state)
+        ok_c, why, new = consumer_check(vp, pkg, entries, state)
+        checks.append(("consumer", ok_c, why))
+        # KL-P5: a principal pattern such as `*` must not read as a key listed for this identity by name.
+        label = (vp.authenticity_label(a.identity, [vp.signature_listing(data, a.signature, a.allowed_signers, a.identity)])
+                 if all(ok for _, ok, _ in checks) else None)
+    # MemoryError (RE-1, docs/KL1_RE1_PREREG.md): an exhausted consumer exited 1, which reads as REFUSED.
+    except (vp.WitnessUnreadable, vp.SignatureUnavailable, OSError, ValueError, KeyError, TypeError,
+            AttributeError, IndexError, RecursionError, OverflowError, MemoryError) as exc:
+        print(f"COULD NOT LOOK: {type(exc).__name__}: {exc}")
+        sys.exit(2)
+    for name, ok, detail in checks:
+        print(f"{'PASS' if ok else 'FAIL'}  {name:<34} {detail}")
+    if all(ok for _, ok, _ in checks):
+        try:
+            write_state(a.state, new)
+        except (OSError, ValueError, TypeError) as exc:
+            print(f"COULD NOT LOOK: state not written ({type(exc).__name__}: {exc}); previous state unchanged")
+            print("CONSUMER  NOT ACCEPTED  (state unchanged)")
+            sys.exit(2)
+        print(f"CONSUMER  ACCEPTED  authenticity={label}  contract=BOUND:{pkg['contract']['id']}"
+              "  (state updated)")
+        sys.exit(0)
+    print("CONSUMER  REFUSED  (state unchanged)")
+    sys.exit(1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["accept"])
     ap.add_argument("package")
     ap.add_argument("--witness-log", required=True)
     ap.add_argument("--state", required=True)
-    ap.add_argument("--signature")
-    ap.add_argument("--allowed-signers")
-    ap.add_argument("--identity")
+    # W1: required, all three. A missing one is an argparse usage error (exit 2), never an unsigned accept.
+    ap.add_argument("--signature", required=True)
+    ap.add_argument("--allowed-signers", required=True)
+    ap.add_argument("--identity", required=True)
     a = ap.parse_args()
-    sig_opts = (a.signature, a.allowed_signers, a.identity)
-    if any(sig_opts) and not all(sig_opts):
-        # Review 2026-10-07, F3: --allowed-signers/--identity without --signature skipped authentication silently, and
-        # --signature without the others crashed. All three or none, as verify_package.py requires.
-        print("COULD NOT LOOK: --signature, --allowed-signers and --identity must be given together")
-        sys.exit(2)
     # Review 2026-10-07, F4: os.replace() on a symlinked --state replaced the link with a file, so the two names held two
     # states (and took two locks). Resolve the path once, before locking or writing.
     a.state = os.path.realpath(a.state)
     vp = load_verifier()
-    lock_path = a.state + ".lock"
     try:
-        lock_fd = _acquire_lock(lock_path)
-    except LockTimeout as exc:
-        print(f"COULD NOT LOOK: {exc}")
+        lock_fd = _acquire_lock(a.state + ".lock")
+    except (LockTimeout, OSError) as exc:  # OSError: e.g. the state directory does not exist; exit 1 would read as REFUSED
+        print(f"COULD NOT LOOK: state lock: {type(exc).__name__}: {exc}")
         sys.exit(2)
     try:
-        with open(a.package, "rb") as fh:
-            data = fh.read()
-        pkg = vp.loads_bounded(data.decode("utf-8"))  # same strict parser as the verifier (DK)
-        checks = vp.verify(pkg)
-        if a.signature:
-            checks.append(("signature", *vp.check_signature(data, a.signature, a.allowed_signers, a.identity)))
-        entries = vp.read_witness_log(a.witness_log)
-        ok_w, fresh, detail = vp.check_witness_entries(pkg, entries)
-        checks.append(("freshness_witness", ok_w, f"{fresh}: {detail}"))
-        # Read the state only after the lock is held (RP-1 P6): a snapshot read before the lock
-        # could already be stale by the time this process would have written it.
-        state = load_state(a.state)
-        ok_c, why, new = consumer_check(vp, pkg, entries, state)
-        checks.append(("consumer", ok_c, why))
-        # Write while still holding the lock: the check and the write are one claim, not two
-        # (the gap between them is exactly what let a second process see the pre-write state).
-        if all(ok for _, ok, _ in checks):
-            _write_state(a.state, new)
-    # MemoryError (RE-1, docs/KL1_RE1_PREREG.md): an exhausted consumer exited 1, which reads as REFUSED.
-    except (vp.WitnessUnreadable, vp.SignatureUnavailable, OSError, ValueError, KeyError, TypeError, IndexError,
-            AttributeError, RecursionError, OverflowError, MemoryError) as exc:
-        print(f"COULD NOT LOOK: {type(exc).__name__}: {exc}")
-        sys.exit(2)
+        accept(a, vp)
     finally:
         _release_lock(lock_fd)
-    for name, ok, detail in checks:
-        print(f"{'PASS' if ok else 'FAIL'}  {name:<34} {detail}")
-    if all(ok for _, ok, _ in checks):
-        print("CONSUMER  ACCEPTED  (state updated)")
-        sys.exit(0)
-    print("CONSUMER  REFUSED  (state unchanged)")
-    sys.exit(1)
 
 
 if __name__ == "__main__":

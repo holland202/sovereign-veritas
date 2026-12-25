@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """gate_supplement.py - in-contract cases the frozen sv.gate/0 vectors never exercise, pinned by cross-implementation agreement.
 
-A blind Rust implementation (ports/rust) found that 7 of 8 deliberately wrong variants of itself still pass all 4690 vectors:
+A blind Rust implementation (ports/rust_blind) found that 7 of 8 deliberately wrong variants of itself still pass all 4690 vectors:
 the runtime words `high`, `critical`, `unsafe` and `low` appear in no vector, and ties-to-even rounding is pinned by one case.
 This tool builds targeted cases that CONTRACT.md defines, from the all-healthy base vector, and runs every implementation it
 is given. A case is written to contract/gate_vectors_supplement.jsonl only if ALL implementations agree; disagreements are

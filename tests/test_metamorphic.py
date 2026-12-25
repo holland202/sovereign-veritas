@@ -13,11 +13,12 @@ from pathlib import Path
 
 import pytest
 
-from test_package import vp
+from p001_support import Kit, sign, write_log
+from test_package import make, vp
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "runs" / "vehicle_sitl_v13" / "sv_package_a911244dfcf7.json"
-VERIFY, CONSUMER = ROOT / "tools" / "verify_package.py", ROOT / "tools" / "consumer.py"
+VERIFY = ROOT / "tools" / "verify_package.py"
 needs_ssh = pytest.mark.skipif(shutil.which("ssh-keygen") is None, reason="ssh-keygen not installed")
 
 
@@ -37,10 +38,11 @@ TRANSFORMS = {
 }
 
 
-@pytest.fixture
-def base(tmp_path):
-    """The stored package with a non-ASCII artifact name (no check binds it), resealed, so unicode escaping matters."""
-    pkg = json.loads(BASE.read_text(encoding="utf-8"))
+@pytest.fixture(params=["v1", "v0-legacy"])
+def base(tmp_path, request):
+    """A package with a non-ASCII artifact name (no check binds it), resealed, so unicode escaping matters: one the kernel
+    builds today (sv.package/1), and the stored sv.package/0, which the verifier inspects only with --legacy (P-001 W2)."""
+    pkg = make() if request.param == "v1" else json.loads(BASE.read_text(encoding="utf-8"))
     pkg["artifact"]["name"] = "Ωmega-ü-字"
     pkg["package_sha256"] = vp.sha(vp.canon({k: v for k, v in pkg.items() if k != "package_sha256"}))
     path = tmp_path / "base.json"
@@ -49,6 +51,8 @@ def base(tmp_path):
 
 
 def verify(path, *extra):
+    if json.loads(path.read_text(encoding="utf-8")).get("schema") == vp.SCHEMA_V0:
+        extra = ("--legacy", *extra)
     p = subprocess.run([sys.executable, str(VERIFY), str(path), *extra], capture_output=True, text=True)
     checks = sorted((l[6:].split()[0], l[:4]) for l in p.stdout.splitlines() if l[:4] in ("PASS", "FAIL"))
     verdict = next((l for l in p.stdout.splitlines() if l.startswith("VERDICT")), p.stdout)
@@ -97,16 +101,21 @@ def test_a_signature_binds_bytes_not_meaning(base, tmp_path, name):
     assert [c for c in checks if c[0] != "signature"] == [c for c in verify(path)[2]]  # consistency is unaffected
 
 
+@needs_ssh
 @pytest.mark.parametrize("name", sorted(TRANSFORMS))
-def test_the_consumer_does_not_act_twice_on_a_rewritten_copy(base, tmp_path, name):
-    pkg, path = base
-    log, state = tmp_path / "w.log", tmp_path / "s.json"
-    log.write_text(f"# sv witness log v0\n1 {pkg['package_sha256']}\n", encoding="utf-8", newline="\n")
-    first = subprocess.run([sys.executable, str(CONSUMER), "accept", str(path), "--witness-log", str(log),
-                            "--state", str(state)], capture_output=True, text=True)
+def test_the_consumer_does_not_act_twice_on_a_rewritten_copy(tmp_path, name):
+    """Since P-001 the consumer needs a signature, and a signature binds bytes. Two relations follow: a rewritten copy with
+    the original's signature is refused for its signature, and a copy the signer signed again is refused as a replay."""
+    k = Kit(tmp_path)
+    path, sig = k.pkg("pkg.json")
+    log, state = write_log(tmp_path / "w.log", [path]), tmp_path / "s.json"
+    first = k.accept(path, sig, log, state)
     assert first.returncode == 0 and "CONSUMER  ACCEPTED" in first.stdout, first.stdout
     out = tmp_path / f"{name}.json"
-    out.write_text(TRANSFORMS[name](pkg), encoding="utf-8")
-    again = subprocess.run([sys.executable, str(CONSUMER), "accept", str(out), "--witness-log", str(log),
-                            "--state", str(state)], capture_output=True, text=True)
-    assert again.returncode == 1 and "already acted on this package (replay)" in again.stdout, again.stdout
+    out.write_text(TRANSFORMS[name](json.loads(path.read_text(encoding="utf-8"))), encoding="utf-8")
+    assert out.read_bytes() != path.read_bytes()
+    borrowed = k.accept(out, sig, log, state)
+    assert borrowed.returncode == 1 and "FAIL  signature" in borrowed.stdout, borrowed.stdout
+    again = k.accept(out, sign(k.key, out), log, state)
+    assert again.returncode == 1 and "PASS  signature" in again.stdout, again.stdout
+    assert "already acted on this package (replay)" in again.stdout, again.stdout

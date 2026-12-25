@@ -47,7 +47,7 @@
     "tests/test_gate_supplement.py::test_kernel_and_verifier_conform_to_the_supplement"
    ],
    "evidence": [
-    "ports/rust/PROVENANCE.md",
+    "ports/rust_blind/PROVENANCE.md",
     "docs/DIFFERENTIAL_RESULTS.md"
    ],
    "oracle": "PARTIALLY INDEPENDENT",
@@ -227,7 +227,7 @@
    "tests": [
     "tests/test_malformed_input.py::test_f3b_depth_over_verifier_limit_is_could_not_look_on_every_platform",
     "tests/test_review_findings.py::test_f6a_an_overflowing_float_literal_is_refused_like_infinity",
-    "tests/test_review_findings.py::test_f6b_an_unrepresentable_quality_floor_is_could_not_look_not_a_crash"
+    "tests/test_review_findings.py::test_f6b_an_unrepresentable_quality_floor_is_judged_not_a_crash"
    ],
    "evidence": [
     "docs/DK_RESULTS.md",

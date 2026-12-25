@@ -65,7 +65,13 @@ def test_consumer_reports_memory_exhaustion_as_could_not_look_and_releases_its_l
     pkg = tmp_path / "p.json"
     pkg.write_text(canonical_json(make(thermal=thermal_fixture(tmp_path / "zones"))), encoding="utf-8")
     state = tmp_path / "state.json"
-    argv = ["consumer.py", "accept", str(pkg), "--witness-log", str(tmp_path / "w.log"), "--state", str(state)]
+    # P-001 made the signature options required. The files only have to be readable: the check itself is a stand-in here,
+    # because this test is about what happens when memory runs out after it.
+    (tmp_path / "p.json.sig").write_text("x", encoding="utf-8")
+    (tmp_path / "signers").write_text("x", encoding="utf-8")
+    monkeypatch.setattr(real, "check_signature", lambda *a, **kw: (True, "stand-in"))
+    argv = ["consumer.py", "accept", str(pkg), "--witness-log", str(tmp_path / "w.log"), "--state", str(state),
+            "--signature", str(tmp_path / "p.json.sig"), "--allowed-signers", str(tmp_path / "signers"), "--identity", "x"]
     monkeypatch.setattr(sys, "argv", argv)
     with pytest.raises(SystemExit) as e:
         consumer.main()
