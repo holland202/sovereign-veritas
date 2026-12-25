@@ -116,6 +116,10 @@ entries dated 2026-10-07 below are this branch's, written against `709da9e`.
   the code for REFUSED, instead of COULD NOT LOOK. Both fixed, with tests that fail without the fix.
 - **A CI failure this branch had missed.** The `eo1` job was red from `b7d072b` to `230f3e4` while the session reported CI as
   passing: it had looked at the `tests` workflow only. Cause and fix: deviation 5 in [docs/EO1_RESULTS.md](docs/EO1_RESULTS.md).
+- **A number this branch had reported wrongly.** The differential tool filed a case as "outside the contract" as soon as one
+  implementation declined to decide, and so hid contradictions among the others. The 2026-10-07 run found 12 disagreements (4
+  fail-open), not 6 (2). On the merged tree, with six implementations that all pass the 4690 vectors: 10 (4 fail-open: Go on
+  all four, `ports/rust` on one). [docs/DIFFERENTIAL_RESULTS.md](docs/DIFFERENTIAL_RESULTS.md), Record 3.
 - **README statements that were out of date, superseded:** "No second, independent implementation exists yet" (untrue since
   PR #86, 2026-10-24), "Reproduction by anyone else | none yet" (untrue since Amos Tipton's bundles, 2026-10-04) and "The
   project is maintenance-only" (untrue since 2026-10-22).

@@ -6,11 +6,17 @@ not an independent oracle, and an implementation can pass them while getting unt
 found 7 of 8 deliberately wrong variants of itself still conform). This tool goes past the vectors: seeded mutations of
 vector inputs, plus any extra cases given, are sent to every implementation, and disagreements are classified:
 
-  DISAGREE   all implementations decided, and the decisions or reasons differ: a contract or implementation defect
-  DOMAIN     at least one implementation raised/refused to decide while another decided: the input is outside what
-             CONTRACT.md defines (an underspecification), or one side is too lenient
+  DISAGREE   at least two implementations decided, and their decisions or reasons differ: a contract or implementation
+             defect. FAIL-OPEN marks the subset where one says ALLOW and another does not
+  DOMAIN     the implementations that decided agree, but at least one raised/refused to decide: the input is outside
+             what CONTRACT.md defines (an underspecification), or one side is too lenient
+
+Correction (2026-12-25): DISAGREE used to need *every* implementation to decide, so one that refuses malformed input hid the
+disagreements among the others. The 2026-10-07 run was reported as 6 DISAGREE; its own records contain 12
+(docs/DIFFERENTIAL_RESULTS.md, Record 3).
 
   python tools/gate_differential.py [--cases N] [--seed S] [--extra FILE.jsonl] [--cmd NAME=PROGRAM ...] [--out FILE]
+  python tools/gate_differential.py --reclassify FILE.jsonl   judge a stored run's records with the current rule
   exit 0 no DISAGREE | 1 at least one DISAGREE | 2 could not run
 
 Built-in implementations: kernel (sovereign_veritas.decision.Gate) and verifier (tools/verify_package.py replay_gate).
@@ -118,14 +124,47 @@ def run_cmd(cmd, cases, chunk=200):
 
 def classify(row):
     decided = [d for d in row if d[0] in ("ALLOW", "DEFER", "REFUSE")]
-    if len(decided) == len(row):
-        return None if all(d == row[0] for d in row) else "DISAGREE"
-    if decided:
+    if any(d != decided[0] for d in decided):
+        return "DISAGREE"
+    if decided and len(decided) < len(row):
         return "DOMAIN"
-    return None  # nobody decided: consistent refusal of the input
+    return None  # everyone agrees, or nobody decided (consistent refusal of the input)
+
+
+def fail_open(row):
+    """One implementation says ALLOW where another decided something else."""
+    words = {d[0] for d in row if d[0] in ("ALLOW", "DEFER", "REFUSE")}
+    return "ALLOW" in words and len(words) > 1
+
+
+def reclassify(path):
+    """Stored records hold every case that was not unanimous, so a changed rule can be applied without re-running."""
+    old, new, opened, minority = Counter(), Counter(), Counter(), Counter()
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            r = json.loads(line)
+            row = [(d, tuple(reasons)) for d, reasons in r["results"].values()]
+            kind = classify(row)
+            old[r["kind"]] += 1
+            new[kind or "agree"] += 1
+            if kind == "DISAGREE":
+                decided = [(name, (d, tuple(why))) for name, (d, why) in r["results"].items() if d in ("ALLOW", "DEFER", "REFUSE")]
+                size = Counter(v for _, v in decided)
+                minority[" + ".join(sorted(k for k, v in decided if size[v] < max(size.values()))) or "tie"] += 1
+            if fail_open(row):
+                opened[" + ".join(sorted(k for k, (d, _) in r["results"].items() if d == "ALLOW"))] += 1
+    print(f"reclassify | {path} | {sum(old.values())} stored non-unanimous cases")
+    print(f"  as stored: {dict(sorted(old.items()))}")
+    print(f"  now:       {dict(sorted(new.items()))}")
+    print(f"  DISAGREE by minority: {dict(sorted(minority.items()))}")
+    print(f"  FAIL-OPEN, by who says ALLOW: {dict(sorted(opened.items()))}")
+    print(f"VERDICT  {new['DISAGREE']} DISAGREE ({sum(opened.values())} FAIL-OPEN), {new['DOMAIN']} DOMAIN")
+    return 1 if new["DISAGREE"] else 0
 
 
 def main(argv):
+    if len(argv) == 2 and argv[0] == "--reclassify":
+        return reclassify(argv[1])
     n, seed, extra, out, cmds = 3000, 20261007, None, None, {}
     it = iter(argv)
     for a in it:
@@ -176,7 +215,7 @@ def main(argv):
                                        for k, r in zip(names, row)}.items())))
             counts[sig] += 1
             examples.setdefault(sig, (c, row))
-            records.append({"id": c["id"], "kind": kind, "mutations": c["mutations"],
+            records.append({"id": c["id"], "kind": kind, "fail_open": fail_open(row), "mutations": c["mutations"],
                             "results": {k: list(r) for k, r in zip(names, row)}, "input": c["input"]})
     disagree = sum(v for (k, _), v in counts.items() if k == "DISAGREE")
     domain = sum(v for (k, _), v in counts.items() if k == "DOMAIN")
@@ -187,7 +226,8 @@ def main(argv):
         print(f"           e.g. {c['id']} {c['mutations']}")
         for k, r in zip(names, row):
             print(f"             {k:<9} {r[0]} {r[1][:2]}")
-    print(f"VERDICT  {disagree} DISAGREE, {domain} DOMAIN, {len(cases) - disagree - domain} agree")
+    opened = sum(r["fail_open"] for r in records)
+    print(f"VERDICT  {disagree} DISAGREE ({opened} FAIL-OPEN), {domain} DOMAIN, {len(cases) - disagree - domain} agree")
     if out:
         with open(out, "w", encoding="utf-8") as fh:
             for r in records:

@@ -73,16 +73,20 @@
   },
   {
    "id": "C05",
-   "claim": "Beyond the contract, ports/go fails open on undefined input types",
+   "claim": "Beyond the contract, ports/go fails open on four undefined input types, and ports/rust (C7) on one of them",
    "source": "docs/DIFFERENTIAL_RESULTS.md",
    "status": "MEASURED",
-   "tests": [],
+   "tests": [
+    "tests/test_gate_differential.py"
+   ],
    "evidence": [
+    "results/differential/gate_differential_3000_six.txt",
+    "results/differential/reclassified_2026-12-25.txt",
     "results/differential/gate_differential_3000.txt"
    ],
    "oracle": "PARTIALLY INDEPENDENT",
    "independence": "self-tested differential",
-   "can_fail": "6 DISAGREE of 3022 cases",
+   "can_fail": "10 DISAGREE (4 fail-open) of 3022 cases with six implementations; first reported as 6 (2) by a tool that under-counted",
    "gap": "sv.gate/1 rule 0 is EXPERIMENT FIRST"
   },
   {

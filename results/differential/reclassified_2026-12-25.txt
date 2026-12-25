@@ -1,0 +1,13 @@
+reclassify | results/differential/gate_differential_3000.jsonl | 1092 stored non-unanimous cases
+  as stored: {'DISAGREE': 6, 'DOMAIN': 1086}
+  now:       {'DISAGREE': 12, 'DOMAIN': 1080}
+  DISAGREE by minority: {'go': 7, 'tie': 5}
+  FAIL-OPEN, by who says ALLOW: {'go': 4}
+VERDICT  12 DISAGREE (4 FAIL-OPEN), 1080 DOMAIN
+
+reclassify | results/differential/gate_differential_3000_six.jsonl | 1568 stored non-unanimous cases
+  as stored: {'DISAGREE': 10, 'DOMAIN': 1558}
+  now:       {'DISAGREE': 10, 'DOMAIN': 1558}
+  DISAGREE by minority: {'go': 6, 'go + rust_c7': 1, 'tie': 3}
+  FAIL-OPEN, by who says ALLOW: {'go': 3, 'go + rust_c7': 1}
+VERDICT  10 DISAGREE (4 FAIL-OPEN), 1558 DOMAIN

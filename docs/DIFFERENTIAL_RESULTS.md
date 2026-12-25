@@ -1,5 +1,9 @@
 # Differential testing of four sv.gate/0 implementations (2026-10-07)
 
+> **Correction, 2026-12-25 (Record 3 below): this run found 12 disagreements, 4 of them fail-open, not 6 and 2.** The tool
+> filed a case under DOMAIN as soon as one implementation declined to decide, even when the others contradicted each other.
+> The numbers in Finding 2 are left as first reported.
+
 Container (Linux x86_64, Python 3.13.16, Go 1.24.7, Rust 1.97). **S25 NOT VALIDATED.** Author session: Claude (Opus 5.5),
 self-tested except where a separate agent is named.
 
@@ -76,3 +80,46 @@ person, compared on the supplement and on differential cases.
 This document was written when the port lived in `ports/rust`. `main` had meanwhile added its own Rust port there (C7), so
 the blind port moved to `ports/rust_blind` in the merge with `main` at `980ded9`; the paths above were updated. The Go
 divergences reported above were found in the Go port as it was at `709da9e`. `main` changed that port later (OVF-1).
+
+## Record 3 (2026-12-25): the tool under-counted, and six implementations instead of four
+
+**What was wrong.** `classify()` returned DISAGREE only if *every* implementation had decided. One that refuses malformed
+input therefore hid the disagreements among the rest. Found when the run was repeated with a sixth implementation that is
+strict about types (`ports/python_independent`, PR #86): the tool reported **0 DISAGREE**, with the known Go divergences still in its
+records. The rule now looks only at the implementations that decided. `tests/test_gate_differential.py` has the case the old
+rule got wrong.
+
+**The 2026-10-07 run, judged again from its stored records** (`python tools/gate_differential.py --reclassify
+results/differential/gate_differential_3000.jsonl`; output in `results/differential/reclassified_2026-12-25.txt`):
+
+| | as reported | corrected |
+|---|---|---|
+| DISAGREE | 6 | **12** |
+| of which fail-open (one says ALLOW, another does not) | 2 | **4** |
+| DOMAIN | 1086 | 1080 |
+| agree, or nobody decides | 1930 | 1930 |
+
+The two fail-open cases the first report missed are both Go: `min_evidence_quality = true` with quality 0.9, and
+`max_steps = true` with `step_count = 2`.
+
+**The same 3022 cases on the merged tree, six implementations** (kernel, verifier, Go, `ports/rust` (C7), `ports/rust_blind`,
+`ports/python_independent`; all six print `VERDICT  CONFORMS` on the 4690 vectors):
+**10 DISAGREE (4 FAIL-OPEN), 1558 DOMAIN, 1454 agree** (`results/differential/gate_differential_3000_six.{txt,jsonl}`).
+
+| Fail-open input | kernel, verifier, `rust_blind` | Go | `ports/rust` (C7) | `python_independent` |
+|---|---|---|---|---|
+| `required_evidence = "ab"` | DEFER | **ALLOW** | **ALLOW** | refuses the input |
+| `min_evidence_quality = true`, quality 0.9 | DEFER | **ALLOW** | DEFER | refuses the input |
+| `max_steps = 2.5`, `step_count = 3` | REFUSE | **ALLOW** | REFUSE | refuses the input |
+| `max_steps = true`, `step_count = 2` | REFUSE | **ALLOW** | REFUSE | refuses the input |
+
+- **All four fail-open cases come from the 22 probes the blind Rust implementer wrote by hand. None comes from the 3000
+  random mutations.** The other six disagreements are a DEFER against a REFUSE (1) and different reason text (5). So the
+  size of a random campaign says little about this class.
+- The DOMAIN count grew because `python_independent` declines malformed input that the others judge. It is the only one of the
+  six that already does what a rule 0 for sv.gate/1 would require.
+- `main`'s large campaigns (LR-001, BT-001) are not affected by this mistake: `experiments/DIFF-001/diff_fuzz.py` compares
+  errors as outcomes.
+
+The decision is unchanged: DOCUMENT ONLY for sv.gate/0, EXPERIMENT FIRST for a rule 0 in sv.gate/1. No port was edited to agree.
+Self-tested by the author session (Claude, Opus 5.6). Container only; S25 NOT VALIDATED.
