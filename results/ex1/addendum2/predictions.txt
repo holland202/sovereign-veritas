@@ -1,0 +1,21 @@
+EX-1 addendum 2: predictions, written 2026-12-25 after the failing-before run (before_fix.txt) and before any run of fixed code.
+These confirm fixes. They are not the registered X1-X8, whose verdicts do not change (X7 stays REFUTED). Self-tested.
+
+Q-a  tests/test_ex1_review.py: 72 of 72 pass.
+Q-b  tests/test_execution.py passes, with its concurrent-submitters test no longer accepting any exception from a submitter (it
+     accepted JournalCorrupt, which hid F3).
+Q-c  tools/ex1_fuzz.py, registered generator, 2000 sequences, seed 20261007: 0 violations.
+Q-d  the same with --forge: 0 violations.
+Q-e  --sabotage-deep: an I1/I2 violation, at most 4 operations.
+Q-f  a new plant, an executor call that is retried when it raises (the classic double effect): the corrected I4 oracle, which counts
+     effects, finds it; the old one, which counted attempt ids, does not (I-1).
+Q-g  tools/ex1_campaign.py: 6 of 6, X8 still 4 of 22, and all 22 injected faults fire (I-2: never checked before).
+Q-h  tools/ex1_campaign.py --sabotage: X1, X4 and X8 refuted, as before.
+Q-i  tools/ex1_test_mutants.py: every mutant killed except the declared equivalent ones, whose witnesses are killed; no-lock is killed
+     in 10 of 10 runs (it survived a run on 2026-12-25: mutants_flake_before_fix.txt).
+Q-j  tools/ex1_receipts.py: X5 HELD; its sabotage still exits 1.
+Q-k  the reviewer's proofs of concept that survived, on the fixed code: F1, F2, F3d, F5, F7, F8, F12 no longer reproduce, nor does the
+     empty-file half of F9. F4, F6, F10, F11, the litter half of F9 and the repeated-DEFER half of R1 still do (no fix claimed).
+
+Least sure of: Q-g's X8 count (the reservation changes from a hard link to a rename under the lock, which moves one crash window),
+and Q-k for D1, which tests wording.
