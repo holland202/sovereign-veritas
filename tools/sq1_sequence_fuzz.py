@@ -34,6 +34,7 @@ FAULTS = ["N", "B0", "B1", "B2", "B3", "B4", "B5", "B6", "E1", "E2", "E3"]
 ARMS = ["FILE", "MEM", "NOKEY", "FRESH", "SAB"]
 DEATHS = {"B0", "B1", "B2", "B3", "B4", "B5", "B6"}
 DIED, LEASE = 137, 3600.0
+RECORDED = "04a71da6b728222136bc17cc9e38da27705c237b4e4c602f3903dbdf5224a79c"  # results/sq1/run_registered.txt
 
 
 # ---- the simulated target: the only source of N ---------------------------------------------------------------
@@ -405,7 +406,9 @@ def main():
     if silent_faults and not sabotage:
         print(f"INCONCLUSIVE: never fired in FILE: {silent_faults}")
         return 2
-    return 0 if all(held.values()) else 1
+    if not sabotage:
+        print("RECORDED MATCH" if digest == RECORDED else "RECORDED MISMATCH")
+    return 0 if all(held.values()) and digest == RECORDED else 1
 
 
 if __name__ == "__main__":
