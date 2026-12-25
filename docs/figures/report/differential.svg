@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 275" width="760" height="275" role="img" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif"><title>Six implementations of the Gate on malformed and boundary input</title><desc>Bars: differential test cases by outcome.</desc><rect x="0.5" y="0.5" width="759" height="274" rx="10" fill="#ffffff" stroke="#dedede"/><text x="24.0" y="34.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Six implementations of the Gate on malformed and boundary input</text>
+<text x="24.0" y="54.0" font-size="13" fill="#666666" text-anchor="start">3,022 cases, by what the six did. All six agree on every one of the 4,690 contract vectors.</text>
+<text x="318.0" y="88.0" font-size="13" fill="#191919" text-anchor="end">Same decision, or no implementation decides</text>
+<path d="M330.0 76.0h295.9q4.0 0 4.0 4.0v10.0q0 4.0 -4.0 4.0h-295.9z" fill="#257de0"/>
+<text x="637.9" y="89.5" font-size="13" fill="#191919" text-anchor="start">1,454</text>
+<text x="318.0" y="120.0" font-size="13" fill="#191919" text-anchor="end">Some refuse the input; the rest agree</text>
+<path d="M330.0 108.0h317.3q4.0 0 4.0 4.0v10.0q0 4.0 -4.0 4.0h-317.3z" fill="#257de0"/>
+<text x="659.3" y="121.5" font-size="13" fill="#191919" text-anchor="start">1,558</text>
+<text x="318.0" y="152.0" font-size="13" fill="#191919" text-anchor="end">Decisions differ, none fails open</text>
+<path d="M330.0 140.0h1.5q1.5 0 1.5 1.5v15.0q0 1.5 -1.5 1.5h-1.5z" fill="#257de0"/>
+<text x="341.0" y="153.5" font-size="13" fill="#191919" text-anchor="start">6</text>
+<text x="318.0" y="184.0" font-size="13" fill="#191919" text-anchor="end">Decisions differ, at least one fails open</text>
+<path d="M330.0 172.0h1.5q1.5 0 1.5 1.5v15.0q0 1.5 -1.5 1.5h-1.5z" fill="#dc3c3d"/>
+<text x="341.0" y="185.5" font-size="13" fill="#191919" text-anchor="start" font-weight="600">4</text>
+<line x1="330.0" y1="70.0" x2="330.0" y2="196.0" stroke="#c2c2c2" stroke-width="1.0"/>
+<text x="24.0" y="227.0" font-size="11" fill="#666666" text-anchor="start">Measured, 2026-12-25, seed 20261007 (3,000 mutations and 22 hand-written probes; all four fail-open cases are probes). The</text>
+<text x="24.0" y="242.0" font-size="11" fill="#666666" text-anchor="start">Go port fails open in all four, one Rust port in one. x86_64 container. Fail open: ALLOW where another implementation</text>
+<text x="24.0" y="257.0" font-size="11" fill="#666666" text-anchor="start">refuses or defers. In 6 of the 1,558, an ALLOW stands beside an implementation that refuses to decide.</text></svg>

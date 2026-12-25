@@ -1,0 +1,4 @@
+(a) DEFER retry #    1: submit took      1.6 ms, journal      1357 bytes
+(a) DEFER retry #  100: submit took      9.0 ms, journal     71145 bytes
+(a) DEFER retry # 1000: submit took     84.4 ms, journal    706546 bytes
+exit 124

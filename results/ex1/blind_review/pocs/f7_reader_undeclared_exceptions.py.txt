@@ -1,0 +1,54 @@
+"""F7: events() is documented to raise JournalCorrupt for an unreadable journal, and the instruments catch exactly
+JournalCorrupt (ex1_campaign.run_case, ex1_fuzz.check). Some malformed files raise other exceptions instead.
+Needs write access to the journal file (corruption or tampering)."""
+import json, os, tempfile
+from sovereign_veritas import execution as ex
+
+def journal_with(lines):
+    d = tempfile.mkdtemp(prefix="f7-")
+    j = ex.ExecutionJournal(d)
+    intent = j.intent_id("payments", "client:alice", "k")
+    j.path(intent).write_bytes(b"".join(l + b"\n" for l in lines))
+    return j, intent
+
+def ev(intent, evs, to, detail, attempt=None, drop=()):
+    prev = evs[-1] if evs else None
+    body = {"schema": ex.EVENT_SCHEMA, "intent": intent, "seq": len(evs), "from": prev["to"] if prev else None, "to": to,
+            "attempt_id": attempt, "actor": "x", "contract_version": ex.CONTRACT_VERSION,
+            "command_digest": ex.digest({"op": "t"}), "prev_event_digest": prev["event_digest"] if prev else None,
+            "at": {"value": "t", "source": "test"}, "detail": detail}
+    for k in drop:
+        body.pop(k)
+    evs.append(dict(body, event_digest=ex.digest(body)))
+    return evs
+
+intent = ex.ExecutionJournal.intent_id("payments", "client:alice", "k")
+cases = {}
+# 1. a NaN token (Python's json.loads accepts it; the canonicalizer then refuses it)
+cases["NaN token in a line"] = [b'{"schema":"sv.exec-event/1","detail":{"x":NaN}}']
+# 2. deep nesting
+cases["deeply nested line"] = [b'{"detail":{},"x":' + b"[" * 100000 + b"]" * 100000 + b"}"]
+# 4. a digest-correct second event whose "to" is a JSON array (unhashable in Python)
+evs4 = ev(intent, [], ex.RESERVED, {"command_digest": ex.digest({"op": "t"})})
+evs4 = ev(intent, evs4, ["DISPATCHED"], {})
+cases["digest-correct event with \"to\": [list]"] = [ex._canon(e) for e in evs4]
+for name, lines in cases.items():
+    j, i = journal_with(lines)
+    try:
+        j.events(i)
+        print(f"{name:<42} read as valid")
+    except ex.JournalCorrupt as exc:
+        print(f"{name:<42} JournalCorrupt (declared)")
+    except BaseException as exc:
+        print(f"{name:<42} {type(exc).__name__} (NOT JournalCorrupt): {str(exc)[:60]}")
+
+# 3. the event schema is open: a digest-correct RESERVED event with no "attempt_id" (or "actor", "at", ...) reads as
+#    valid, and the next append then fails with KeyError (here through ExecutionCoordinator.submit with a DEFER policy)
+evs = ev(intent, [], ex.RESERVED, {"command_digest": ex.digest({"op": "t"})}, drop=("attempt_id", "actor", "at"))
+j, i = journal_with([ex._canon(e) for e in evs])
+print(f"{'digest-correct RESERVED missing 3 fields':<42} events() -> {[e['to'] for e in j.events(i)]} (read as valid)")
+co = ex.ExecutionCoordinator(j, decide=lambda c: ("DEFER", []), executor=None, verify=lambda r, c: (False, "", []))
+try:
+    print("   coordinator.submit ->", co.submit("payments", "client:alice", "k", {"op": "t"}, "sha256:auth"))
+except BaseException as exc:
+    print(f"   coordinator.submit -> {type(exc).__name__} (NOT JournalCorrupt/IllegalTransition): {exc}")

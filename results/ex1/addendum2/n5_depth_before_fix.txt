@@ -1,0 +1,39 @@
+$ python3.11 poc_depth.py
+3.11.18
+  depth     10  receipt: no problem                                     journal line: read
+  depth    200  receipt: no problem                                     journal line: read
+  depth    900  receipt: no problem                                     journal line: read
+  depth   1500  receipt: receipt has no canonical form (RecursionError  journal line: nested too deeply
+  depth   5000  receipt: receipt has no canonical form (RecursionError  journal line: nested too deeply
+  depth  20000  receipt: receipt has no canonical form (RecursionError  journal line: nested too deeply
+$ python3.12 poc_depth.py
+3.12.3
+  depth     10  receipt: no problem                                     journal line: read
+  depth    200  receipt: no problem                                     journal line: read
+  depth    900  receipt: no problem                                     journal line: read
+  depth   1500  receipt: no problem                                     journal line: read
+  depth   5000  receipt: no problem                                     journal line: read
+  depth  20000  receipt: receipt has no canonical form (RecursionError  journal line: nested too deeply
+$ python3.13 poc_depth.py
+3.13.18
+  depth     10  receipt: no problem                                     journal line: read
+  depth    200  receipt: no problem                                     journal line: read
+  depth    900  receipt: no problem                                     journal line: read
+  depth   1500  receipt: no problem                                     journal line: read
+  depth   5000  receipt: no problem                                     journal line: read
+  depth  20000  receipt: receipt has no canonical form (RecursionError  journal line: nested too deeply
+$ python3 -m pytest tests/test_ex1_review.py tests/test_execution.py -k 'n5 or f2_a_receipt_the or f7_append or n4 or x5'   # before the N5 fix
+/home/user/sovereign-veritas/tests/test_ex1_review.py:218: AssertionError: assert 'nested' in 'receipt has no canonical form (RecursionError)'
+E   Failed: DID NOT RAISE IllegalTransition
+/home/user/sovereign-veritas/tests/test_ex1_review.py:225: Failed: DID NOT RAISE IllegalTransition
+E   AssertionError: assert 'EFFECT_UNCONFIRMED' == 'EFFECT_ATTESTED'
+      
+      - EFFECT_ATTESTED
+      + EFFECT_UNCONFIRMED
+/home/user/sovereign-veritas/tests/test_ex1_review.py:237: AssertionError: assert 'EFFECT_UNCONFIRMED' == 'EFFECT_ATTESTED'
+=========================== short test summary info ============================
+FAILED tests/test_ex1_review.py::test_n5_a_deeply_nested_receipt_is_a_problem_on_every_python[200]
+FAILED tests/test_ex1_review.py::test_n5_a_deeply_nested_receipt_is_a_problem_on_every_python[100000]
+FAILED tests/test_ex1_review.py::test_n5_a_deeply_nested_event_is_neither_written_nor_read
+FAILED tests/test_ex1_review.py::test_n5_the_largest_receipt_that_may_be_recorded_can_be_read_back
+4 failed, 42 passed, 149 deselected in 0.88s

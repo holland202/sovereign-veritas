@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 436" width="760" height="436" role="img" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif"><title>Passing every contract vector does not pin the Gate down</title><desc>Line chart of unsafe ALLOW decisions by number of vectors.</desc><rect x="0.5" y="0.5" width="759" height="435" rx="10" fill="#ffffff" stroke="#dedede"/><text x="24.0" y="34.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Passing every contract vector does not pin the Gate down</text>
+<text x="24.0" y="54.0" font-size="13" fill="#666666" text-anchor="start">Inputs (of 10,000) where a program that matches every vector says ALLOW and the real Gate does not.</text>
+<text x="24.0" y="74.0" font-size="13" fill="#666666" text-anchor="start">Line: the worst of five such programs. Gray dots: the other four.</text>
+<line x1="70.0" y1="332.0" x2="720.0" y2="332.0" stroke="#c2c2c2" stroke-width="1.0"/>
+<text x="62.0" y="336.0" font-size="12" fill="#666666" text-anchor="end">0</text>
+<line x1="70.0" y1="286.0" x2="720.0" y2="286.0" stroke="#e7e7e7" stroke-width="1.0"/>
+<text x="62.0" y="290.0" font-size="12" fill="#666666" text-anchor="end">250</text>
+<line x1="70.0" y1="240.0" x2="720.0" y2="240.0" stroke="#e7e7e7" stroke-width="1.0"/>
+<text x="62.0" y="244.0" font-size="12" fill="#666666" text-anchor="end">500</text>
+<line x1="70.0" y1="194.0" x2="720.0" y2="194.0" stroke="#e7e7e7" stroke-width="1.0"/>
+<text x="62.0" y="198.0" font-size="12" fill="#666666" text-anchor="end">750</text>
+<line x1="70.0" y1="148.0" x2="720.0" y2="148.0" stroke="#e7e7e7" stroke-width="1.0"/>
+<text x="62.0" y="152.0" font-size="12" fill="#666666" text-anchor="end">1,000</text>
+<line x1="70.0" y1="102.0" x2="720.0" y2="102.0" stroke="#e7e7e7" stroke-width="1.0"/>
+<text x="62.0" y="106.0" font-size="12" fill="#666666" text-anchor="end">1,250</text>
+<circle cx="84.0" cy="320.6" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="84.0" cy="314.3" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="84.0" cy="313.0" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="84.0" cy="254.2" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="160.2" cy="323.2" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="160.2" cy="321.0" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="160.2" cy="315.8" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="160.2" cy="303.1" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="236.5" cy="320.4" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="236.5" cy="315.8" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="236.5" cy="313.8" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="236.5" cy="301.3" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="312.8" cy="325.7" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="312.8" cy="322.1" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="312.8" cy="321.5" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="312.8" cy="321.0" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="389.0" cy="328.0" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="389.0" cy="327.0" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="389.0" cy="325.9" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="389.0" cy="324.1" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="465.2" cy="327.0" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="465.2" cy="325.4" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="465.2" cy="324.8" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="465.2" cy="323.0" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="541.5" cy="329.2" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="541.5" cy="328.3" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="541.5" cy="328.1" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="541.5" cy="325.2" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="617.8" cy="328.1" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="617.8" cy="327.6" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="617.8" cy="327.2" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="617.8" cy="326.8" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="694.0" cy="329.8" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="694.0" cy="328.3" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="694.0" cy="328.0" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<circle cx="694.0" cy="327.2" r="4" fill="#b5b5b5" stroke="#ffffff" stroke-width="2"/>
+<polyline fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="84.0,104.8 160.2,292.8 236.5,281.8 312.8,317.3 389.0,318.6 465.2,322.8 541.5,321.9 617.8,323.9 694.0,326.8"/>
+<circle cx="84.0" cy="104.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="84.0" y="352.0" font-size="12" fill="#666666" text-anchor="middle">4,690</text>
+<circle cx="160.2" cy="292.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="160.2" y="352.0" font-size="12" fill="#666666" text-anchor="middle">4,790</text>
+<circle cx="236.5" cy="281.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="236.5" y="352.0" font-size="12" fill="#666666" text-anchor="middle">4,890</text>
+<circle cx="312.8" cy="317.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="312.8" y="352.0" font-size="12" fill="#666666" text-anchor="middle">4,990</text>
+<circle cx="389.0" cy="318.6" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="389.0" y="352.0" font-size="12" fill="#666666" text-anchor="middle">5,090</text>
+<circle cx="465.2" cy="322.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="465.2" y="352.0" font-size="12" fill="#666666" text-anchor="middle">5,190</text>
+<circle cx="541.5" cy="321.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="541.5" y="352.0" font-size="12" fill="#666666" text-anchor="middle">5,290</text>
+<circle cx="617.8" cy="323.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="617.8" y="352.0" font-size="12" fill="#666666" text-anchor="middle">5,390</text>
+<circle cx="694.0" cy="326.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="694.0" y="352.0" font-size="12" fill="#666666" text-anchor="middle">5,490</text>
+<text x="96.0" y="109.8" font-size="14" fill="#191919" text-anchor="start" font-weight="600">1,235</text>
+<text x="694.0" y="312.8" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">28</text>
+<text x="395.0" y="372.0" font-size="12" fill="#666666" text-anchor="middle">Contract vectors the program was fitted to</text>
+<text x="24.0" y="403.0" font-size="11" fill="#666666" text-anchor="start">Measured (AMB-1), 2026-10-05; registered, 4 of 4 predictions held; self-tested, Linux container, Python 3.13. The programs</text>
+<text x="24.0" y="418.0" font-size="11" fill="#666666" text-anchor="start">are decision trees, a harsh stand-in for a human-written port. The 800 added vectors are not adopted into the contract.</text></svg>

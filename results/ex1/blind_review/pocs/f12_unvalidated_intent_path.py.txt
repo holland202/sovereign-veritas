@@ -1,0 +1,21 @@
+"""F12 (Info): coordinator methods that take an intent string (recover, accept_receipt, reconcile_no_effect) and
+ExecutionJournal.events/append join it into a path without checking that it is a 64-hex intent id. '../' escapes the
+journal directory: events() reads any *.jsonl file the process can read, and append() creates '<that file>.lock'
+(O_CREAT) before it finds the file is not a valid journal. Only matters if intent strings can come from an untrusted caller."""
+import os, tempfile
+from sovereign_veritas import execution as ex
+root = tempfile.mkdtemp(prefix="f12-")
+jdir, other = os.path.join(root, "journal"), os.path.join(root, "other_app")
+os.makedirs(other)
+open(os.path.join(other, "audit.jsonl"), "w").write('{"some": "other application log"}\n')
+co = ex.ExecutionCoordinator(ex.ExecutionJournal(jdir), decide=lambda c: ("ALLOW", []), executor=None,
+                             verify=lambda r, c: (False, "", []))
+for call in ("recover", "reconcile_no_effect"):
+    try:
+        if call == "recover":
+            co.recover("../other_app/audit")
+        else:
+            co.reconcile_no_effect("../other_app/audit", "human:x", "basis")
+    except Exception as exc:
+        print(f"{call}('../other_app/audit') -> {type(exc).__name__}: {exc}")
+print("files now in other_app/:", sorted(os.listdir(other)))

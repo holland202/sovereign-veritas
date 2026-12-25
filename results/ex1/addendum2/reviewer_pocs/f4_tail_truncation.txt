@@ -1,0 +1,10 @@
+keep 2 of 6 lines: first submit -> INDEPENDENTLY_CONFIRMED ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EXECUTOR_ACKNOWLEDGED', 'EFFECT_ATTESTED', 'INDEPENDENTLY_CONFIRMED']
+   after truncation: events() reads it as VALID: ['RESERVED', 'AUTHORIZED']
+   retry with the same key -> INDEPENDENTLY_CONFIRMED; external effects for this key: 2 (attempts ['ca0c56f314d67ffc', '1dfafe1d8784ed5f'])
+keep 1 of 6 lines: first submit -> INDEPENDENTLY_CONFIRMED ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EXECUTOR_ACKNOWLEDGED', 'EFFECT_ATTESTED', 'INDEPENDENTLY_CONFIRMED']
+   after truncation: events() reads it as VALID: ['RESERVED']
+   retry with the same key -> INDEPENDENTLY_CONFIRMED; external effects for this key: 2 (attempts ['611e6178fc66c3d9', 'c240fb67eb0a0e93'])
+keep 0 of 6 lines: first submit -> INDEPENDENTLY_CONFIRMED ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EXECUTOR_ACKNOWLEDGED', 'EFFECT_ATTESTED', 'INDEPENDENTLY_CONFIRMED']
+   after truncation: JournalCorrupt: 307ea8eac94a: the journal is empty (it is published with its first event)
+   retry with the same key -> raised JournalCorrupt: 307ea8eac94a: the journal is empty (it is published with its first event); external effects for this key: 1 (attempts ['bf2e0f3ad4fd1a48'])
+exit 0

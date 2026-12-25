@@ -1,0 +1,6 @@
+# f12_unvalidated_intent_path on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 200 characters when it was printed. The uncut file is lost.
+recover('../other_app/audit') -> JournalCorrupt: ../other_app line 0: not an event object
+reconcile_no_effect('../other_app/audit') -> JournalCorrupt: ../other_app line 0: not an event object
+files now in other_app/: ['audit.jsonl', 'audit.jsonl.lock']
+exit 0

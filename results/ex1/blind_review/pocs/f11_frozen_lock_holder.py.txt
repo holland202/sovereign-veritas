@@ -1,0 +1,38 @@
+"""F11 (Info): append() waits on flock(LOCK_EX) with no timeout. A holder that is stopped rather than killed (SIGSTOP,
+a debugger, Android's cached-app freezer on the S25 target) blocks every other submit() of that intent indefinitely;
+"released by the OS if the holder dies" does not cover a frozen holder. ExecutionCoordinator only."""
+import os, signal, subprocess, sys, tempfile, time
+from sovereign_veritas import execution as ex
+d = tempfile.mkdtemp(prefix="f11-")
+A = r'''
+import os, signal, sys
+from sovereign_veritas import execution as ex
+def fault(p):
+    if p == "before_append:DEFERRED":
+        os.kill(os.getpid(), signal.SIGSTOP)      # frozen while holding the journal lock
+co = ex.ExecutionCoordinator(ex.ExecutionJournal(sys.argv[1], fault=fault), decide=lambda c: ("DEFER", []),
+                             executor=None, verify=lambda r, c: (False, "", []))
+print("A:", co.submit("payments", "client:alice", "k", {"op": "t"}, "sha256:auth"), flush=True)
+'''
+B = r'''
+import sys
+from sovereign_veritas import execution as ex
+co = ex.ExecutionCoordinator(ex.ExecutionJournal(sys.argv[1]), decide=lambda c: ("DEFER", []),
+                             executor=None, verify=lambda r, c: (False, "", []))
+print("B:", co.submit("payments", "client:alice", "k", {"op": "t"}, "sha256:auth"), flush=True)
+'''
+a = subprocess.Popen([sys.executable, "-c", A, d], stdout=subprocess.PIPE, text=True)
+while True:   # wait until A is stopped
+    st = open(f"/proc/{a.pid}/stat").read().split()[2]
+    if st == "T":
+        break
+    time.sleep(0.01)
+b = subprocess.Popen([sys.executable, "-c", B, d], stdout=subprocess.PIPE, text=True)
+try:
+    out = b.communicate(timeout=5)[0]
+    print("B returned within 5 s:", out.strip())
+except subprocess.TimeoutExpired:
+    print("B (another submit of the same intent) is still blocked after 5 s; its state:",
+          open(f"/proc/{b.pid}/wchan").read() or "?")
+os.kill(a.pid, signal.SIGCONT)
+print(a.communicate(timeout=30)[0].strip(), "|", b.communicate(timeout=30)[0].strip())

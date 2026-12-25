@@ -1,0 +1,38 @@
+# f1_receipt_wedge (adapted) on after
+--- variant A: signature has one non-ASCII char
+  submit #1: returned 'EFFECT_UNCONFIRMED'
+  journal state now: EFFECT_UNCONFIRMED; world effects: 1
+  submit #2 (restart -> recover): returned 'EFFECT_UNCONFIRMED'
+  submit #3 (restart -> recover): returned 'EFFECT_UNCONFIRMED'
+  submit #4 (restart -> recover): returned 'EFFECT_UNCONFIRMED'
+  recover(): returned 'EFFECT_UNCONFIRMED'
+  accept_receipt(any receipt; early return): returned 'EFFECT_UNCONFIRMED'
+  reconcile_no_effect(human): returned 'RECONCILED_NO_EFFECT'
+  journal state still: RECONCILED_NO_EFFECT
+  direct append(EFFECT_UNCONFIRMED): RAISED IllegalTransition: 'RECONCILED_NO_EFFECT -> EFFECT_UNCONFIRMED is not a legal transition'
+  after a DIRECT ExecutionJournal.append(EFFECT_UNCONFIRMED): RECONCILED_NO_EFFECT
+--- variant B: executor_id contains NUL
+  submit #1: returned 'EFFECT_UNCONFIRMED'
+  journal state now: EFFECT_UNCONFIRMED; world effects: 1
+  submit #2 (restart -> recover): returned 'EFFECT_UNCONFIRMED'
+  submit #3 (restart -> recover): returned 'EFFECT_UNCONFIRMED'
+  submit #4 (restart -> recover): returned 'EFFECT_UNCONFIRMED'
+  recover(): returned 'EFFECT_UNCONFIRMED'
+  accept_receipt(any receipt; early return): returned 'EFFECT_UNCONFIRMED'
+  reconcile_no_effect(human): returned 'RECONCILED_NO_EFFECT'
+  journal state still: RECONCILED_NO_EFFECT
+  direct append(EFFECT_UNCONFIRMED): RAISED IllegalTransition: 'RECONCILED_NO_EFFECT -> EFFECT_UNCONFIRMED is not a legal transition'
+  after a DIRECT ExecutionJournal.append(EFFECT_UNCONFIRMED): RECONCILED_NO_EFFECT
+--- variant C: executor_id of 200 000 characters (E2BIG -> SignatureUnavailable)
+  submit #1: returned 'EFFECT_UNCONFIRMED'
+  journal state now: EFFECT_UNCONFIRMED; world effects: 1
+  submit #2 (restart -> recover): returned 'EFFECT_UNCONFIRMED'
+  submit #3 (restart -> recover): returned 'EFFECT_UNCONFIRMED'
+  submit #4 (restart -> recover): returned 'EFFECT_UNCONFIRMED'
+  recover(): returned 'EFFECT_UNCONFIRMED'
+  accept_receipt(any receipt; early return): returned 'EFFECT_UNCONFIRMED'
+  reconcile_no_effect(human): returned 'RECONCILED_NO_EFFECT'
+  journal state still: RECONCILED_NO_EFFECT
+  direct append(EFFECT_UNCONFIRMED): RAISED IllegalTransition: 'RECONCILED_NO_EFFECT -> EFFECT_UNCONFIRMED is not a legal transition'
+  after a DIRECT ExecutionJournal.append(EFFECT_UNCONFIRMED): RECONCILED_NO_EFFECT
+exit 0

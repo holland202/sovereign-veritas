@@ -1,0 +1,8 @@
+$ python3 tools/ex1_fuzz.py --forge
+ex1_fuzz | 2000 sequences (seed 20261007) | ops tried: {'tamper': 87, 'submit': 979, 'raw': 214, 'forge': 257, 'replay': 97, 'receipt': 284, 'reconcile': 177}
+  VIOLATION in sequence 321: alarm: a valid receipt in DEFERRED raised ReceiptContradictsRecord
+  minimized to 4 op(s) of the same class (alarm: a): [{"kind": "submit", "decision": "ALLOW", "executor": "raise_before", "observe": false}, {"kind": "reconcile"}, {"kind": "submit", "decision": "DEFER", "executor": "ok", "observe": false}, {"kind": "receipt", "variant": "valid"}]
+  the minimized sequence reports: alarm: a valid receipt in DEFERRED raised ReceiptContradictsRecord
+mode: registered +forge
+VERDICT  violation found
+exit 1

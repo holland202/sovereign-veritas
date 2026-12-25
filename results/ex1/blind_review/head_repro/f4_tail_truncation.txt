@@ -1,0 +1,12 @@
+# f4_tail_truncation on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 220 characters when it was printed. The uncut file is lost.
+keep 2 of 6 lines: first submit -> INDEPENDENTLY_CONFIRMED ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EXECUTOR_ACKNOWLEDGED', 'EFFECT_ATTESTED', 'INDEPENDENTLY_CONFIRMED']
+   after truncation: events() reads it as VALID: ['RESERVED', 'AUTHORIZED']
+   retry with the same key -> INDEPENDENTLY_CONFIRMED; external effects for this key: 2 (attempts ['0dbfd94f6c4d000c', 'b7fdbcc36394ef72'])
+keep 1 of 6 lines: first submit -> INDEPENDENTLY_CONFIRMED ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EXECUTOR_ACKNOWLEDGED', 'EFFECT_ATTESTED', 'INDEPENDENTLY_CONFIRMED']
+   after truncation: events() reads it as VALID: ['RESERVED']
+   retry with the same key -> INDEPENDENTLY_CONFIRMED; external effects for this key: 2 (attempts ['553ae574323ac17b', 'b8d6836c9bb6427d'])
+keep 0 of 6 lines: first submit -> INDEPENDENTLY_CONFIRMED ['RESERVED', 'AUTHORIZED', 'DISPATCHED', 'EXECUTOR_ACKNOWLEDGED', 'EFFECT_ATTESTED', 'INDEPENDENTLY_CONFIRMED']
+   after truncation: events() reads it as VALID: []
+   retry with the same key -> raised JournalCorrupt: 307ea8eac94a: reservation file has no events; external effects for this key: 1 (attempts ['c69562024653d56c'])
+exit 0

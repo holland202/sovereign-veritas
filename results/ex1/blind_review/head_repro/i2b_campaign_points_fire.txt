@@ -1,0 +1,15 @@
+# i2b_campaign_points_fire on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 200 characters when it was printed. The uncut file is lost.
+  before_reserve_publish                 kill: rc=9 fired=True | storage: rc=1 fired=True
+  after_reserve_publish                  kill: rc=9 fired=True | storage: rc=1 fired=True
+  after_authorize                        kill: rc=9 fired=True | storage: rc=1 fired=True
+  before_append:DISPATCHED               kill: rc=9 fired=True | storage: rc=1 fired=True
+  after_append:DISPATCHED                kill: rc=9 fired=True | storage: rc=1 fired=True
+  before_execute                         kill: rc=9 fired=True | storage: rc=1 fired=True
+  after_execute                          kill: rc=9 fired=True | storage: rc=1 fired=True
+  before_append:EXECUTOR_ACKNOWLEDGED    kill: rc=9 fired=True | storage: rc=1 fired=True
+  after_ack                              kill: rc=9 fired=True | storage: rc=1 fired=True
+  before_append:EFFECT_ATTESTED          kill: rc=9 fired=True | storage: rc=1 fired=True
+  after_attest                           kill: rc=9 fired=True | storage: rc=1 fired=True
+  after_atest                            kill: rc=0 fired=False | storage: rc=0 fired=False
+exit 0

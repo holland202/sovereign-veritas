@@ -1,0 +1,18 @@
+open_items | commit 501903add8f20b34f98f4837e97a3cb1f3622fc1 | python 3.13.18 | linux
+  STILL OPEN     B1 a crash in EvidenceWorkflow leaves an effect without a record
+                 2 of 2 crash cases: an effect and no ledger record
+  STILL OPEN     B1 EvidenceWorkflow does not use the execution journal
+                 workflow.py does not import the execution journal
+  STILL OPEN     B2 a package with DEFAULTED runtime values gets ALLOW
+                 decision ALLOW, defaulted ['compute_budget', 'power_status'], verifier CONSISTENT (exit 0)
+  CLOSED            control: the same package with every value declared
+                 decision ALLOW, defaulted none, verifier CONSISTENT (exit 0)
+  STILL OPEN     B3 the verifier cannot be given a revocation list
+                 options: --allow-recorded-only --allowed-signers --identity --legacy --signature --witness-log
+  CLOSED         B4 a package over 16 MiB is read whole
+                 exit 2: COULD NOT LOOK: ValueError: package exceeds the verifier limit of 16777216 bytes
+  STILL OPEN     B4 a witness log over 16 MiB is read whole
+                 a log of 16777235 bytes (234560 entries) was read whole
+  CLOSED         T25 CI runs actions by a movable tag
+                 0 of 43 action references are not a commit id
+VERDICT  8 of 8 probes ran

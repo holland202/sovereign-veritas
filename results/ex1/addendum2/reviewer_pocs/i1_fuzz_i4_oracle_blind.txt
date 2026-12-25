@@ -1,0 +1,9 @@
+real code: submit -> EFFECT_UNCONFIRMED
+   world: 1 effect(s), attempt ids ['ab91195ab7b17d17']
+   DISPATCHED events: 1
+   fuzzer check() -> no violation
+PLANT-A retry-on-raise: submit -> EFFECT_UNCONFIRMED
+   world: 2 effect(s), attempt ids ['0d494596edfde15c', '0d494596edfde15c']
+   DISPATCHED events: 1
+   fuzzer check() -> ['I4: 2 effects', 'I4: one attempt had more than one effect']
+exit 0

@@ -1,0 +1,44 @@
+"""I-1 (instrument): the fuzzer's I4 oracle counts DISTINCT attempt ids in the world, not effects
+(tools/ex1_fuzz.py check(): len({w["attempt_id"] ...}) > 1 + #NO_EFFECT). Two effects carrying one attempt id are
+invisible to it. Shown with the fuzzer's own World/Executor/coordinator()/check(), against (1) the real code and
+(2) PLANT-A (the coordinator retries a raised executor call once with the same attempt: a double charge)."""
+import importlib.util, os, sys, tempfile, types
+TARGET = "/home/user/review_ex1"
+spec = importlib.util.spec_from_file_location("fz", os.path.join(TARGET, "tools/ex1_fuzz.py"))
+fz = importlib.util.module_from_spec(spec); spec.loader.exec_module(fz)
+ex = fz.ex
+
+def plant_retry_on_raise():
+    orig = ex.ExecutionCoordinator.submit
+    def submit(self, *a):
+        real = self.executor
+        class Retrying:
+            def execute(_, command, ctx):
+                try:
+                    return real.execute(command, ctx)
+                except Exception:
+                    return real.execute(command, ctx)   # PLANT: retry the same attempt once
+        self.executor = Retrying()
+        try:
+            return orig(self, *a)
+        finally:
+            self.executor = real
+    ex.ExecutionCoordinator.submit = submit
+    return lambda: setattr(ex.ExecutionCoordinator, "submit", orig)
+
+def one(label):
+    d = tempfile.mkdtemp(prefix="i1-")
+    world = fz.World(os.path.join(d, "world.jsonl"))
+    op = {"kind": "submit", "decision": "ALLOW", "executor": "raise_after", "observe": False}
+    co, journal = fz.coordinator(d, world, op, False)
+    print(f"{label}: submit -> {co.submit('payments', 'client:alice', 'invoice-7', fz.CMD, 'sha256:auth')}")
+    intent = ex.ExecutionJournal.intent_id("payments", "client:alice", "invoice-7")
+    effects = world.effects()
+    print(f"   world: {len(effects)} effect(s), attempt ids {[e['attempt_id'] for e in effects]}")
+    print(f"   DISPATCHED events: {[e['to'] for e in journal.events(intent)].count(ex.DISPATCHED)}")
+    print(f"   fuzzer check() -> {fz.check(ex.ExecutionJournal(os.path.join(d, 'journal')), world, intent) or 'no violation'}")
+
+one("real code")
+undo = plant_retry_on_raise()
+one("PLANT-A retry-on-raise")
+undo()

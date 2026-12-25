@@ -22,6 +22,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 RECORDED = (("E1", "E2", "E3", "E4", "E5"), "26dd247f1359b68985094821fc85d7a3c4b1fd8237212aec0e9984ff5cdc5d94")
+RECORDED_RUN = ROOT / "results" / "eo1" / "results.json"  # the pinned run; its E3 list is the set of tests that must still fail
 
 ANCHOR = '        if decision.decision == "ALLOW":\n            if action is None:'
 MUTANT = ('        if decision.decision != "ALLOW" and action is not None:\n'
@@ -189,7 +190,18 @@ def main():
     print(f"VERDICT {len(held)} of {len(v)} as registered (E6 is --sabotage; E7 is the door)")
     # The pass/skip counts depend on the machine (CI skips one more test than the container did); the failed
     # set is what M1 causes, so only it enters the digest (deviation 4, docs/EO1_RESULTS.md).
-    stable = dict(r, E3={"failed": r["E3"]["failed"], "n_failed": len(r["E3"]["failed"])})
+    # Deviation 5: a test added later that also catches M1 changed that set, and the pin failed for a reason that is not a
+    # regression. The digest now covers the recorded failing tests that still fail, so losing any one of them changes it;
+    # tests that newly catch M1 are printed, not hashed.
+    recorded = json.loads(RECORDED_RUN.read_text(encoding="utf-8"))["results"]["E3"]["failed"]
+    now = set(r["E3"]["failed"])
+    still, lost, extra = [t for t in recorded if t in now], sorted(set(recorded) - now), sorted(now - set(recorded))
+    print(f"E3 recorded failing tests: {len(still)} of {len(recorded)} still fail; {len(extra)} further test(s) catch M1")
+    for t in lost:
+        print(f"  LOST   {t}")
+    for t in extra:
+        print(f"  FURTHER {t}")
+    stable = dict(r, E3={"failed": still, "n_failed": len(still)})
     dg = hashlib.sha256(json.dumps({"results": stable, "verdicts": v}, sort_keys=True).encode()).hexdigest()
     print(f"DIGEST {dg}")
     if "--json" in sys.argv:

@@ -1,0 +1,23 @@
+NaN token in a line                        JournalCorrupt (declared)
+deeply nested line                         JournalCorrupt (declared)
+digest-correct event with "to": [list]     JournalCorrupt (declared)
+Traceback (most recent call last):
+  File "<copy>/sovereign_veritas/execution.py", line 365, in _read
+    ev = _parse_event(line)
+  File "<copy>/sovereign_veritas/execution.py", line 193, in _parse_event
+    raise ValueError("not an event with exactly the expected fields")
+ValueError: not an event with exactly the expected fields
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<copy>_out/pocs/f7_reader_undeclared_exceptions.py", line 49, in <module>
+    print(f"{'digest-correct RESERVED missing 3 fields':<42} events() -> {[e['to'] for e in j.events(i)]} (read as valid)")
+                                                                                            ~~~~~~~~^^^
+  File "<copy>/sovereign_veritas/execution.py", line 348, in events
+    return self._read(intent)
+           ~~~~~~~~~~^^^^^^^^
+  File "<copy>/sovereign_veritas/execution.py", line 367, in _read
+    raise JournalCorrupt(f"{intent[:12]} line {n}: {_text(exc)}") from exc
+sovereign_veritas.execution.JournalCorrupt: 089302c4e64c line 0: not an event with exactly the expected fields
+exit 1

@@ -1,0 +1,21 @@
+"""I-3 (instrument): the campaign's exit code 1 means "a prediction was REFUTED", but an unhandled exception in the
+harness also exits 1. run_case() catches only (JournalCorrupt, OSError) around the restarts, so a coordinator that raises
+IllegalTransition (or any other exception) on restart crashes the harness. With the tool's own 'recover-redispatch'
+mutant (tools/ex1_test_mutants.py) the campaign 'fails' this way: no prediction line is printed at all."""
+import importlib.util, os, shutil, subprocess, sys, tempfile
+TARGET = "/home/user/review_ex1"
+spec = importlib.util.spec_from_file_location("mut", os.path.join(TARGET, "tools/ex1_test_mutants.py"))
+mut = importlib.util.module_from_spec(spec); spec.loader.exec_module(mut)
+d = tempfile.mkdtemp(dir="/home/user/review_ex1_out/work", prefix="i3-")
+for item in ("sovereign_veritas", "tools"):
+    shutil.copytree(os.path.join(TARGET, item), os.path.join(d, item), ignore=shutil.ignore_patterns("__pycache__"))
+src = os.path.join(d, "sovereign_veritas/execution.py")
+old, new = mut.MUTANTS["recover-redispatch"]
+text = open(src).read(); assert text.count(old) == 1
+open(src, "w").write(text.replace(old, new))
+p = subprocess.run([sys.executable, "tools/ex1_campaign.py"], cwd=d, capture_output=True, text=True,
+                   env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+print("exit code:", p.returncode)
+print("stdout lines:", len(p.stdout.splitlines()), "| any 'VERDICT' line:", "VERDICT" in p.stdout)
+print("stderr (last 3 lines):"); print("\n".join(p.stderr.strip().splitlines()[-3:]))
+shutil.rmtree(d, ignore_errors=True)

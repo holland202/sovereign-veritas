@@ -1,0 +1,92 @@
+"""F2: submit() cannot tell a crashed dispatcher from a slow live one. A duplicate submission (a client retry) that
+arrives while the first process is still inside executor.execute() "recovers" the live intent to EFFECT_UNCONFIRMED;
+the live process then performs the effect, gets a valid signed receipt, and dies with IllegalTransition when it tries
+to record it. The receipt is never journaled. ExecutionCoordinator only, real ssh receipts, two OS processes.
+Part 2 shows the admitted consequence: a person who checks the world at the time of the coordinator's "recovered after
+DISPATCHED: effect unknown" sees nothing, records RECONCILED_NO_EFFECT, and the next submit causes a second effect."""
+import json, os, subprocess, sys, tempfile, time
+from sovereign_veritas import execution as ex
+from sovereign_veritas import receipts
+
+tmp = tempfile.mkdtemp(prefix="f2-")
+key = os.path.join(tmp, "executor_key")
+subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "executor-1", "-f", key], check=True)
+pub = open(key + ".pub").read().split()
+signers = os.path.join(tmp, "signers")
+open(signers, "w").write(f'executor-1 namespaces="sv-effect-receipt" {pub[0]} {pub[1]}\n')
+
+CHILD = r'''
+import json, os, sys, time
+cfg = json.loads(sys.argv[1])
+from sovereign_veritas import execution as ex
+from sovereign_veritas import receipts
+class SlowExecutor:
+    def execute(self, command, ctx):
+        open(cfg["started"], "w").close()
+        while not os.path.exists(cfg["go"]):      # a slow external API call
+            time.sleep(0.01)
+        with open(cfg["world"], "a") as fh:      # the effect lands
+            fh.write(ctx["attempt_id"] + "\n"); fh.flush(); os.fsync(fh.fileno())
+        r = {"schema": "sv.effect-receipt/1", "receipt_id": "r1", "executor_id": "executor-1",
+             "executor_key_id": "executor-1", "effect_type": "transfer/1", "effect_result": "ATTESTED",
+             "effect_reference": "bank-ref", "observed_at": None, "prior_receipt_digest": None,
+             **{k: ctx[k] for k in receipts.BINDING}}
+        r = receipts.sign_receipt(r, cfg["key"])
+        open(cfg["receipt_out"], "w").write(json.dumps(r))
+        return r
+co = ex.ExecutionCoordinator(ex.ExecutionJournal(cfg["journal"]), decide=lambda c: ("ALLOW", []),
+                             executor=SlowExecutor(),
+                             verify=lambda r, ctx: receipts.verify_receipt(r, expected=ctx, allowed_signers=cfg["signers"]))
+try:
+    print("A: submit returned", co.submit("payments", "client:alice", "invoice-7", {"op": "transfer", "amount": 100}, "sha256:auth"))
+except Exception as exc:
+    print(f"A: submit RAISED {type(exc).__name__}: {exc}")
+'''
+
+
+def run(part2):
+    d = tempfile.mkdtemp(dir=tmp)
+    cfg = {"journal": os.path.join(d, "j"), "world": os.path.join(d, "world.txt"), "go": os.path.join(d, "go"),
+           "started": os.path.join(d, "started"), "key": key, "signers": signers,
+           "receipt_out": os.path.join(d, "receipt.json")}
+    a = subprocess.Popen([sys.executable, "-c", CHILD, json.dumps(cfg)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         text=True)
+    while not os.path.exists(cfg["started"]):
+        time.sleep(0.01)
+    j = ex.ExecutionJournal(cfg["journal"])
+    intent = j.intent_id("payments", "client:alice", "invoice-7")
+    print(f"  journal while A is inside execute(): {j.state(intent)}")
+    calls = []
+
+    class Executor:
+        def execute(self, command, ctx):
+            calls.append(ctx["attempt_id"])
+            with open(cfg["world"], "a") as fh:
+                fh.write(ctx["attempt_id"] + "\n")
+            return None
+    b = ex.ExecutionCoordinator(j, decide=lambda c: ("ALLOW", []), executor=Executor(),
+                                verify=lambda r, ctx: receipts.verify_receipt(r, expected=ctx, allowed_signers=signers))
+    print("  B (client retry, same key): submit returned", b.submit("payments", "client:alice", "invoice-7",
+                                                                  {"op": "transfer", "amount": 100}, "sha256:auth"))
+    if part2:
+        effects_now = len(open(cfg["world"]).read().split()) if os.path.exists(cfg["world"]) else 0
+        print(f"  a person checks the world now: {effects_now} effect(s); the journal says "
+              f"{j.events(intent)[-1]['detail'].get('why')!r}")
+        b.reconcile_no_effect(intent, "human:operator", "checked the bank: no transfer")
+        print("  after RECONCILED_NO_EFFECT, a later retry: submit returned",
+              b.submit("payments", "client:alice", "invoice-7", {"op": "transfer", "amount": 100}, "sha256:auth"))
+    open(cfg["go"], "w").close()
+    out = a.communicate(timeout=60)[0].strip()
+    print("  " + out)
+    evs = j.events(intent)
+    journaled = [e for e in evs if "receipt" in e["detail"]]
+    print(f"  final journal: {[e['to'] for e in evs]}")
+    print(f"  world effects: {len(open(cfg['world']).read().split())}; A's executor produced a valid receipt: "
+          f"{receipts.verify_receipt(json.load(open(cfg['receipt_out'])), expected=next(e['detail']['context'] for e in evs if e['to'] == ex.DISPATCHED), allowed_signers=signers)[1]}; "
+          f"events carrying a receipt in the journal: {len(journaled)}")
+
+
+print("Part 1: duplicate submission while the first is still executing")
+run(False)
+print("Part 2: ... and a person acts on the coordinator's 'effect unknown' (the admitted RECONCILED_NO_EFFECT path)")
+run(True)

@@ -18,6 +18,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SKILLS = ROOT / ".claude" / "skills"
+# Hand-written skills with their own structure (not built from skills.json). Listed by name, so any other extra folder is
+# still reported as drift. test-vacuity-audit: a pointer to tools/test_vacuity_audit.py (SK-1, docs/SK1_RESULTS.md).
+STANDALONE = frozenset({"test-vacuity-audit"})
 HEADING = "## Operating contract — binding for this invocation\n"
 RESPONSE = ("## Response contract\n"
             "Report **observed facts**, **uncertainties**, **constraints**, **action taken**, **verification state**, "
@@ -69,7 +72,7 @@ def main(argv: list[str]) -> int:
     expected = {s["name"]: render(s, contract) for s in skills}
     present = {p.name for p in SKILLS.iterdir() if p.is_dir()} if SKILLS.exists() else set()
     if "--check" in argv:
-        problems = [f"extra skill folder: {n}" for n in sorted(present - set(expected))]
+        problems = [f"extra skill folder: {n}" for n in sorted(present - set(expected) - STANDALONE)]
         for name, text in expected.items():
             path = SKILLS / name / "SKILL.md"
             if not path.exists():

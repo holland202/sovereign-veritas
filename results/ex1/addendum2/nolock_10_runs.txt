@@ -1,0 +1,4 @@
+# I-4b again: the tool's own run() for the lock mutants, 10 times each (reviewer, before: no-lock survived 12 of 30)
+no-lock: KILLED 10 of 10, by ['test_f3_a_reader_waits_for_an_append_instead_of_calling_it_corrupt']
+no-lock-in-append: KILLED 10 of 10, by ['test_i4_two_appends_cannot_interleave']
+no-lock-in-reserve: KILLED 10 of 10, by ['test_i4_two_reservations_cannot_interleave']

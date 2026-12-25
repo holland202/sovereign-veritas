@@ -13,10 +13,12 @@
 > Cross-platform legs on the release revision `ecd4de9`: all 6 PASS, including s390x big-endian and ppc64le under QEMU emulation (not IBM hardware), run after the tag (xplat run `37990718927`, attempt 3).
 > Issues and breaks are still welcome; the owner will answer them.
 > **Maintenance release v0.2.1: tagged 2026-10-30.** It fixes SV-ATTACK-001 Q1/Q3 (self-tested, **not independently reviewed**). The independent review the tag waited for from 2026-10-16 did not take place; the release was made without it so that the latest release is no longer one affected by Q1/Q3. See [docs/RELEASE_NOTES_v0.2.1.md](docs/RELEASE_NOTES_v0.2.1.md).
+> **Note, 2026-12-25: that tag is not on GitHub.** `git ls-remote --tags` lists `v0.2.0` and one archive tag, and there is no `v0.2.1`. Until it is pushed, use `main`: the newest published tag, `v0.2.0`, still has Q1 and Q3.
+> **Research report, 2026-12-25:** [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) shows, with charts, what the evidence supports, what broke and what is still open.
 
 ## AI governance and agent action authorization — project overview
 
-**AI agent governance / fail-closed authorization research.** Sovereign Veritas is a research prototype for **evidence-bound AI actions**: it evaluates a proposed action against declared capabilities, policy, evidence, and runtime state before returning ALLOW, DEFER, or REFUSE. Its separate deterministic verifier can re-check whether a *recorded decision* followed the Gate contract. These mechanisms do **not** authenticate the outside world, prove execution effects, or establish production-grade security. The project is maintenance-only; please read the status and negative findings below before reuse.
+**AI agent governance / fail-closed authorization research.** Sovereign Veritas is a research prototype for **evidence-bound AI actions**: it evaluates a proposed action against declared capabilities, policy, evidence, and runtime state before returning ALLOW, DEFER, or REFUSE. Its separate deterministic verifier can re-check whether a *recorded decision* followed the Gate contract. These mechanisms do **not** authenticate the outside world, prove execution effects, or establish production-grade security. Please read the status and negative findings below before reuse.
 
 **Related independent research, not an integrated or validated platform:** [Evidence Ledger](https://github.com/holland202/evidence-ledger) (evidence-state accounting), [Veritas Companion](https://github.com/holland202/veritas-companion) (evidence-grounded model delegation), [SLC v12](https://github.com/holland202/slc-v12-) (experimental memory admission), [SKN-V1](https://github.com/holland202/skn-v1-) (simulated swarm controls), [Veritas-Origin](https://github.com/holland202/veritas-origin) (experimental research prechecks), and [Principia Artificialis](https://github.com/holland202/principia-artificialis) (research methodology). These repositories make different claims and have separate validation status. See [discoverability audit](docs/DISCOVERABILITY_AUDIT_2026-10-11.md) for the scope of these documentation changes.
 
@@ -79,7 +81,9 @@ independent reimplementations of the Gate that reproduce the contract digest.
   private review by Davorin Popović, reproduced here). The ledger's duplicate check runs after `execute()`. A two-thread race does the
   same, and a write failure after a successful execute leaves an effect with no record. The sequential case is
   closed (PR #8: a known `record_id` is refused before execution). The race and the effect-without-record case
-  are **open**; they are workflow/ledger limits, not Gate-contract issues, and XB-2 tests the candidate mechanisms.
+  are **open**; they are workflow/ledger limits, not Gate-contract issues, and XB-2 tests the candidate mechanisms. A
+  write-ahead execution journal removes both in a prototype that `EvidenceWorkflow` does not use yet (EX-1,
+  [docs/EX1_RESULTS.md](docs/EX1_RESULTS.md); its registered fuzz run was refuted and three journal defects were fixed).
 - **A stale completion could overwrite a fresh reservation in the file store** (SEC-004,
   [docs/SEC004_RESULTS.md](docs/SEC004_RESULTS.md): `SECURITY_FAIL` in a forced local schedule, 2026-10-11).
   Fixed by a per-key OS lock in `FileReservations` (SEC-005, PR #98,
@@ -91,7 +95,7 @@ independent reimplementations of the Gate that reproduce the contract digest.
   broken so the executor runs on REFUSE/DEFER, the record, the package and `verify_package.py` still say "no
   execution recorded" and verify CONSISTENT. `SUCCEEDED` means the executor returned without raising: a no-op and a
   wrong action both record `SUCCEEDED`. The test suite does catch the broken guard (35 tests fail). **Open**; the
-  candidate real fix is an executor-issued effect receipt the verifier checks. EO-2 ([docs/EO2_RESULTS.md](docs/EO2_RESULTS.md)) tested that and an opt-in independent observer: a receipt catches 2 of 7 attacks; a bound read-back of the target's state catches 6 of 7 after Amendment 1 (the registered rule was refuted on one case) and misses a compromised observer. Self-tested, on a file-backed stand-in.
+  candidate real fix is an executor-issued effect receipt the verifier checks. EO-2 ([docs/EO2_RESULTS.md](docs/EO2_RESULTS.md)) tested that and an opt-in independent observer: a receipt catches 2 of 7 attacks; a bound read-back of the target's state catches 6 of 7 after Amendment 1 (the registered rule was refuted on one case) and misses a compromised observer. Self-tested, on a file-backed stand-in. EX-1 builds such receipts in the same prototype; the verifier does not check them yet. A receipt proves who claimed the effect, not that it happened.
 - **"PASS" and "authorized" are labels the caller writes.** An external review filed eleven breaks
   ([issue #4](https://github.com/holland202/sovereign-veritas/issues/4)). Two are fixed; the rest are
   assigned to `sv.gate/1`.
@@ -101,8 +105,13 @@ independent reimplementations of the Gate that reproduce the contract digest.
   reason. All fail closed. Under a declared world model, only "never searched" changes an outcome (a caller that
   cannot see it retries instead of searching). A missing runtime value REFUSEs while a missing evidence item
   DEFERs. The `epistemic.py` vocabulary is not read by the Gate.
-- **No second, independent implementation exists yet.** The kernel and the verifier agree on all 4690
-  vectors, but both were written by one author.
+- **Little independence.** Six implementations of the Gate pass all 4690 vectors. Five share an author or a vendor: the
+  kernel, the verifier, a Go port and a Rust port by this project with Claude, and a second Rust port written from
+  CONTRACT.md alone by a separate Claude agent. One came from outside: a Python port written by OpenAI Codex at Putluru
+  Sandeep's direction (PR #86; its conformance was re-run here). The vectors are generated from the kernel, so passing them
+  shows agreement with this project's reading of the rules, not that the rules are right. The blind Rust port also showed
+  that the vectors leave some vocabulary words and rounding ties unpinned
+  ([docs/DIFFERENTIAL_RESULTS.md](docs/DIFFERENTIAL_RESULTS.md)). No independent human security review of the code is on record.
 
 ```mermaid
 flowchart LR
@@ -234,7 +243,7 @@ Every package states these, and the verifier fails a package that drops one:
 | Gate: 4608-case decision lattice | identical decision digest | S25 3.14.6; container 3.10 and 3.12 |
 | Gate: deliberate bugs planted | 19 of 19 caught | S25 and container |
 | A real package made on the S25 | 16 of 16 checks, `CONSISTENT` | S25 |
-| Damaged copies of that package | 0 of 17,157 truncations, 0 of 200 bit flips accepted | S25 (2026-09-25, and rerun 2026-10-04 with main's verifier); same result in a Linux container. The package is now published, unsigned: `evidence/device/sv_package_de9fee31b190.json` (`python tools/package_recovery_sim.py evidence/device/sv_package_de9fee31b190.json`). Until 2026-10-04 it was on the device only, which an outside reproduction ([docs/external](docs/external/amos-tipton_2026-10-04_reproduction_README.md)) pointed out. The tool calls `verify()` directly, so it does not exercise the hardened parser or the signature and witness path |
+| Damaged copies of that package | 0 of 17,157 truncations, 0 of 200 bit flips accepted | S25 (2026-09-25, and rerun 2026-10-04 with main's verifier); same result in a Linux container. The package is now published, unsigned: `evidence/device/sv_package_de9fee31b190.json` (`python tools/package_recovery_sim.py evidence/device/sv_package_de9fee31b190.json --legacy`). Until 2026-10-04 it was on the device only, which an outside reproduction ([docs/external](docs/external/amos-tipton_2026-10-04_reproduction_README.md)) pointed out. The tool calls `verify()` directly, so it does not exercise the hardened parser or the signature and witness path |
 | Fully consistent rewrite | verifies — the documented limit | container |
 | Single-field rewrites of a real S25 package, every digest recomputed | 405 of 796 verify (33 fields: recorded data nothing can recompute) | S25, unsigned |
 | Same sweep, same S25 package, signed | 0 of 796 verify | S25 |
@@ -247,11 +256,11 @@ Every package states these, and the verifier fails a package that drops one:
 | The two measured packages, signed and published, checked from a fresh clone | 20 of 20 each, `SIGNED:holland202` | container |
 | Single-field rewrites of the published DEFER package | 0 of 807 verify signed (408 unsigned) | container |
 | Published evidence re-checked on every push | every package signed and consistent; every witness entry published | CI, 9 jobs |
-| Verifier guards switched off one at a time | 27 of 27 make a test fail (2 needed new tests; full run 2026-10-03, ssh-keygen and pymavlink installed so no test skipped) | container, CI |
+| Verifier guards switched off one at a time | 29 of 29 make a test fail (CI at `b200eb0`, 2026-12-25, `results/report/ci_red_team_b200eb0.txt`; 27 of 27 on 2026-10-03, when 2 needed new tests) | CI; container for the 2026-10-03 run |
 | Static scan for verification code with no fail path (vacuity_lint) | 0 findings in 66 files | container, CI |
 | Gate contract: kernel and verifier against 4690 vectors | both conform, one digest | container, CI, S25 |
 | Contract rules switched off one at a time | 22 of 23 fail a vector; the 23rd cannot be reached | container, CI |
-| Reproduction by anyone else | **none yet** | — |
+| Reproduction by anyone else | one: Amos Tipton (AI-assisted), 2026-10-04, commits `d37779c` and `2c825b8`: packages, test suite, conformance and guard mutants agreed with this project's runs. Mostly author-supplied tests; not an endorsement or a security review | [docs/external](docs/external/amos-tipton_2026-10-04_reproduction_README.md) |
 
 Details and raw output: [docs/GATE_CONSTRAINT.md](docs/GATE_CONSTRAINT.md),
 [docs/EVIDENCE_PACKAGE.md](docs/EVIDENCE_PACKAGE.md), [docs/THERMAL_ZONES.md](docs/THERMAL_ZONES.md),

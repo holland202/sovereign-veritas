@@ -1,0 +1,11 @@
+# i1_fuzz_i4_oracle_blind on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 200 characters when it was printed. The uncut file is lost.
+real code: submit -> EFFECT_UNCONFIRMED
+   world: 1 effect(s), attempt ids ['5e454b09ded21992']
+   DISPATCHED events: 1
+   fuzzer check() -> no violation
+PLANT-A retry-on-raise: submit -> EFFECT_UNCONFIRMED
+   world: 2 effect(s), attempt ids ['d6dee0c9b3b1969c', 'd6dee0c9b3b1969c']
+   DISPATCHED events: 1
+   fuzzer check() -> no violation
+exit 0

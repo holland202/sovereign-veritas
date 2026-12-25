@@ -1,0 +1,9 @@
+# f5_no_directory_fsync on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 220 characters when it was printed. The uncut file is lost.
+submit -> EFFECT_UNCONFIRMED
+  fsync on file      .307ea8eac94a5c527e53468c2682bbc66c4900e
+  fsync on file      307ea8eac94a5c527e53468c2682bbc66c4900e7
+  fsync on file      307ea8eac94a5c527e53468c2682bbc66c4900e7
+  fsync on file      307ea8eac94a5c527e53468c2682bbc66c4900e7
+directory fsyncs: 0 of 4 fsync calls
+exit 0

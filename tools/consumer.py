@@ -28,10 +28,64 @@ replacement, not a durability guarantee against power loss or a failing disk.
 What it does not do: protect a consumer on first use (no anchor yet), or detect a rollback that
 happened before this consumer ever looked.
 """
-import argparse, hashlib, importlib.util, json, os, sys, tempfile
+import argparse, hashlib, importlib.util, json, os, sys, tempfile, time
 
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+LOCK_TIMEOUT_S = 30.0
+
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+try:
+    import msvcrt
+except ImportError:  # POSIX
+    msvcrt = None
+
+
+class LockTimeout(Exception):
+    """Could not claim the state lock in time (another consumer holds it). Never silently proceeds without the lock
+    (RP-1, docs/RP1_RESULTS.md, P6/P7: load-check-write with no lock let a forced interleaving double-accept)."""
+
+
+def _acquire_lock(lock_path, timeout=LOCK_TIMEOUT_S, poll=0.01):
+    """Exclusive advisory lock on lock_path, released by the operating system when the holder exits or is killed.
+
+    7a03566 used an O_CREAT|O_EXCL lock file instead; a consumer killed while holding it left the file behind and every
+    later consumer timed out until a person deleted it (K1, docs/RP1_FIX_RESULTS.md addendum). fcntl.flock (POSIX) and
+    msvcrt.locking (Windows) are both released at process exit. The file is never unlinked: unlinking a locked file lets
+    two processes lock two different inodes. With neither primitive available this fails closed. Windows: not validated."""
+    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            if fcntl is not None:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            elif msvcrt is not None:
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            else:
+                os.close(fd)
+                raise LockTimeout("no operating-system file lock available on this platform")
+            return fd
+        except OSError:  # BlockingIOError on POSIX, PermissionError/OSError on Windows: held by someone else
+            if time.monotonic() >= deadline:
+                os.close(fd)
+                raise LockTimeout(f"could not claim {lock_path!r} within {timeout}s (another consumer holds it)")
+            time.sleep(poll)
+
+
+def _release_lock(fd):
+    try:
+        if fcntl is not None:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        elif msvcrt is not None:
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+    finally:
+        os.close(fd)
 
 
 def load_verifier():
@@ -91,18 +145,9 @@ def write_state(path, state):
         raise
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["accept"])
-    ap.add_argument("package")
-    ap.add_argument("--witness-log", required=True)
-    ap.add_argument("--state", required=True)
-    # W1: required, all three. A missing one is an argparse usage error (exit 2), never an unsigned accept.
-    ap.add_argument("--signature", required=True)
-    ap.add_argument("--allowed-signers", required=True)
-    ap.add_argument("--identity", required=True)
-    a = ap.parse_args()
-    vp = load_verifier()
+def accept(a, vp):
+    """Check, decide and write the state; always ends in sys.exit. The caller holds the state lock throughout: the state is
+    read, checked and written as one claim (RP-1 P6: a state read before the lock could be stale when it was written)."""
     try:
         data = vp.read_package_bytes(a.package)  # SEC-1 port F2/F3: same bounds as the verifier
         for what, path in (("signature", a.signature), ("allowed-signers", a.allowed_signers)):
@@ -123,8 +168,12 @@ def main():
         state = load_state(a.state)
         ok_c, why, new = consumer_check(vp, pkg, entries, state)
         checks.append(("consumer", ok_c, why))
+        # KL-P5: a principal pattern such as `*` must not read as a key listed for this identity by name.
+        label = (vp.authenticity_label(a.identity, [vp.signature_listing(data, a.signature, a.allowed_signers, a.identity)])
+                 if all(ok for _, ok, _ in checks) else None)
+    # MemoryError (RE-1, docs/KL1_RE1_PREREG.md): an exhausted consumer exited 1, which reads as REFUSED.
     except (vp.WitnessUnreadable, vp.SignatureUnavailable, OSError, ValueError, KeyError, TypeError,
-            AttributeError, IndexError, RecursionError) as exc:
+            AttributeError, IndexError, RecursionError, OverflowError, MemoryError) as exc:
         print(f"COULD NOT LOOK: {type(exc).__name__}: {exc}")
         sys.exit(2)
     for name, ok, detail in checks:
@@ -136,11 +185,37 @@ def main():
             print(f"COULD NOT LOOK: state not written ({type(exc).__name__}: {exc}); previous state unchanged")
             print("CONSUMER  NOT ACCEPTED  (state unchanged)")
             sys.exit(2)
-        print(f"CONSUMER  ACCEPTED  authenticity=SIGNED:{a.identity}  contract=BOUND:{pkg['contract']['id']}"
+        print(f"CONSUMER  ACCEPTED  authenticity={label}  contract=BOUND:{pkg['contract']['id']}"
               "  (state updated)")
         sys.exit(0)
     print("CONSUMER  REFUSED  (state unchanged)")
     sys.exit(1)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["accept"])
+    ap.add_argument("package")
+    ap.add_argument("--witness-log", required=True)
+    ap.add_argument("--state", required=True)
+    # W1: required, all three. A missing one is an argparse usage error (exit 2), never an unsigned accept.
+    ap.add_argument("--signature", required=True)
+    ap.add_argument("--allowed-signers", required=True)
+    ap.add_argument("--identity", required=True)
+    a = ap.parse_args()
+    # Review 2026-10-07, F4: os.replace() on a symlinked --state replaced the link with a file, so the two names held two
+    # states (and took two locks). Resolve the path once, before locking or writing.
+    a.state = os.path.realpath(a.state)
+    vp = load_verifier()
+    try:
+        lock_fd = _acquire_lock(a.state + ".lock")
+    except (LockTimeout, OSError) as exc:  # OSError: e.g. the state directory does not exist; exit 1 would read as REFUSED
+        print(f"COULD NOT LOOK: state lock: {type(exc).__name__}: {exc}")
+        sys.exit(2)
+    try:
+        accept(a, vp)
+    finally:
+        _release_lock(lock_fd)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,80 @@
+# First run of the rewritten tool, 2026-12-25. RECOVERED from the session's terminal output (lines cut at 230 characters); it was printed, not saved.
+# Every ERROR is a parsing mistake of the tool (pytest -rs hides the FAILED lines): pytest exit 1 means that a test failed. The SURVIVED lines are real.
+  (unmutated)                              SURVIVED    183 passed in 9.97s
+  fix3-authorized-off                      ERROR       pytest exit 1: 1 failed, 16 passed in 6.87s
+  fix3-attempt-reuse-off                   ERROR       pytest exit 1: 1 failed, 16 passed in 6.81s
+  fix3-dispatch-binding-off                ERROR       pytest exit 1: 1 failed, 9 passed in 6.82s
+  fix3-ack-receipt-off                     ERROR       pytest exit 1: 1 failed, 22 passed in 6.86s
+  fix2-attestation-off                     ERROR       pytest exit 1: 1 failed, 35 passed in 6.92s
+  fix2+3-attest-binding-off                ERROR       pytest exit 1: 1 failed, 25 passed in 7.15s
+  fix1-actor-off                           ERROR       pytest exit 1: 1 failed, 53 passed in 7.38s
+  basis-off                                ERROR       pytest exit 1: 1 failed, 56 passed in 6.99s
+  finalized-free                           ERROR       pytest exit 1: 1 failed, 62 passed in 7.48s
+  read-admit-off                           ERROR       pytest exit 1: 1 failed, 23 passed in 7.00s
+  read-intent-off                          ERROR       pytest exit 1: 1 failed, 34 passed in 7.24s
+  table-edge-added                         SURVIVED    183 passed in 16.53s   EQUIVALENT (fix 3: a DISPATCHED needs an AUTHORIZED event just before it to bind to); witness: table-edge+dispatch-rule-off
+  table-edge+dispatch-rule-off             ERROR       pytest exit 1: 1 failed, 6 passed in 6.87s
+  chain-off                                ERROR       pytest exit 1: 1 failed, 31 passed in 7.28s
+  digest-off                               ERROR       pytest exit 1: 1 failed, 26 passed in 7.00s
+  torn-off                                 NOT APPLIED pattern count 0: '        if not raw.endswith(b"\n"):'
+  append-creates                           SURVIVED    183 passed in 12.42s
+  recover-redispatch                       ERROR       pytest exit 1: 1 failed, 22 passed in 7.01s
+  dispatch-after-execute                   ERROR       pytest exit 1: 1 failed, 22 passed in 7.19s
+  raise-is-no-effect                       ERROR       pytest exit 1: 1 failed, 43 passed in 7.55s
+  late-receipt-any-state                   ERROR       pytest exit 1: 1 failed, 47 passed in 7.44s
+  observer-ignored                         ERROR       pytest exit 1: 1 failed, 48 passed in 7.79s
+  n1-executor-gets-the-caller-s-object     ERROR       pytest exit 1: 1 failed, 105 passed in 10.36s
+  n1-policy-gets-the-caller-s-object       ERROR       pytest exit 1: 1 failed, 108 passed in 9.92s
+  n1-policy-change-ignored                 ERROR       pytest exit 1: 1 failed, 108 passed in 10.59s
+  n1-canonical-form-off                    ERROR       pytest exit 1: 1 failed, 109 passed in 9.98s
+  n4-executor-context-shared               SURVIVED    183 passed in 13.15s
+  n4-verifier-context-shared               ERROR       pytest exit 1: 1 failed, 118 passed in 9.73s
+  n4-verifier-receipt-shared               ERROR       pytest exit 1: 1 failed, 118 passed in 9.61s
+  f1-verifier-exception-escapes            ERROR       pytest exit 1: 1 failed, 119 passed in 9.24s
+  f1-truthy-attests                        ERROR       pytest exit 1: 1 failed, 124 passed in 10.76s
+  f1-unavailable-is-unconfirmed            ERROR       pytest exit 1: 1 failed, 103 passed in 8.62s
+  f1-unrecordable-receipt-escapes          ERROR       pytest exit 1: 1 failed, 111 passed in 8.92s
+  f1-receipt-size-off                      ERROR       pytest exit 1: 1 failed, 116 passed in 9.38s
+  f1-receipt-canonical-off                 SURVIVED    183 passed in 12.94s
+  f1-message-not-escaped                   ERROR       pytest exit 1: 1 failed, 128 passed in 8.61s
+  f1-message-unbounded                     ERROR       pytest exit 1: 1 failed, 128 passed in 8.47s
+  f1-journal-refusal-escapes               ERROR       pytest exit 1: 1 failed, 117 passed in 8.43s
+  f2-lease-off                             ERROR       pytest exit 1: 1 failed, 140 passed in 9.56s
+  f2-recover-without-lease                 ERROR       pytest exit 1: 1 failed, 141 passed in 9.67s
+  f2-lease-not-released                    ERROR       pytest exit 1: 1 failed, 143 passed in 9.67s
+  f2-moved-state-loses-receipt             ERROR       pytest exit 1: 1 failed, 144 passed in 13.24s
+  f2-contradiction-silent                  ERROR       pytest exit 1: 1 failed, 145 passed in 9.33s
+  f2-known-receipt-alarms                  SURVIVED    183 passed in 11.83s
+  f3-reader-does-not-wait                  ERROR       pytest exit 1: 1 failed, 147 passed in 9.09s
+  f5-no-directory-fsync                    ERROR       pytest exit 1: 1 failed, 148 passed in 10.99s
+  f5-new-directory-not-fsynced             ERROR       pytest exit 1: 1 failed, 149 passed in 9.89s
+  f7-fields-open                           ERROR       pytest exit 1: 1 failed, 160 passed in 10.45s
+  f7-types-off                             ERROR       pytest exit 1: 1 failed, 153 passed in 11.86s
+  f7-nesting-escapes                       ERROR       pytest exit 1: 1 failed, 157 passed in 10.56s
+  f7-writer-does-not-read-back             ERROR       pytest exit 1: 1 failed, 150 passed in 10.02s
+  f7-command-digest-off                    ERROR       pytest exit 1: 1 failed, 156 passed in 10.78s
+  f7-reserved-without-digest               ERROR       pytest exit 1: 1 failed, 164 passed in 12.10s
+  f8-spelling-off                          ERROR       pytest exit 1: 1 failed, 150 passed in 10.23s
+  f9-empty-is-no-journal                   ERROR       pytest exit 1: 1 failed, 159 passed in 10.57s
+  f12-intent-unchecked                     ERROR       pytest exit 1: 1 failed, 170 passed in 10.07s
+  n3-hard-link                             ERROR       pytest exit 1: 1 failed, 139 passed in 11.33s
+  no-lock                                  ERROR       pytest exit 1: 1 failed, 2 passed in 3.73s
+  no-lock-in-append                        ERROR       pytest exit 1: 1 failed, 177 passed in 12.53s
+  no-lock-in-reserve                       ERROR       pytest exit 1: 1 failed, 2 passed in 3.68s
+  n2-relative-program                      ERROR       pytest exit 1: 1 failed, 137 passed in 10.54s
+  f1-receipt-check-raises                  ERROR       pytest exit 1: 1 failed, 133 passed in 10.19s
+  f1-receipt-nesting-raises                SURVIVED    183 passed in 13.08s
+  f1-receipt-too-big-verified              ERROR       pytest exit 1: 1 failed, 130 passed in 9.84s
+  f1-executor-id-unchecked                 ERROR       pytest exit 1: 1 failed, 131 passed in 9.52s
+  f1-signature-not-ascii                   ERROR       pytest exit 1: 1 failed, 129 passed in 10.22s
+  receipt-fields-open                      ERROR       pytest exit 1: 1 failed, 71 passed in 7.26s
+  receipt-schema-off                       SURVIVED    183 passed in 13.46s
+  receipt-binding-off                      ERROR       pytest exit 1: 1 failed, 72 passed in 7.71s
+  receipt-signature-off                    ERROR       pytest exit 1: 1 failed, 76 passed in 7.66s
+  receipt-failed-attests                   ERROR       pytest exit 1: 1 failed, 80 passed in 7.68s
+  receipt-namespace-shared                 ERROR       pytest exit 1: 1 failed, 70 passed in 7.05s
+VERDICT  NOT ESTABLISHED: fix3-authorized-off, fix3-attempt-reuse-off, fix3-dispatch-binding-off, fix3-ack-receipt-off, fix2-attestation-off, fix2+3-attest-binding-off, fix1-actor-off, basis-off, finalized-free, read-admit-off, re
+
+real	3m10.148s
+user	11m57.734s
+sys	0m20.791s

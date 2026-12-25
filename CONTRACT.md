@@ -8,8 +8,9 @@ language and prove it decides the same way. The rules below are taken from the c
 `replay_gate` in `tools/verify_package.py`, a Go port (`ports/go`, C6) and a Rust port (`ports/rust`, C7), all
 four by the same author (Claude), so agreeing proves less than it sounds; and an independent Python port
 (`ports/python_independent`), written by OpenAI Codex at Putluru Sandeep's direction (PR #86), whose conformance
-was contributor reported and has since been re-run here (self-tested, DIFF-001). Registration and results:
-`docs/GATE_CONTRACT.md`.
+was contributor reported and has since been re-run here (self-tested, DIFF-001). A sixth, `ports/rust_blind`, was written by
+a separate Claude agent from this file and the vectors alone (same vendor; `docs/DIFFERENTIAL_RESULTS.md`). Registration and
+results: `docs/GATE_CONTRACT.md`.
 
 ## Test your implementation
 

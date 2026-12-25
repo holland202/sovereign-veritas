@@ -1,0 +1,8 @@
+# d1_docstring_claims on 230f3e4 (pinned worktree). Recovered from the session's terminal output;
+# each line was cut at 220 characters when it was printed. The uncut file is lost.
+(a) 'EffectObserver' defined in execution.py: False
+    submit -> EFFECT_ATTESTED
+    after append(FINALIZED, actor='human:anyone', basis='the executor said so'): FINALIZED | observer ever ran: False
+(b) submit with no receipt -> EFFECT_UNCONFIRMED
+    EFFECT_UNCONFIRMED -> EFFECT_DISPUTED accepted with no receipt in the journal: EFFECT_DISPUTED | receipts in journal: 0
+exit 0
