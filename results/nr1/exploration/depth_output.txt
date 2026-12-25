@@ -1,0 +1,4 @@
+# python3.X results/nr1/exploration/depth.py, at bd7de69, Linux x86_64
+3.11.18 deepest that works {'list': 489, 'dict': 489} | effect without a record at depths [('list', 490), ('dict', 490)]
+3.12.3 deepest that works {'list': 496, 'dict': 986} | effect without a record at depths [('dict', 987)]
+3.13.18 deepest that works {'list': 496, 'dict': 985} | effect without a record at depths [('dict', 986)]

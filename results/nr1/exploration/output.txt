@@ -1,0 +1,25 @@
+# python results/nr1/exploration/probe.py, at bd7de69, Python 3.13.18, Linux x86_64
+control: ordinary run                                  key=yes effects=1 records=1 ['SUCCEEDED']    -> returned                 executed=True
+control: ordinary run                                  key=no  effects=1 records=1 ['SUCCEEDED']    -> returned                 executed=True
+a surrogate in parameters                              key=yes effects=1 records=0 []               -> UnicodeEncodeError       executed=None   <== EFFECT, NO RECORD
+a surrogate in parameters                              key=no  effects=1 records=0 []               -> UnicodeEncodeError       executed=None   <== EFFECT, NO RECORD
+b surrogate in metadata                                key=yes effects=1 records=0 []               -> UnicodeEncodeError       executed=None   <== EFFECT, NO RECORD
+b surrogate in metadata                                key=no  effects=1 records=0 []               -> UnicodeEncodeError       executed=None   <== EFFECT, NO RECORD
+c surrogate in record_id                               key=yes effects=1 records=0 []               -> UnicodeEncodeError       executed=None   <== EFFECT, NO RECORD
+c surrogate in record_id                               key=no  effects=1 records=0 []               -> UnicodeEncodeError       executed=None   <== EFFECT, NO RECORD
+d surrogate in input_digest                            key=yes effects=1 records=0 []               -> UnicodeEncodeError       executed=None   <== EFFECT, NO RECORD
+d surrogate in input_digest                            key=no  effects=1 records=0 []               -> UnicodeEncodeError       executed=None   <== EFFECT, NO RECORD
+e error text with a surrogate (non-UTF-8 file name)    key=yes effects=1 records=1 ['UNKNOWN']      -> FileNotFoundError        executed=None
+e error text with a surrogate (non-UTF-8 file name)    key=no  effects=1 records=1 ['FAILED']       -> FileNotFoundError        executed=None
+f exception whose text raises                          key=yes effects=1 records=0 []               -> RuntimeError             executed=None   <== EFFECT, NO RECORD
+f exception whose text raises                          key=no  effects=1 records=0 []               -> RuntimeError             executed=None   <== EFFECT, NO RECORD
+g KeyboardInterrupt in the executor                    key=yes effects=1 records=0 []               -> KeyboardInterrupt        executed=None   <== EFFECT, NO RECORD
+g KeyboardInterrupt in the executor                    key=no  effects=1 records=0 []               -> KeyboardInterrupt        executed=None   <== EFFECT, NO RECORD
+h SystemExit in the executor                           key=yes effects=1 records=0 []               -> SystemExit               executed=None   <== EFFECT, NO RECORD
+h SystemExit in the executor                           key=no  effects=1 records=0 []               -> SystemExit               executed=None   <== EFFECT, NO RECORD
+i executor returns None                                key=yes effects=1 records=1 ['SUCCEEDED']    -> returned                 executed=False
+i executor returns None                                key=no  effects=1 records=1 ['SUCCEEDED']    -> returned                 executed=False
+j reservations.complete raises OSError                 key=yes effects=1 records=0 []               -> OSError                  executed=None   <== EFFECT, NO RECORD
+k executor changes directory, relative ledger path     key=yes effects=1 records=0 []               -> returned                 executed=True   <== EFFECT, NO RECORD
+k executor changes directory, relative ledger path     key=no  effects=1 records=0 []               -> returned                 executed=True   <== EFFECT, NO RECORD
+nesting depths with an effect and no record: [] count 0
