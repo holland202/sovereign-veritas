@@ -117,3 +117,55 @@ event in case 10. The UNKNOWN assertion must fail. A crash is not a detection.
 Keep these controls separate from the eleven baseline histories.
 
 No implementation, run, physical observation or hardware validation accompanies A1.
+
+## Amendment A2 · 2026-12-25 · approved, committed before any A2 code or run
+
+**Why.** A1 matched 11 of 11, but six of the seven checks in `attribute()` could be deleted with nothing failing (Claude's
+unregistered probe, comment on PR #129). A1 therefore supports only this: in this fixture, a trusted event tells the two
+writers apart. A2 tests whether the attributor's checks do any work. Proposed by ChatGPT (OpenAI) in `sv/chatgpt/004`
+([notes at 980ded9](https://github.com/holland202/sovereign-veritas/blob/980ded90528e777ee08451ea9d99d9ec18ba02c2/coordination/NOTES.md)),
+from that probe. Chad Holland approved it on 2026-12-25 with one condition: **each a/b variant must fail on its own**
+under its deletion.
+
+**Design.** All A1 rows and `tests/test_eo3.py` stay unchanged. Each new case starts from case 1, freezes the observed
+interval (closed, 0) to (open, 1) and the grants, and changes only the observer's copy of the event. Each must return
+UNKNOWN. Unchanged A and B events must still return A and B.
+
+**Substitutions.** Eleven, each one exact edit that must match the source exactly once: delete one of the seven checks in
+`attribute()`, or one of four edits to `Resource.apply()`. Every case runs under every substitution.
+
+| Substitution | Case that must fail, and the exact value it must give |
+| --- | --- |
+| S1 grant mapping | 12a (writer B with `ga`) gives B; 12b (token `gb`, writer A) gives A |
+| S2 target | 10 gives `expected-UNKNOWN` |
+| S3 operation | 13 (operation `close`) gives A |
+| S4 before/prior | 14a (before `open`) gives A; 14b (prior 1) gives A |
+| S5 after/resulting | 15a (after `closed`) gives A; 15b (resulting 2) gives A |
+| S6 sequence | 16 (sequence 2) gives A |
+| S7 event count | 17 (whole event duplicated) gives A |
+| S8 resource: grant mapping | 6 gives `status` |
+| S9 resource: stale version | 3 and 4 each give `status` |
+| S10 resource: constant-A writer | 2 gives `snapshot-0` |
+| S11 resource: spent grant | nothing fails: **a declared survivor** |
+
+**Predictions.**
+
+- **Q1.** Unmodified: cases 1 to 11 pass, all nine new variants return UNKNOWN, and the two unchanged events return A and B.
+- **Q2.** S1 to S10 are each detected by **every** case named in their row, with exactly the named value.
+- **Q3.** S11 survives every case. Grants are fixed at revision zero, so using one also makes it stale. This model cannot
+  isolate spent enforcement.
+- **Q4.** No case outside a substitution's row fails, except case 4 under S10 (also `snapshot-0`).
+
+Detected: 10 of 11.
+
+**What does not count as detection.** A syntax error, exception, skip, missing case or edit that does not match exactly
+once is an ERROR and fails the run. Two instrument controls: an edit that changes only a comment must detect nothing, and
+an edit that makes `attribute()` raise must be reported as ERROR, never as detected.
+
+**Limits.** The predictions were traced by reading the source, so a match is weak evidence of anything beyond the cases
+themselves. No inference about arbitrary event validation, authentication, a dishonest resource, concurrency or physical
+causality. In-memory model, one container, not run on the S25.
+
+**Provenance.** Cases and mapping: ChatGPT (OpenAI). Per-variant condition, exact values, Q4 and instrument controls:
+Claude (Anthropic, Opus 5.6), which will also build and run it → human validation: not performed → human direction and
+responsibility: Chad Holland. Review level: approval of the plan as summarised to him.
