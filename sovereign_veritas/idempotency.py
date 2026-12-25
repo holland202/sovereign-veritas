@@ -18,9 +18,14 @@ fence checked by the action's target (OBS-1).
 
 The caller must choose the key when the intent is created, before the first attempt. A fresh key per attempt
 defeats this (RK-2 case A3).
+
+SQ-2 (docs/SQ2_PREREG.md): COMPLETED is final, a move never creates an entry, and a claim's name is synced to disk. A complete() or
+unknown() without a token is still accepted on a key that is held, because an operator may have to mark a dead holder's key before
+its lease ends. The store cannot tell that from a mistake, so the history marks the move ("token_shown": false).
 """
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import secrets
@@ -31,6 +36,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
+from sovereign_veritas.execution import _fsync_dir
+
 try:  # SEC-005: an exclusive OS lock per key file
     import fcntl
 except ImportError:  # Windows
@@ -38,6 +45,7 @@ except ImportError:  # Windows
     import msvcrt
 
 IN_FLIGHT, COMPLETED, UNKNOWN = "IN_FLIGHT", "COMPLETED", "UNKNOWN"
+STATES = (IN_FLIGHT, COMPLETED, UNKNOWN)
 DEFAULT_LEASE_S = 30.0
 
 
@@ -46,7 +54,7 @@ class ReservationRefused(ValueError):
 
 
 def _effective(entry: dict[str, Any], now: float) -> str:
-    if entry.get("state") == IN_FLIGHT and now >= float(entry.get("lease_expires", 0)):
+    if entry.get("state") == IN_FLIGHT and now >= entry.get("lease_expires", 0):
         return UNKNOWN
     return entry.get("state", IN_FLIGHT)
 
@@ -60,6 +68,18 @@ def _late_event(to: str, why: str | None, token: str, entry: dict[str, Any] | No
     return {"at": time.time(), "event": "late_complete" if to == COMPLETED else "late_unknown",
             "late_token": token, "current_token": None if entry is None else entry.get("token"),
             **({"why": why} if why else {})}
+
+
+def _too_late(key: str, entry: dict[str, Any] | None, token: str | None) -> bool:
+    """Whether a complete()/unknown() must leave the entry alone and only be noted: the caller no longer holds the key (RK-3), or the key is
+    COMPLETED, which is final (SQ-2 T1, T2: it could be moved back to UNKNOWN, released, and run again)."""
+    if entry is None and token is None:
+        raise ValueError(f"idempotency key {key!r} was never reserved: nothing to change")  # SQ-2 T3: this created a COMPLETED entry
+    return entry is None or entry.get("state") == COMPLETED or (token is not None and entry.get("token") != token)
+
+
+def _step(to: str, why: str | None, token: str | None) -> dict[str, Any]:
+    return {"at": time.time(), "to": to, **({"why": why} if why else {}), **({"token_shown": False} if token is None else {})}
 
 
 def _with_expiry(entry: dict[str, Any]) -> list[dict[str, Any]]:
@@ -93,11 +113,11 @@ class MemoryReservations:
     def _move(self, key: str, to: str, why: str | None = None, token: str | None = None) -> None:
         with self._lock:
             entry = self._entries.get(key)
-            if token is not None and (entry is None or entry.get("token") != token):
+            if _too_late(key, entry, token):
                 self._late.setdefault(key, []).append(_late_event(to, why, token, entry))
                 return
             entry["state"] = to
-            entry["history"] = entry["history"] + [{"at": time.time(), "to": to, **({"why": why} if why else {})}]
+            entry["history"] = entry["history"] + [_step(to, why, token)]
 
     def complete(self, key: str, token: str | None = None) -> None:
         self._move(key, COMPLETED, token=token)
@@ -141,8 +161,9 @@ def _lock_fd(fd: int) -> None:
         try:
             msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
             return
-        except OSError:
-            continue
+        except OSError as exc:  # SQ-2: only for the two errors Microsoft documents for a held lock; this used to retry a permanent error for ever
+            if exc.errno not in (errno.EACCES, errno.EDEADLK):
+                raise
 
 
 def _unlock_fd(fd: int) -> None:
@@ -163,18 +184,27 @@ class FileReservations:
 
     def __init__(self, directory: str | os.PathLike[str]) -> None:
         self._dir = Path(directory).absolute()  # NR-1: an executor that changes directory must not move the store
+        new = [d for d in (self._dir, *self._dir.parents) if not d.exists()]
         self._dir.mkdir(parents=True, exist_ok=True)
+        for d in new:
+            _fsync_dir(d.parent)
 
     def _path(self, key: str) -> Path:
         return self._dir / (hashlib.sha256(key.encode("utf-8")).hexdigest() + ".json")
 
     def _read(self, key: str) -> dict[str, Any]:
+        """The entry. Any damage reads as IN_FLIGHT without end (SQ-2): refused, and not releasable until a person has looked at the file
+        and called unknown()."""
         try:
             with open(self._path(key), encoding="utf-8") as fh:
                 entry = json.load(fh)
-            return entry if isinstance(entry, dict) and "state" in entry else {"state": IN_FLIGHT, "lease_expires": float("inf")}
-        except (OSError, ValueError):
-            return {"state": IN_FLIGHT, "lease_expires": float("inf")}
+        except (OSError, ValueError, RecursionError):
+            entry = None
+        if isinstance(entry, dict) and entry.get("state") in STATES:
+            lease = entry.get("lease_expires", 0)
+            if entry["state"] != IN_FLIGHT or (isinstance(lease, (int, float)) and not isinstance(lease, bool)):
+                return entry
+        return {"state": IN_FLIGHT, "lease_expires": float("inf")}
 
     @contextmanager
     def _key_lock(self, key: str) -> Iterator[None]:
@@ -196,6 +226,7 @@ class FileReservations:
             fh.flush()
             os.fsync(fh.fileno())
         os.replace(tmp, path)
+        _fsync_dir(self._dir)
 
     def reserve(self, key: str, lease_s: float = DEFAULT_LEASE_S) -> str:
         now = time.time()
@@ -211,6 +242,7 @@ class FileReservations:
                 json.dump(entry, fh, sort_keys=True)
                 fh.flush()
                 os.fsync(fh.fileno())
+            _fsync_dir(self._dir)  # SQ-2 (SQ-1 D2): POSIX does not promise that a new name survives power loss without this
         return token
 
     def _late_path(self, key: str) -> Path:
@@ -221,18 +253,15 @@ class FileReservations:
             self._move_locked(key, to, why, token)
 
     def _move_locked(self, key: str, to: str, why: str | None, token: str | None) -> None:
-        if token is not None:
-            exists = self._path(key).exists()
-            entry = self._read(key) if exists else None
-            if entry is None or entry.get("token") != token:
-                with open(self._late_path(key), "a", encoding="utf-8") as fh:  # append-only; never rewritten
-                    fh.write(json.dumps(_late_event(to, why, token, entry), sort_keys=True) + "\n")
-                    fh.flush()
-                    os.fsync(fh.fileno())
-                return
-        entry = self._read(key)
+        entry = self._read(key) if self._path(key).exists() else None
+        if _too_late(key, entry, token):
+            with open(self._late_path(key), "a", encoding="utf-8") as fh:  # append-only; never rewritten
+                fh.write(json.dumps(_late_event(to, why, token, entry), sort_keys=True) + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+            return
         entry["state"] = to
-        entry["history"] = entry.get("history", []) + [{"at": time.time(), "to": to, **({"why": why} if why else {})}]
+        entry["history"] = entry.get("history", []) + [_step(to, why, token)]
         self._write(key, entry)
 
     def complete(self, key: str, token: str | None = None) -> None:
@@ -265,6 +294,7 @@ class FileReservations:
             self._write(key, entry)
             path = self._path(key)
             os.replace(path, path.with_suffix(f".released-{time.time_ns()}.json"))
+            _fsync_dir(self._dir)
 
     def released_history(self, key: str) -> list[list[dict[str, Any]]]:
         stem = self._path(key).stem

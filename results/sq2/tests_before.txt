@@ -1,0 +1,126 @@
+$ python -m pytest -q tests/test_sq2_reservation_store.py   # the store as it was at d8022ed, before the change
+FFFFFFFF..FFFFFF..s...FFFFF.FF....                                       [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert {'T1': ['COMP...accepted', 1]} == {'T1': ['COMP...accepted', 1]}
+      
+      Omitting 1 identical items, use -vv to show
+      Differing items:
+      {'T1': ['COMPLETED', 'UNKNOWN', 'accepted', 'accepted', 2]} != {'T1': ['COMPLETED', 'COMPLETED', 'ValueError', 'ReservationRefused', 1]}
+      {'T3': ['TypeError', None, 'accepted', 1]} != {'T3': ['ValueError', None, 'accepted', 1]}
+      {'T2': ['COMPLETED', 'UNKNOWN', 'accepted', 'accepted', 2]} != {'T2': ['COMPLETED', 'COMPLETED', 'ValueError', 'ReservationRefused', 1]}
+      Use -v to get more diff
+tests/test_sq2_reservation_store.py:32: AssertionError: assert {'T1': ['COMP...accepted', 1]} == {'T1': ['COMP...accepted', 1]}
+E   AssertionError: assert {'T1': ['COMP...nRefused', 0]} == {'T1': ['COMP...accepted', 1]}
+      
+      Omitting 1 identical items, use -vv to show
+      Differing items:
+      {'T1': ['COMPLETED', 'UNKNOWN', 'accepted', 'accepted', 2]} != {'T1': ['COMPLETED', 'COMPLETED', 'ValueError', 'ReservationRefused', 1]}
+      {'T3': ['accepted', 'COMPLETED', 'ReservationRefused', 0]} != {'T3': ['ValueError', None, 'accepted', 1]}
+      {'T2': ['COMPLETED', 'UNKNOWN', 'accepted', 'accepted', 2]} != {'T2': ['COMPLETED', 'COMPLETED', 'ValueError', 'ReservationRefused', 1]}
+      Use -v to get more diff
+tests/test_sq2_reservation_store.py:32: AssertionError: assert {'T1': ['COMP...nRefused', 0]} == {'T1': ['COMP...accepted', 1]}
+E   AssertionError: assert ('UNKNOWN' == 'COMPLETED'
+      
+      - COMPLETED
+      + UNKNOWN)
+tests/test_sq2_reservation_store.py:40: AssertionError: assert ('UNKNOWN' == 'COMPLETED'
+E   AssertionError: assert ('UNKNOWN' == 'COMPLETED'
+      
+      - COMPLETED
+      + UNKNOWN)
+tests/test_sq2_reservation_store.py:40: AssertionError: assert ('UNKNOWN' == 'COMPLETED'
+E   AssertionError: assert ('UNKNOWN' == 'COMPLETED'
+      
+      - COMPLETED
+      + UNKNOWN)
+tests/test_sq2_reservation_store.py:40: AssertionError: assert ('UNKNOWN' == 'COMPLETED'
+E   AssertionError: assert ('UNKNOWN' == 'COMPLETED'
+      
+      - COMPLETED
+      + UNKNOWN)
+tests/test_sq2_reservation_store.py:40: AssertionError: assert ('UNKNOWN' == 'COMPLETED'
+E   TypeError: 'NoneType' object does not support item assignment
+sovereign_veritas/idempotency.py:99: TypeError: 'NoneType' object does not support item assignment
+E   Failed: DID NOT RAISE ValueError
+tests/test_sq2_reservation_store.py:47: Failed: DID NOT RAISE ValueError
+E   AssertionError: assert {'fsync_file'... 'effects': 2} == {'fsync_file'... 'effects': 1}
+      
+      Omitting 1 identical items, use -vv to show
+      Differing items:
+      {'effects': 2} != {'effects': 1}
+      {'fsync_dir': 0} != {'fsync_dir': 1}
+      Use -v to get more diff
+tests/test_sq2_reservation_store.py:63: AssertionError: assert {'fsync_file'... 'effects': 2} == {'fsync_file'... 'effects': 1}
+E   assert {877741, 877742} <= set()
+      
+      Extra items in the left set:
+      877741
+      877742
+tests/test_sq2_reservation_store.py:72: assert {877741, 877742} <= set()
+E   AssertionError: still retrying
+    assert 50 < 50
+     +  where 50 = <test_sq2_reservation_store.FakeMsvcrt object at 0x7f1220da06e0>.calls
+tests/test_sq2_reservation_store.py:92: AssertionError: still retrying
+E   AssertionError: still retrying
+    assert 50 < 50
+     +  where 50 = <test_sq2_reservation_store.FakeMsvcrt object at 0x7f1220e25090>.calls
+tests/test_sq2_reservation_store.py:92: AssertionError: still retrying
+E   AssertionError: still retrying
+    assert 50 < 50
+     +  where 50 = <test_sq2_reservation_store.FakeMsvcrt object at 0x7f1221091090>.calls
+tests/test_sq2_reservation_store.py:92: AssertionError: still retrying
+E   AssertionError: still retrying
+    assert 50 < 50
+     +  where 50 = <test_sq2_reservation_store.FakeMsvcrt object at 0x7f1220db29e0>.calls
+tests/test_sq2_reservation_store.py:92: AssertionError: still retrying
+E   AssertionError: assert None == 'IN_FLIGHT'
+     +  where None = state('K')
+     +    where state = <sovereign_veritas.idempotency.FileReservations object at 0x7f1220f03d40>.state
+tests/test_sq2_reservation_store.py:151: AssertionError: assert None == 'IN_FLIGHT'
+E   AssertionError: assert 'DONE' == 'IN_FLIGHT'
+      
+      - IN_FLIGHT
+      + DONE
+tests/test_sq2_reservation_store.py:151: AssertionError: assert 'DONE' == 'IN_FLIGHT'
+E   FileExistsError: [Errno 17] File exists: '/tmp/pytest-of-root/pytest-385/test_s5_every_damaged_entry_is5/86be9a55762d316a3026c2836d044f5fc76e34da10e1b45feee5f18be7edb177.json'
+
+During handling of the above exception, another exception occurred:
+E   TypeError: float() argument must be a string or a real number, not 'NoneType'
+sovereign_veritas/idempotency.py:49: TypeError: float() argument must be a string or a real number, not 'NoneType'
+E   FileExistsError: [Errno 17] File exists: '/tmp/pytest-of-root/pytest-385/test_s5_every_damaged_entry_is6/86be9a55762d316a3026c2836d044f5fc76e34da10e1b45feee5f18be7edb177.json'
+
+During handling of the above exception, another exception occurred:
+E   ValueError: could not convert string to float: 'x'
+sovereign_veritas/idempotency.py:49: ValueError: could not convert string to float: 'x'
+E   FileExistsError: [Errno 17] File exists: '/tmp/pytest-of-root/pytest-385/test_s5_every_damaged_entry_is7/86be9a55762d316a3026c2836d044f5fc76e34da10e1b45feee5f18be7edb177.json'
+
+During handling of the above exception, another exception occurred:
+E   RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+/usr/local/lib/python3.13/json/decoder.py:361: RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+E   KeyError: 'token_shown'
+tests/test_sq2_reservation_store.py:164: KeyError: 'token_shown'
+E   KeyError: 'token_shown'
+tests/test_sq2_reservation_store.py:164: KeyError: 'token_shown'
+=========================== short test summary info ============================
+FAILED tests/test_sq2_reservation_store.py::test_s1_s2_no_transition_case_gives_a_second_effect[memory]
+FAILED tests/test_sq2_reservation_store.py::test_s1_s2_no_transition_case_gives_a_second_effect[file]
+FAILED tests/test_sq2_reservation_store.py::test_s1_a_finished_key_stays_finished_and_the_contradiction_is_kept[memory-True]
+FAILED tests/test_sq2_reservation_store.py::test_s1_a_finished_key_stays_finished_and_the_contradiction_is_kept[memory-False]
+FAILED tests/test_sq2_reservation_store.py::test_s1_a_finished_key_stays_finished_and_the_contradiction_is_kept[file-True]
+FAILED tests/test_sq2_reservation_store.py::test_s1_a_finished_key_stays_finished_and_the_contradiction_is_kept[file-False]
+FAILED tests/test_sq2_reservation_store.py::test_s2_a_key_nobody_reserved_gets_no_entry[memory]
+FAILED tests/test_sq2_reservation_store.py::test_s2_a_key_nobody_reserved_gets_no_entry[file]
+FAILED tests/test_sq2_reservation_store.py::test_s3_one_claim_syncs_its_directory_once_and_survives_the_posix_minimum
+FAILED tests/test_sq2_reservation_store.py::test_s3_every_change_of_state_and_the_new_directories_are_synced
+FAILED tests/test_sq2_reservation_store.py::test_s4_only_a_held_lock_is_waited_for[9-99-1-9]
+FAILED tests/test_sq2_reservation_store.py::test_s4_only_a_held_lock_is_waited_for[22-99-1-22]
+FAILED tests/test_sq2_reservation_store.py::test_s4_only_a_held_lock_is_waited_for[37-99-1-37]
+FAILED tests/test_sq2_reservation_store.py::test_s4_only_a_held_lock_is_waited_for[5-99-1-5]
+FAILED tests/test_sq2_reservation_store.py::test_s5_every_damaged_entry_is_read_the_same_way[b'{"state": null}']
+FAILED tests/test_sq2_reservation_store.py::test_s5_every_damaged_entry_is_read_the_same_way[b'{"state": "DONE"}']
+FAILED tests/test_sq2_reservation_store.py::test_s5_every_damaged_entry_is_read_the_same_way[b'{"state": "IN_FLIGHT", "lease_expires": null']
+FAILED tests/test_sq2_reservation_store.py::test_s5_every_damaged_entry_is_read_the_same_way[b'{"state": "IN_FLIGHT", "lease_expires": "x"}']
+FAILED tests/test_sq2_reservation_store.py::test_s5_every_damaged_entry_is_read_the_same_way[b'[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[']
+FAILED tests/test_sq2_reservation_store.py::test_s6_a_move_without_a_token_is_marked[memory]
+FAILED tests/test_sq2_reservation_store.py::test_s6_a_move_without_a_token_is_marked[file]
+21 failed, 12 passed, 1 skipped in 0.28s

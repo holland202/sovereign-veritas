@@ -9,6 +9,10 @@ counted only from the target's own append-only file, never from return values, t
   python tools/sq1_sequence_fuzz.py --dev        dev seeds only, never scored
   python tools/sq1_sequence_fuzz.py --plant      a bug hidden as an ordinary retry (Amendment 1); must exit 1
   python tools/sq1_sequence_fuzz.py --export DIR trial inputs and observed N, in two files, for an independent model
+  python tools/sq1_sequence_fuzz.py --expect-fix the store after SQ-2 (docs/SQ2_PREREG.md): T1, T2, T3, D1 and D2 were predictions of a
+                                                 defect that SQ-2 removed, so WITHOUT this flag the registered run now reports them REFUTED
+                                                 and exits 1. Also compares all 2,000 counts with the recorded file. --sabotage and
+                                                 --plant combine with it and must still exit 1
 Needs os.fork (Linux, macOS). Stdlib only. Exit 2: could not run or INCONCLUSIVE.
 """
 import hashlib
@@ -38,6 +42,8 @@ DEATHS = {"B0", "B1", "B2", "B3", "B4", "B5", "B6"}
 DIED, LEASE = 137, 3600.0
 RECORDED_FULL = "f9582d6418170c61eeb6dbfad9677cc33c3dde7dce4cda5fd9bca245b887666f"  # results/sq1/amendment1/run.txt
 PLANT = "--plant" in sys.argv
+FIXED = "--expect-fix" in sys.argv
+RECORDED_FIX = None  # (DIGEST, FULL_DIGEST) of the run after SQ-2, pinned once it is recorded
 RAISED = {"E1": "RuntimeError: raised before the effect", "E2": "TimeoutError: raised after the effect",
           "E3": "OSError: evidence write failed"}
 RECORDED = "04a71da6b728222136bc17cc9e38da27705c237b4e4c602f3903dbdf5224a79c"  # results/sq1/run_registered.txt
@@ -317,6 +323,9 @@ EXPECT_T = {
     "T4": [COMPLETED, COMPLETED, "ValueError", "ReservationRefused", 1],
 }
 EXPECT_T3 = {"file": ["accepted", COMPLETED, "ReservationRefused", 0], "memory": ["TypeError", None, "accepted", 1]}
+if FIXED:  # SQ-2 S1, S2, written down in its registration before the store was changed
+    EXPECT_T.update(T1=EXPECT_T["T4"], T2=EXPECT_T["T4"])
+    EXPECT_T3 = {kind: ["ValueError", None, "accepted", 1] for kind in EXPECT_T3}
 
 
 # ---- directory durability D1-D3 ---------------------------------------------------------------------------------
@@ -417,16 +426,19 @@ def main():
                        for r in res["FILE"]),
         **{k: T["file"][k] == v and T["memory"][k] == v for k, v in EXPECT_T.items()},
         "T3": all(T[k]["T3"] == v for k, v in EXPECT_T3.items()),
-        "D1": D["as_is"]["fsync_file"] >= 1 and D["as_is"]["fsync_dir"] == 0,
-        "D2": D["as_is"]["effects"] == 2,
+        "D1": D["as_is"]["fsync_file"] >= 1 and D["as_is"]["fsync_dir"] == (1 if FIXED else 0),
+        "D2": D["as_is"]["effects"] == (1 if FIXED else 2),
         "D3": D["dirsync"]["effects"] == 1,
     }
+    if FIXED and not dev:  # SQ-2 S8
+        with open(os.path.join(ROOT, "results", "sq1", "amendment1", "independent_model", "observed_n.json"), encoding="utf-8") as fh:
+            held["S8"] = json.load(fh) == n
     for k, v in held.items():
         print(f"  {k:4} {'HELD' if v else 'REFUTED'}")
     fired = Counter(f for r in res["FILE"] for f in r["fired"])
     silent_faults = [f for f in FAULTS if f != "N" and not fired[f]]
     digest = hashlib.sha256(json.dumps([n, T, D], sort_keys=True).encode()).hexdigest()
-    print(f"VERDICT {sum(held.values())} of {len(held)} as registered (D4 and D5: tools/sq1_block_image.py)")
+    print(f"VERDICT {sum(held.values())} of {len(held)} as registered{' in SQ-2' if FIXED else ''} (D4 and D5: tools/sq1_block_image.py)")
     print(f"DIGEST {digest}")
     full = hashlib.sha256(json.dumps([res, T, D], sort_keys=True).encode()).hexdigest()
     seen = {arm: Counter(o.split(" ", 1)[1] for r in res[arm] for o in r["outcomes"]) for arm in ARMS}
@@ -447,9 +459,12 @@ def main():
     if silent_faults and not sabotage:
         print(f"INCONCLUSIVE: never fired in FILE: {silent_faults}")
         return 2
-    if not sabotage:
-        print(f"RECORDED {'MATCH' if digest == RECORDED else 'MISMATCH'}; FULL {'MATCH' if full == RECORDED_FULL else 'MISMATCH'}")
-    return 0 if all(held.values()) and (digest, full) == (RECORDED, RECORDED_FULL) and not any(unexpected.values()) else 1
+    pinned = RECORDED_FIX if FIXED else (RECORDED, RECORDED_FULL)
+    if pinned is None:
+        print("RECORDED not pinned yet")
+    elif not sabotage:
+        print(f"RECORDED {'MATCH' if digest == pinned[0] else 'MISMATCH'}; FULL {'MATCH' if full == pinned[1] else 'MISMATCH'}")
+    return 0 if all(held.values()) and pinned in (None, (digest, full)) and not any(unexpected.values()) else 1
 
 
 if __name__ == "__main__":
