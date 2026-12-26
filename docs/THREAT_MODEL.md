@@ -13,7 +13,7 @@ comes from the same author's tests. Companion document: `docs/PRODUCTION_GAP_ANA
 | O3 | `authenticity=SIGNED:<id>` means the named identity's key signed these exact bytes | narrower than it reads: a key listed **today** for that identity, by name or (now visibly) by pattern. No signing time, no revocation (`docs/KL1_RE1_RESULTS.md`) |
 | O4 | `LATEST_WITNESSED(n)` means newest among packages the author logged | yes, for order. No time, unsigned log, and only a log the relying party pulled itself |
 | O5 | A consumer does not act twice on one package or accept a rolled-back log | yes after the RP-1, K1, F3 and F4 fixes, and also for byte-rewritten copies (`tests/test_metamorphic.py`). Unprotected on first use |
-| O6 | An action executes at most once per intent, never without a durable record | **not** in `EvidenceWorkflow` without idempotency keys (XB-1 X4/X5 open). With keys, it holds if callers fix the key at intent (RK-2). In the EX-1 prototype it holds in every tested crash case, except after someone removes the journal's last events (T35). The prototype is not joined to the workflow |
+| O6 | An action executes at most once per intent, never without a durable record | **not** in `EvidenceWorkflow` without idempotency keys (XB-1 X4/X5 open). With keys, it holds if callers fix the key at intent (RK-2). With the optional journal it holds in every tested crash case after `recover()` (X9, 2026-12-26), except when the journal and the ledger are cut back together (T35) |
 | O7 | A ledgered revocation reaches the decision | only when the workflow is given `capability_registry` (custody fix `ca8ba8b`). Otherwise the passed object decides |
 
 ## 2. Actors
@@ -68,7 +68,7 @@ defect or gap without a fix), **NOT TESTED**. The evidence status is in brackets
 | T15 | a crashed consumer blocks every later one | A9 | MITIGATED [MEASURED] | K1 (`7a1f08b`) | — |
 | T16 | double accept through a symlinked state file; silent authentication skip | A1/A7 | MITIGATED [MEASURED] | F4, F3 (`c7a9ee8`) | — |
 | T17 | two effects through a repeated `record_id` | A1 | MITIGATED for sequential repeats [MEASURED] | PR #8; F2 across ledger instances (`c7a9ee8`) | a two-thread race without keys (XB-1 X4) |
-| T18 | an effect with no record | A1 | **OPEN** in `EvidenceWorkflow` [MEASURED]; removed in the EX-1 prototype [MEASURED] | EX-1 X3: `effects=1 ledger_records=0`, 2 of 2 | join the journal to the workflow (X9, registered, unrun) |
+| T18 | an effect with no record after a crash or a failed ledger write | A1 | **OPEN** in `EvidenceWorkflow` by default [MEASURED]; MITIGATED with `journal=...` [MEASURED] | EX-1 X3: `effects=1 ledger_records=0`, 2 of 2; X9: 0 of 2, and 0 of 400 random trials | the journal is optional. A default is an open decision (`docs/X9_RESULTS.md`) |
 | T19 | a lying executor's receipt reads as confirmation | A5 | LIMIT [MEASURED] | EX-1 X6: EFFECT_ATTESTED alone, EFFECT_DISPUTED with an observer | requires an independent observer |
 | T20 | a caller writes a transition without its evidence (journal) | A1 | MITIGATED in the prototype [MEASURED] | EX-1 fixes 1–3 and addendum 2; 73 of 74 mutants killed, the last shown equivalent | the actor is declared, not authenticated: a caller that writes `human:x` can finalize |
 | T21 | journal rewritten wholesale | A7 | LIMIT [MEASURED] | the chain is unkeyed; a forged-signature receipt reads as valid on disk (pinned limit test) | keyed or witnessed journal (EXPERIMENT FIRST) |
@@ -85,17 +85,21 @@ defect or gap without a fix), **NOT TESTED**. The evidence status is in brackets
 | T32 | a dissenting reading raises an evidence-quality number, and the action passes | A1 (the adapter) | **OPEN** for quality computed from available readings [MEASURED in simulation] | HV-1 `legal_release copy_spoof`: `naive` ALLOW 979/979 with the dissenting attorney reading present, 0/1021 without it | provenance-based adapters 0/979; quality from distinct, fresh, authenticated sources |
 | T33 | the command changes after it was authorized | A1 (another thread of the caller), a policy or an executor | MITIGATED [MEASURED] | found twice: in `EvidenceWorkflow` (SV-ATTACK-001 Q1 and Q3, fixed by SV-FIX-001) and in the EX-1 prototype (N1, N4) | an executor that reads its inputs from elsewhere |
 | T34 | a planted `ssh-keygen` in the current directory judges the signature | A7 | MITIGATED in shipped code [MEASURED] | SEC-1 port F1 (`verify_package.py`, `sign_package.py`), N2 (`receipts.py`) | an attacker who controls an absolute `PATH` entry |
-| T35 | the last events of a journal are removed, and the intent runs again | A7 | **OPEN** [MEASURED] | EX-1 review F4; limit test `test_limit_f4_a_journal_without_its_last_events_reads_as_valid` | an anchor outside the journal (X10, registered, unrun) |
+| T35 | the last events of a journal are removed, and the intent runs again | A7 | MITIGATED in the joined workflow: its ledger remembers the last event [MEASURED]; **OPEN** for the coordinator alone | X9 J8 (X10): 11 of 11 cuts refused; EX-1 review F4; limit test `test_limit_f4_a_journal_without_its_last_events_reads_as_valid` | ledger and journal cut back together; events written after the ledger record |
 | T36 | a listed executor attests an effect that another executor was asked for | A5 | **OPEN** [MEASURED] | EX-1 review F6; limit test `test_limit_f6_any_listed_executor_can_attest` | bind the executor in DISPATCHED (schema change) |
 | T37 | an intent stops for good: torn last line, or a frozen lock or lease holder | platform; A9 | LIMIT [MEASURED] | EX-1 review F10, F11. Both fail closed | a person must repair the file or end the process |
+| T38 | whoever proposes an action makes it run and leave no record: one lone surrogate, or one nesting depth, in its parameters | A2 (an untrusted planner) | MITIGATED [MEASURED]; **OPEN in the published `v0.2.0`** | NR-1: 1 effect and 0 records before, refused before execution now | the cases are the author's |
+| T39 | one deep record, or one failed ledger write, makes the records after it unreadable or lost | A2; platform | MITIGATED [MEASURED] | NR-1 Amendments 1 and 2 | a crash in the middle of a write still needs a person |
+| T40 | a record says `SUCCEEDED` although nothing ran: an executor that is `async`, or a caller who writes the field into the metadata of a refused run | A1 | **OPEN** [MEASURED] | `results/nr1/exploration/not_fixed_output.txt` | refuse an awaitable result; reserve the workflow's field names |
+| T41 | the ledger file is deleted or cut back while a process has it open, and the anchored ledger writes a new anchor that agrees | A7 | MITIGATED [MEASURED]; **OPEN in the published `v0.2.0`** | NR-1 Amendment 3, G1–G6; 18 of 18 ledger mutants killed | after a restart: the plain ledger cannot tell a deleted file from a new one, and whoever can write the anchor too defeats it |
 
 ## 5. Ranked residual risk (what I would fix first)
 
-1. **T18:** the user-facing workflow can still produce an effect with no record. The fix exists only in a prototype.
+1. **T18:** the workflow can still produce an effect with no record unless it is given a journal (X9, 2026-12-26).
 2. **T23:** defaults count as healthy. It is silent, and it affects every package made without explicit runtime values.
 3. **T10/T9:** key compromise cannot be handled without losing every old package (no revocation, no signing time).
-4. **T35/T21/T20:** the prototype's journal has no anchor outside itself, an unkeyed chain, and declared actors. Fix this before
-   joining the prototype to the workflow, because the join would make it load-bearing.
+4. **T21/T20, and what is left of T35:** the journal has an unkeyed chain and declared actors. This entry used to say that it needed an anchor outside
+   itself before it could be joined to the workflow. The join uses the ledger as that anchor. Whoever can cut both back is not noticed.
 5. **T31/T32/T24:** physical-world spoofing and adapter-side laundering are outside the decision's reach. The Gate decides on what an
    adapter gives it.
 6. **T36:** a receipt does not say which executor was asked.
@@ -111,7 +115,11 @@ defect or gap without a fix), **NOT TESTED**. The evidence status is in brackets
 - Social engineering of the key holder.
 - Legal or regulatory evidentiary standards: CONSISTENT is not "admissible".
 
-## 7. Changes on 2026-12-25
+## 7. Changes on 2026-12-26
+
+The earlier wording is in Git (`da122ca`). T18 and T35 changed because of X9. T38, T39 and T41 are new and closed on this branch, T40 is new and open (NR-1).
+
+## 8. Changes on 2026-12-25
 
 The earlier wording of every changed row is in Git (`501903a`). Re-measured with `python tools/open_items.py`.
 

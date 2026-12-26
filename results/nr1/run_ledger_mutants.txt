@@ -1,0 +1,21 @@
+$ python tools/ledger_mutants.py   # at f4230c7
+  no repair                                                    KILLED    test_the_records_after_a_failed_write_stay_readable[FileLedger-L1]
+  a torn line is left there                                    KILLED    test_the_records_after_a_failed_write_stay_readable[FileLedger-L1]
+  a whole line is cut as well                                  KILLED    test_the_records_after_a_failed_write_stay_readable[FileLedger-L2]
+  cut to nothing instead of back                               KILLED    test_the_records_after_a_failed_write_stay_readable[FileLedger-L1]
+  a failed repair is forgotten                                 KILLED    test_l4_a_ledger_that_cannot_be_repaired_stops_the_next_run_before_its_effect[FileLedger]
+  a shorter file is grown with zero bytes                      KILLED    test_a_file_that_was_emptied_under_the_ledger_is_not_grown_again
+  a run is not stopped before its effect                       KILLED    test_l4_a_ledger_that_cannot_be_repaired_stops_the_next_run_before_its_effect[FileLedger]
+  a direct append is not refused                               KILLED    test_l4_a_ledger_that_cannot_be_repaired_stops_the_next_run_before_its_effect[FileLedger]
+  a ledger that was never opened counts as damaged             KILLED    test_a_ledger_that_could_not_be_opened_is_not_damaged
+  only Exception is repaired                                   KILLED    test_the_records_after_a_failed_write_stay_readable[FileLedger-L1 with Ctrl-C]
+  a write does not look at the file first                      KILLED    test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[FileLedger-G1 deleted]
+  a run is not stopped by a changed file                       KILLED    test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[FileLedger-G1 deleted]
+  lost records are accepted                                    KILLED    test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[FileLedger-G1 deleted]
+  only the number of records is compared                       KILLED    test_a_changed_record_is_noticed[FileLedger]
+  what was seen is forgotten when the file is refused          KILLED    test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[FileLedger-G1 deleted]
+  a refused file counts as seen                                KILLED    test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[FileLedger-G1 deleted]
+  the anchor is read only once                                 KILLED    test_g6_the_anchor_on_disk_counts_not_the_one_read_at_the_start
+  the anchored ledger forgets                                  KILLED    test_g5_deleting_the_anchor_as_well_does_not_help
+VERDICT 18 of 18 killed
+exit 0

@@ -1,10 +1,23 @@
 # Sovereign Veritas: what the evidence supports, what broke, and what is still open
 
-Research report, 2026-12-25. Branch `ccr-cf971d9c-rz8o5l`, code at `501903a`.
+Research report, 2026-12-25. Branch `ccr-cf971d9c-rz8o5l`, code at `501903a`. Updated 2026-12-26, code at `f4230c7`.
 
 > **This is a research prototype. It is not ready for production, defense or safety-critical use.** Almost all of the evidence is
 > self-tested: the same author and AI tools wrote the code, the attacks and the checks. This branch has not run on the phone it is
 > built for.
+
+> **Update, 2026-12-26.** More work came after this report. Statements they change are corrected in place and marked (26 Dec); the charts are
+> as they were.
+>
+> - **NR-1: an action could choose to leave no record.** One invalid character in its parameters was enough: it ran, and only then could the
+>   record not be written. The published release and `main` still have this. Fixed on this branch ([results](NR1_RESULTS.md)).
+> - **The anchored ledger could cover up a loss** instead of revealing it, when its file was cut back while a process had it open. Same status (NR-1,
+>   Amendment 3).
+> - **X9 and X10: the workflow can now use the journal, as an option.** With it, no tested crash left an effect without a record, and a deleted
+>   journal was noticed. A cheaper method answers the same question ([results](X9_RESULTS.md)).
+> - **SQ-1 and SQ-2: a finished reservation could be reopened** and lead to a second effect. No longer ([results](SQ2_RESULTS.md)).
+>
+> The same limits apply: self-tested, in one container, never on the phone.
 
 **If you have five minutes,** read section 1, then look at five pictures: [the chain of facts](#6-assurance-model),
 [the crash table](#7-execution-boundary), [the findings map](#9-findings-and-counterexamples),
@@ -35,8 +48,8 @@ were true.
   input that used to crash it is fixed (OVF-1).
 - 🔴 **Passing those vectors does not make an implementation safe.** On 10,000 new inputs, a program that matches all 4,690
   said ALLOW 1,235 times when the real Gate did not.
-- 🔴 **The workflow people run today can cause an effect that no record mentions.** This happened in 2 of 2 crash tests.
-- 🟠 **A prototype journal (EX-1) prevents that at all 22 tested crash points,** but the workflow does not use it yet. A review and a
+- 🔴 **The workflow people run by default can cause an effect that no record mentions.** This happened in 2 of 2 crash tests.
+- 🟠 **A prototype journal (EX-1) prevents that at all 22 tested crash points.** Since 26 Dec the workflow can use it, as an option: 0 of 2 (X9). A review and a
   second look found 19 defects in the prototype. Of these, 13 are fixed, 2 are fixed in part, and 4 are open or accepted limits.
 - 🟡 **A signature stops tampering. It does not stop lying.** Without a signature, 405 of 796 one-field changes to a real package still
   verify. With the signature required, none do.
@@ -58,7 +71,7 @@ Five blockers keep SV in the research profile (section 17).
 |---|---|
 | Does the Gate decide as its contract says? | 🟢 Supported on every input tried inside the contract |
 | Can someone else recompute the decision from the record? | 🟢 Supported |
-| Does each intent cause at most one effect, and never an unrecorded one? | 🔴 Not in today's workflow. 🟠 In the prototype, at every tested crash point |
+| Does each intent cause at most one effect, and never an unrecorded one? | 🔴 Not by default. 🟠 With the optional journal, at every tested crash point (26 Dec) |
 | Is an implementation that passes the contract vectors safe? | 🔴 Refuted |
 | Can a record show that an effect really happened? | 🔴 Not by itself. Someone else has to look |
 | Do people read the labels correctly, for example CONSISTENT as "not proven true"? | ⚪ Not tested |
@@ -114,7 +127,7 @@ flowchart TB
 | Part | File | State |
 |---|---|---|
 | Gate | `sovereign_veritas/decision.py` | in use |
-| Workflow | `sovereign_veritas/workflow.py` | in use; does not use the journal |
+| Workflow | `sovereign_veritas/workflow.py` | in use; the journal is optional (26 Dec) |
 | Idempotency keys | `sovereign_veritas/idempotency.py` | in use if the caller supplies a key |
 | Verifier | `tools/verify_package.py` | in use; imports nothing from the kernel |
 | Consumer (acts once per package) | `tools/consumer.py` | in use; accepts only signed packages |
@@ -534,7 +547,7 @@ actions, so the protection has a cost.
 | A consumer acts once per package, and notices a log that was rolled back | Any protection on its first use |
 | A declared requirement that is missing stops the action | That an undeclared value is healthy. It is treated as healthy |
 | Six implementations give the same answer on 4,690 vectors | That any of them is safe on other input |
-| In the prototype: no tested crash caused a second effect or a silent one | The same for today's workflow, on a phone, or after a power cut |
+| With the journal, on its own or in the workflow (26 Dec): no tested crash caused a second effect or a silent one | The same without the journal, on a phone, or after a power cut |
 | A receipt shows which listed key claims the effect | That the effect happened, or that the right executor was asked |
 | A read-back of the target caught 6 of 7 attacks on a stand-in | That the observer is honest, or anything about real hardware |
 | The tests notice planted defects | That no other defects remain |
@@ -546,7 +559,7 @@ Five blockers stand between SV and even supervised use with real effects. `pytho
 
 | Blocker | Measured today | What would close it |
 |---|---|---|
-| B1 An effect without a record in today's workflow | 2 of 2 crash cases | connect the journal and run experiment X9 |
+| B1 An effect without a record in the default workflow | 2 of 2 crash cases; 0 of 2 with the optional journal (26 Dec) | a decision: the journal, or a first ledger record, by default |
 | B2 Undeclared values count as healthy | ALLOW with two undeclared values; the verifier says CONSISTENT | a new contract version that defers |
 | B3 No key revocation, no signing time | the verifier has no option for either | a revocation list and signed checkpoints |
 | B4 Input size | packages are capped at 16 MiB; a witness log of any size is still read whole | the same cap for the log |
@@ -557,14 +570,14 @@ labels. A compromised observer was tried once (EO-2), and it was believed.
 
 ## 18. Current threat model
 
-The full model lists 37 threats in [THREAT_MODEL.md](THREAT_MODEL.md). These matter most today, in the order I would fix them.
+The full model lists 41 threats in [THREAT_MODEL.md](THREAT_MODEL.md). These matter most today, in the order I would fix them.
 
 | Rank | Threat | Who | Today |
 |---|---|---|---|
-| 1 | T18 A crash leaves an effect with no record | nobody needs to attack | 🔴 OPEN in the workflow |
+| 1 | T18 A crash leaves an effect with no record | nobody needs to attack | 🔴 OPEN by default; 🟠 closed in tests with the journal (26 Dec) |
 | 2 | T23 Undeclared values count as healthy | an honest but hurried integrator | 🔴 OPEN, and silent |
 | 3 | T10, T9 A stolen key cannot be revoked without losing every old package | a key thief | 🔴 OPEN |
-| 4 | T35, T21, T20 The journal's end can be cut off, its chain has no key, and names in it are only declared | someone who can write the folder | 🔴 OPEN (T35); 🟡 limits |
+| 4 | T35, T21, T20 The journal's end can be cut off, its chain has no key, and names in it are only declared | someone who can write the folder | 🟡 the ledger now notices a cut (26 Dec), unless it is cut too; 🟡 limits |
 | 5 | T31, T32, T24 Copied, stale or spoofed evidence looks like agreement | someone who controls a sensor | 🔴 OPEN; seen in simulation |
 | 6 | T36 A listed executor vouches for work that another was asked to do | a dishonest executor | 🔴 OPEN |
 | 7 | T4 A huge witness log is read whole | whoever serves the log | 🔴 OPEN |
@@ -606,14 +619,14 @@ flowchart LR
     A["The Gate follows<br/>its contract"]
     B["Anyone can recompute<br/>the decision"]
     C["Signed packages<br/>resist tampering"]
-    D["In the prototype,<br/>tested crashes cause<br/>at most one effect"]
+    D["With the journal,<br/>tested crashes cause<br/>at most one effect"]
     E["A read-back of the<br/>target catches most<br/>false reports"]
   end
   subgraph R["STILL UNRESOLVED"]
     A2["Is the contract right?<br/>Who else can say?"]
     B2["Do people read<br/>CONSISTENT as 'true'?"]
     C2["What happens when<br/>the key is stolen?"]
-    D2["Does it hold in the workflow,<br/>on the phone, and<br/>after a power cut?"]
+    D2["Does it hold on the phone,<br/>and after a power cut?<br/>Should it be the default?"]
     E2["Who checks<br/>the observer?"]
   end
   A --> A2
@@ -628,8 +641,8 @@ flowchart LR
 
 | Next experiment | Question | State |
 |---|---|---|
-| X9 | With the journal connected, does the workflow still leave an effect with no record? | registered, not run |
-| X10 | Does a digest kept outside the journal reveal every cut-off end? | registered, not run |
+| X9 | With the journal connected, does the workflow still leave an effect with no record? | run 26 Dec: 0 of 2, and 0 of 400 random trials |
+| X10 | Does a digest kept outside the journal reveal every cut-off end? | run 26 Dec through the workflow: 11 of 11 cuts refused |
 | HV-1b | Do two stricter adapter rules close the gap that HV-1 found? | planned, to be registered first |
 | Contract rule 0 | Do independent ports agree once wrong types are refused? | proposed |
 | Label test | What do readers conclude from CONSISTENT, SIGNED or ATTESTED? | proposed; needs people |
@@ -654,7 +667,7 @@ python tools/report_figures.py --check
 
 | Command | Expected |
 |---|---|
-| `pytest` | no failures. In the container: 892 passed (2026-12-25, Linux x86_64, Python 3.13). Some tests skip where a tool is missing |
+| `pytest` | no failures. In the container: 1,071 passed, 1 skipped (2026-12-26, Linux x86_64, Python 3.13). Some tests skip where a tool is missing |
 | `gate_contract.py` | `VERDICT  CONFORMS` |
 | `open_items.py` | `VERDICT  8 of 8 probes ran`, with the blockers listed as STILL OPEN |
 | `ex1_campaign.py` | `6 of 6 as registered` |
@@ -701,8 +714,8 @@ fail, is [CLAIMS_MATRIX.md](CLAIMS_MATRIX.md). Everything is self-tested unless 
 | C14 | Strict parsing: duplicate keys, NaN/Infinity, overflowing numbers and deep nesting are COULD NOT LOOK, never CONSISTENT | 🟢 MEASURED | EvidenceRecord still persists NaN |
 | C15 | Memory exhaustion is COULD NOT LOOK (exit 2) in the verifier and the consumer | 🟢 MEASURED | Android's memory killer is not tested |
 | C16 | The verifier and the consumer refuse a package over 16 MiB for its size | 🟢 MEASURED | B4: a witness log has no size limit. This claim was NOT_SUPPORTED until the SEC-1 port |
-| C17 | EvidenceWorkflow causes at most one effect per intent and never an effect without a record | 🔴 NOT SUPPORTED | B1: join the journal (X9) |
-| C18 | The EX-1 coordinator keeps every tested crash case at effects <= 1, with DISPATCHED durable before the executor runs | 🟢 MEASURED | prototype, not the workflow users run; false after someone removes the journal's last events (T35) |
+| C17 | EvidenceWorkflow causes at most one effect per intent and never an effect without a record | 🔴 NOT SUPPORTED | B1: true only with the optional journal (C38). Making one of the two methods the default is an open decision |
+| C18 | The EX-1 coordinator keeps every tested crash case at effects <= 1, with DISPATCHED durable before the executor runs | 🟢 MEASURED | the coordinator alone still runs again after someone removes the journal's last events (T35); the joined workflow notices (C38) |
 | C19 | EX-1 X7: the registered fuzz run finds no invariant violation | 🔴 REFUTED | kept as refuted; the post-fix runs are confirmations, not the registered test |
 | C20 | The EX-1 journal itself enforces each transition's evidence, on write and on read | 🟢 MEASURED | actors declared; on read a receipt's signature is not checked; the executor that signed is not compared with the one asked (T36) |
 | C21 | Receipts for another command, authorization or attempt, in the wrong namespace, or from an unknown key never attest | 🟢 MEASURED | — |
@@ -716,17 +729,20 @@ fail, is [CLAIMS_MATRIX.md](CLAIMS_MATRIX.md). Everything is self-tested unless 
 | C29 | The vehicle check keeps a simulated copter inside its fence under GPS spoofing | 🔴 REFUTED | not for GNSS-contested use |
 | C30 | This week's changes (custody to supply chain) were reproduced by someone else | ⚪ NOT ESTABLISHED | B5 |
 | C31 | The command that EX-1 executes is the command that was authorized | 🟢 MEASURED | an executor that reads its inputs from elsewhere |
-| C32 | A tampered EX-1 journal is always detected (invariant I10 as registered) | 🔴 REFUTED | an anchor outside the journal (X10) |
+| C32 | A tampered EX-1 journal is always detected (invariant I10 as registered) | 🔴 REFUTED | the chain alone does not detect it; the joined workflow does, through the ledger, unless both are cut back (C38) |
 | C33 | Conforming to all 4690 vectors shows that an implementation is safe | 🔴 REFUTED | 28 of 10000 remain after 800 added vectors, which are not adopted |
 | C34 | The kernel and the verifier's own Gate agree on inputs outside the vectors | 🟢 REPRODUCED | generated inputs only; the third participant (PR #86) disagreed 8906 times until OVF-1 was fixed |
 | C35 | Adapters that ignore provenance turn copies or stale readings into corroboration, and the Gate then ALLOWs | 🟡 MODEL DEPENDENT | a simulation: adapter contract HV-1b is not run |
 | C36 | An independent read-back of the target closes the gap between record and effect | 🟡 MODEL DEPENDENT | opt-in; no real hardware |
 | C37 | This branch's CI was green while its records said so | 🔴 REFUTED | all workflows are read now, not only `tests` |
+| C38 | With a journal, EvidenceWorkflow causes at most one effect per key, every effect has exactly one ledger record after recover(), and a cut-back journal is refused, in every tested crash case | 🟢 MEASURED | optional; never on the S25; no power loss; journal and ledger cut back together go unnoticed; one of 16 predictions refuted |
+| C39 | While the process keeps running, one run at a time, EvidenceWorkflow leaves no effect without a record unless the ledger write itself fails or is interrupted | 🟢 MEASURED | not in the published v0.2.0; the cases are the author's; two ways to a false SUCCEEDED are known and open (T40) |
+| C40 | A COMPLETED reservation cannot be reopened, and a claim's name is synced to disk | 🟢 MEASURED | a caller without the token can still free a key that is held, now visibly; no real power loss |
 
 ## 23. Conclusion
 
 SV can already answer one question well: *does this record agree with itself and with the rules it names?* That is useful, and narrower than
-it sounds. The hard part is the step into the world, and there today's workflow is still weaker than its own prototype.
+it sounds. The hard part is the step into the world, and there the default workflow is still weaker than the journal it can now use.
 
 The most valuable result is a method that keeps catching its author. Sixteen of the 73 predictions charted above failed, one serious defect came back on a second
 branch, and a red build was reported as green. Each is in the record, because the repository compares what was claimed with what ran.
@@ -747,6 +763,10 @@ threat model as a map.
 9. Tested the security scanners with planted defects, and checked that all 43 CI actions are pinned to exact commits.
 10. Wrote the threat model, the claim ledger, the production gap analysis and a tool that measures the open blockers again.
 11. Corrected wrong statements in the project's own records, and repaired a published command that had stopped working.
+12. (26 Dec) Found and closed nine ways to act without a record while the process keeps running (NR-1), one of them open to whoever proposes the action,
+    and a way in which the anchored ledger hid lost records.
+13. (26 Dec) Joined the journal to the workflow, compared it with the cheapest alternative, and made the ledger notice a cut-back journal (X9, X10).
+14. (26 Dec) Made the reservation store's finished keys final, and checked the six points of a pasted review against the code (SQ-2).
 
 **Provenance.** Designed, built, tested, judged and written by Claude (Anthropic, Opus 5.5 and Opus 5.6). Claude subagents reviewed EX-1 and
 wrote one Rust port → human validation: not performed → direction and responsibility: Chad Holland. Human review level: direction only.

@@ -30,6 +30,23 @@ editing/curation: direction by Chad Holland → human responsibility: Chad Holla
 
 ---
 
+## 2026-12-26: an action could choose to leave no record; the journal is joined to the workflow; three follow-ups on this branch
+
+- **NR-1: whoever proposed an action could make it run and leave no record,** without any crash. One lone surrogate in its parameters, or one particular
+  nesting depth, was enough. Confirmed on the published `v0.2.0` and on `main` at `881f4f9`. The record is now prepared before the effect, and
+  a run whose record cannot be written is refused. Also closed: Ctrl-C in the executor, a failing `complete()`, a changed working directory, and one failed
+  ledger write that made every later record unreadable. 0 violations in 4,000 generated runs; the old code gives 1,195. [docs/NR1_RESULTS.md](docs/NR1_RESULTS.md)
+- **NR-1, Amendment 3: the anchored ledger covered up the loss it was built to reveal.** If its file was deleted or cut back while a process had it open, the next write
+  was accepted and the anchor rewritten to match. `v0.2.0` and `main` do this too. Now every later run is refused before its effect.
+- **X9 (15 of 16 as registered): `EvidenceWorkflow(journal=...)`,** optional. With it, 0 of 2 crash cases and 0 of 400 random trials leave an effect without
+  a record; without it, still 2 of 2. X10, asked through the workflow: 11 of 11 cut-back journals are refused. **A cheaper method, a first ledger record, answers
+  the main question as well.** Which one becomes the default, if any, is the owner's decision. [docs/X9_RESULTS.md](docs/X9_RESULTS.md)
+- **SQ-2 (18 of 18): the reservation store's open findings from SQ-1 are fixed:** a COMPLETED key stays completed, a move creates no entry, and claims are synced to
+  disk. A caller without the token can still free a held key, now visibly. [docs/SQ2_RESULTS.md](docs/SQ2_RESULTS.md)
+- **Open:** two ways to a false `SUCCEEDED` (an `async` executor; a caller who puts the field into a refused run's metadata), and everything that needs the phone or
+  a power cut.
+- Self-tested, container only, **NOT VALIDATED on the S25**, no outside review. The older entries below are unchanged.
+
 ## SQ-1 (2026-12-25): the keyed file path is at-most-once, not exactly-once, and a completed key can be reopened
 
 - 400 random retry sequences with real process deaths: a stable key with the file store gave 0 double effects, but 130

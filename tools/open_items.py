@@ -9,6 +9,7 @@ the other answer. Self-tested; same author as the code it probes. Stdlib only.
 """
 import json
 import os
+import pathlib
 import re
 import subprocess
 import sys
@@ -116,10 +117,43 @@ def record_gap(tmp):
     return "STILL OPEN" if gap else "CLOSED", f"{len(gap)} of {len(lines)} crash cases: an effect and no ledger record"
 
 
-def joined(_tmp):
-    src = open(os.path.join(ROOT, "sovereign_veritas", "workflow.py"), encoding="utf-8").read()
-    uses = re.search(r"import .*execution|from .*execution import", src)
-    return "CLOSED" if uses else "STILL OPEN", "workflow.py imports the execution journal" if uses else "workflow.py does not import the execution journal"
+CRASH = """
+import os, sys
+from pathlib import Path
+sys.path[:0] = [sys.argv[1], os.path.join(sys.argv[1], "tests")]
+from test_x9_joined import Executor, Place, run
+run(Place(Path(sys.argv[2])).workflow(Executor(lambda: os._exit(9))))
+"""
+
+
+def joined(tmp):
+    """Not whether workflow.py mentions the journal (the first version of this probe asked only that), but what happens: a run with the
+    journal dies right after its effect, and a new process recovers."""
+    sys.path[:0] = [ROOT, os.path.join(ROOT, "tests")]
+    from test_x9_joined import Place
+    place = Place(pathlib.Path(tmp) / "x9")
+    p = subprocess.run([sys.executable, "-c", CRASH, ROOT, str(tmp) + "/x9"], capture_output=True, text=True)
+    if p.returncode != 9:
+        raise RuntimeError(f"the crash did not happen: exit {p.returncode} {p.stderr[-200:]}")
+    before, recovered = len(place.records()), len(place.workflow().recover())
+    ok = (before, recovered, len(place.records())) == (0, 1, 1)
+    return "CLOSED" if ok else "STILL OPEN", f"with a journal: records before recover() {before}, written by it {recovered}. Optional: only with journal=..."
+
+
+def cut_back(tmp):
+    """T35 through the workflow: a finished journal is deleted, and the key is tried again."""
+    sys.path[:0] = [ROOT, os.path.join(ROOT, "tests")]
+    from test_x9_joined import Executor, Place, run as go
+    from sovereign_veritas.execution import JournalCorrupt
+    place, again = Place(pathlib.Path(tmp) / "t35"), Executor()
+    go(place.workflow())
+    place.path().unlink()
+    try:
+        go(place.workflow(again), "r2")
+        seen = "ran again"
+    except JournalCorrupt:
+        seen = "refused"
+    return "CLOSED" if seen == "refused" and not again.effects else "STILL OPEN", f"journal deleted, same key: {seen}. Not if the ledger is cut back with it"
 
 
 def actions(_tmp):
@@ -136,8 +170,9 @@ def actions(_tmp):
 
 def main():
     with tempfile.TemporaryDirectory() as tmp:
-        item("B1 a crash in EvidenceWorkflow leaves an effect without a record", lambda: record_gap(tmp))
-        item("B1 EvidenceWorkflow does not use the execution journal", lambda: joined(tmp))
+        item("B1 without a journal, a crash in EvidenceWorkflow leaves an effect without a record", lambda: record_gap(tmp))
+        item("B1 with a journal, the same crash leaves an effect without a record", lambda: joined(tmp))
+        item("T35 with a journal, an intent runs again after its journal is deleted", lambda: cut_back(tmp))
         item("B2 a package with DEFAULTED runtime values gets ALLOW", defaults(tmp, []))
         item("   control: the same package with every value declared", defaults(tmp, ["--compute-budget", "available", "--power-status", "stable"]))
         item("B3 the verifier cannot be given a revocation list", lambda: revocation(tmp))

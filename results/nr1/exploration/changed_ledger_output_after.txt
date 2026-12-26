@@ -1,0 +1,7 @@
+# the same script at f4230c7, after the change
+FileLedger          the executor deletes the ledger file  r1 -> ValueError: the ledger file lost or changed records whil   r2 -> ValueError: the ledger file lost or changed records whil   effects 2; opens, records []
+FileLedger          the executor empties it               r1 -> ValueError: the ledger file lost or changed records whil   r2 -> ValueError: the ledger file lost or changed records whil   effects 2; opens, records []
+FileLedger          the executor records something in it  r1 -> returned, executed=True                                    r2 -> returned, executed=True                                    effects 3; opens, records ['r0', 'written by the executor', 'r1', 'r2']
+AnchoredFileLedger  the executor deletes the ledger file  r1 -> ValueError: the ledger file lost or changed records whil   r2 -> ValueError: the ledger file lost or changed records whil   effects 2; cannot be opened: ledger truncated relative to anchor
+AnchoredFileLedger  the executor empties it               r1 -> ValueError: the ledger file lost or changed records whil   r2 -> ValueError: the ledger file lost or changed records whil   effects 2; cannot be opened: ledger truncated relative to anchor
+AnchoredFileLedger  the executor records something in it  r1 -> returned, executed=True                                    r2 -> returned, executed=True                                    effects 3; opens, records ['r0', 'written by the executor', 'r1', 'r2']

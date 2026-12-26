@@ -17,8 +17,9 @@ assessment. Threats are numbered as in `docs/THREAT_MODEL.md`.
 | Authenticity | MEASURED, narrow | KL-1 8 of 8; KL-P5 fixed | no revocation, no signing time, no release or root key (T9, T10) |
 | Freshness | MEASURED (order only) | witness and consumer tests | unsigned log, no clock, first use |
 | Relying-party consumer | MEASURED | RP-1, K1, F3, F4 fixes; metamorphic replay | first use; stdlib JSON parse with no size cap (T4) |
-| Execution boundary (`EvidenceWorkflow`) | **NOT SUPPORTED** for at-most-once without keys | XB-1 X4/X5 open; EX-1 X3 baseline: an effect with no record in 2 of 2 crash cases | join to the journal (X9) |
-| Execution boundary (EX-1 prototype) | MEASURED, self-tested | crash campaign 22 of 22 with effects ≤ 1; fuzz 0 violations in 2000; 196 tests; 73 of 74 mutants killed, the last shown equivalent | not used by the workflow; a same-vendor blind review and a second look found 19 defects, 4 still open or limits (`docs/EX1_RESULTS.md`, addendum 2); actors declared; chain unkeyed and without an outside anchor; never run on the S25 |
+| Execution boundary (`EvidenceWorkflow`, default) | **NOT SUPPORTED** for at-most-once without keys, or for a record after a crash | XB-1 X4/X5 open; EX-1 X3 baseline: an effect with no record in 2 of 2 crash cases. While the process runs: closed (NR-1) | choose a default: the journal or a first ledger record |
+| Execution boundary (`EvidenceWorkflow` with a journal, 2026-12-26) | MEASURED, self-tested | X9: 15 of 16 as registered; 0 of 400 trials with an unrecorded effect; 68 of 68 fault cases; 32 of 32 mutants killed | optional; no outside review; never run on the S25; no power loss |
+| Execution boundary (EX-1 prototype) | MEASURED, self-tested | crash campaign 22 of 22 with effects ≤ 1; fuzz 0 violations in 2000; 196 tests; 73 of 74 mutants killed, the last shown equivalent | used by the workflow only when asked (X9); a same-vendor blind review and a second look found 19 defects, 4 still open or limits (`docs/EX1_RESULTS.md`, addendum 2); actors declared; chain unkeyed and without an outside anchor; never run on the S25 |
 | Effect truth | MODEL_DEPENDENT | receipts attest the executor's claim; EO-2: a receipt catches 2 of 7 attacks, a bound read-back of the target 6 of 7 after Amendment 1 | the observer is opt-in, tested on a file-backed stand-in, and misses a compromised observer |
 | Custody (revocation reaches the decision) | MEASURED | R1–R3 | only when a registry is passed |
 | Runtime evidence states | MEASURED, open defect | `evidence_states` | DEFAULTED counted healthy (T23) |
@@ -30,8 +31,8 @@ assessment. Threats are numbered as in `docs/THREAT_MODEL.md`.
 
 ## 2. Production blockers (each must be closed before the Controlled Service profile)
 
-1. **B1, T18: effect without record in the path users run.** The fix exists only in `ExecutionCoordinator`. Join it to
-   `EvidenceWorkflow` and run X9 as registered.
+1. **B1, T18: effect without record in the path users run.** X9 was run on 2026-12-26: with `journal=...` no tested crash leaves one, and a cheaper
+   method (a first ledger record) does as well. Neither is the default, so the blocker stays open until one is chosen and reviewed.
 2. **B2, T23: DEFAULTED values count as healthy.** A package made with defaults can ALLOW on values nobody declared.
 3. **B3, T9/T10: no key lifecycle.** A compromised key cannot be revoked without making every genuine old package fail the
    same way a forgery does. Revocation-list support plus a witness clock or signed checkpoints.
@@ -42,7 +43,7 @@ assessment. Threats are numbered as in `docs/THREAT_MODEL.md`.
 Also needed for High-Assurance, though not for Controlled Service:
 - a keyed or witnessed journal (T21);
 - authenticated observers (T30);
-- a journal anchor outside the journal, so that removing its last events is noticed (T35);
+- an anchor that whoever can write both the journal and the ledger cannot reach (what is left of T35);
 - receipts bound to the executor that was asked (T36);
 - sv.gate/1 rule 0 for out-of-contract input (T29);
 - device validation on the target hardware;

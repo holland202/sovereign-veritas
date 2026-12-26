@@ -80,10 +80,13 @@ independent reimplementations of the Gate that reproduce the contract digest.
   [docs/EXECUTION_BOUNDARY_RESULTS.md](docs/EXECUTION_BOUNDARY_RESULTS.md); reported in an AI-assisted
   private review by Davorin Popović, reproduced here). The ledger's duplicate check runs after `execute()`. A two-thread race does the
   same, and a write failure after a successful execute leaves an effect with no record. The sequential case is
-  closed (PR #8: a known `record_id` is refused before execution). The race and the effect-without-record case
-  are **open**; they are workflow/ledger limits, not Gate-contract issues, and XB-2 tests the candidate mechanisms. A
-  write-ahead execution journal removes both in a prototype that `EvidenceWorkflow` does not use yet (EX-1,
-  [docs/EX1_RESULTS.md](docs/EX1_RESULTS.md); its registered fuzz run was refuted and three journal defects were fixed).
+  closed (PR #8: a known `record_id` is refused before execution). By default the race and the effect-without-record case
+  are **open**; they are workflow/ledger limits, not Gate-contract issues, and XB-2 tests the candidate mechanisms. With the
+  optional write-ahead journal, `EvidenceWorkflow(journal=...)`, neither happened in any tested case (X9,
+  [docs/X9_RESULTS.md](docs/X9_RESULTS.md); self-tested, never run on a phone).
+- **In `v0.2.0` whoever proposes an action can make it leave no record** (NR-1, [docs/NR1_RESULTS.md](docs/NR1_RESULTS.md)). One invalid
+  character in its parameters is enough: the action runs, and only then does the record turn out to be unwritable. In the same release the anchored
+  ledger hides lost records if its file is cut back while a process has it open. Both are fixed after that release.
 - **A stale completion could overwrite a fresh reservation in the file store** (SEC-004,
   [docs/SEC004_RESULTS.md](docs/SEC004_RESULTS.md): `SECURITY_FAIL` in a forced local schedule, 2026-10-11).
   Fixed by a per-key OS lock in `FileReservations` (SEC-005, PR #98,

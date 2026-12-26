@@ -1,0 +1,20 @@
+open_items | commit f4230c7bb19d7f33905157acc505f7b88958452e | python 3.13.18 | linux
+  STILL OPEN     B1 without a journal, a crash in EvidenceWorkflow leaves an effect without a record
+                 2 of 2 crash cases: an effect and no ledger record
+  CLOSED         B1 with a journal, the same crash leaves an effect without a record
+                 with a journal: records before recover() 0, written by it 1. Optional: only with journal=...
+  CLOSED         T35 with a journal, an intent runs again after its journal is deleted
+                 journal deleted, same key: refused. Not if the ledger is cut back with it
+  STILL OPEN     B2 a package with DEFAULTED runtime values gets ALLOW
+                 decision ALLOW, defaulted ['compute_budget', 'power_status'], verifier CONSISTENT (exit 0)
+  CLOSED            control: the same package with every value declared
+                 decision ALLOW, defaulted none, verifier CONSISTENT (exit 0)
+  STILL OPEN     B3 the verifier cannot be given a revocation list
+                 options: --allow-recorded-only --allowed-signers --identity --legacy --signature --witness-log
+  CLOSED         B4 a package over 16 MiB is read whole
+                 exit 2: COULD NOT LOOK: ValueError: package exceeds the verifier limit of 16777216 bytes
+  STILL OPEN     B4 a witness log over 16 MiB is read whole
+                 a log of 16777235 bytes (234560 entries) was read whole
+  CLOSED         T25 CI runs actions by a movable tag
+                 0 of 43 action references are not a commit id
+VERDICT  9 of 9 probes ran

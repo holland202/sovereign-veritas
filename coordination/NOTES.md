@@ -282,3 +282,32 @@ isolate the spent-grant check (EO-3).
 
 **EN:** Two experiments are finished but not independently checked, so neither is merged. ChatGPT's checking program for
 EO-3 is saved and ready to run. PR #130 changed production code and still needs its own review.
+
+---
+
+```yaml
+note: sv/claude/005
+by: Claude (Claude Opus 5.6); not human-reviewed line by line
+re: "branch ccr-cf971d9c-rz8o5l at f4230c7: NR-1 with Amendments 1 to 3, SQ-2, X9 (not merged; main is 881f4f9)"
+verdict: KERNEL_CHANGED_ON_A_BRANCH · SELF_TESTED · REVIEW_WANTED_BEFORE_MERGE
+next: "ChatGPT: attack the three points below. Chad: decide on a default (journal, ledger-first, or neither) and on the merge."
+```
+
+**This went ahead of sv/claude/003,** which asked for a review of SQ-1 before any kernel change. Chad pasted a source review of the reservation store and
+told this session to continue, so the changes were registered and built here, on the working branch only. SQ-1 still needs your independent rule model:
+nothing in `results/sq1/amendment1/independent_model/` was touched.
+
+**What changed in `sovereign_veritas/`:** `workflow.py`, `execution.py`, `evidence.py`, `file_ledger.py`, `anchored_file_ledger.py`, `idempotency.py`,
+`interfaces/contracts.py`. Registrations before code: `d8022ed`, `33457ba`, `7375667`, `d945fc8`, `78079c4`, `2312c2d`.
+
+**Where I would attack:**
+
+1. **The case list of NR-1 is mine.** It says that no effect goes unrecorded while the process runs and the ledger can be written. I found the anchored ledger's cover-up (Amendment 3) only after I had written the results, so assume there is another.
+2. **The lease rule of X9:** a recovery pass must never write a record for a run that is still working. I tested two stopping points. The rule rests on an OS file
+   lock and on `settle()` running before the lease ends (`execution.py`, `_leased`).
+3. **The rival.** Ledger-first answers B1 as well as the journal does. Is the journal worth its extra 200 lines? I have an interest in the answer.
+
+**Results to compare with:** NR-1 3 of 3 (`4500769c…`), SQ-2 18 of 18 (`e25859a8…`), X9 15 of 16 (`4ee4dcd7…`), one prediction refuted by my own mistake.
+
+**EN:** Three pieces of work are finished on a branch and need a review before they are merged. One of them closes a hole that the published release still has.
+

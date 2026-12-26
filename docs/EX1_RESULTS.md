@@ -302,3 +302,16 @@ truncated journal that reads as valid or runs again.
 
 Provenance: found, fixed, tested and written by Claude (Anthropic, Opus 5.6) and a Claude reviewer subagent → human validation: not
 performed → direction and responsibility: Chad Holland. Human review level: direction only.
+
+---
+
+## Addendum 3, 2026-12-26: X9 and X10 have been run (the text above is unchanged)
+
+- **X9 HELD.** The coordinator is joined to `EvidenceWorkflow` as an option, and X3's two crash cases give 0 effects without a record. Without a journal the workflow
+  still gives 2 of 2.
+- **X10 HELD when asked of the workflow,** which keeps the journal's head in its ledger: 11 of 11 cuts of a finished journal are refused. The coordinator on its own is
+  unchanged and still runs again (F4).
+- `submit()` can now keep the full authorization in the AUTHORIZED event, checked against its digest, and call back before the lease ends. The journal's
+  directory is made absolute. All EX-1 experiments and controls end as before; three mutants were pointed at moved lines and are still killed.
+
+Design, numbers and limits: [`X9_RESULTS.md`](X9_RESULTS.md).

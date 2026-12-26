@@ -191,3 +191,14 @@ the work it covers. Raw output: `results/sq1/amendment1/`, `results/sq1/amendmen
 
 Provenance: review points by ChatGPT (OpenAI), source review only. Amendments, code, runs and this text: Claude (Anthropic,
 Opus 5.6) → human validation: not performed → human direction and responsibility: Chad Holland. Review level: direction only.
+
+---
+
+## Update, 2026-12-26: fixes 1 and 2 are built, and fix 4 exists as an option (the text above is unchanged)
+
+- **Fixes 1 and 2** are registered and built as [SQ-2](SQ2_RESULTS.md): T1, T2, T3, D1 and D2 no longer occur, and all 2,000 counts are the same. The registered run of this
+  harness now reports those five as refuted and exits 1, because they predicted defects. Use `--expect-fix`.
+- **Fix 4** exists as an option, `EvidenceWorkflow(journal=...)`: on the same 400 trials, 0 effects without a record and 106 intents without an effect, against 160 and 130 for the
+  file store ([X9](X9_RESULTS.md)).
+- **Fix 3,** whether an ALLOW without a key may run at all, is still the owner's decision.
+- The question of an independent rule model stays open, and `independent_model/` is unchanged.

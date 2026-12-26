@@ -1,0 +1,2 @@
+an `async def execute`, never awaited:                     effects 0, decision ALLOW, execution_status SUCCEEDED, executed True
+a refused run whose caller put the status in its metadata: effects 0, decision REFUSE, execution_status SUCCEEDED, executed False

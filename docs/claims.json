@@ -1,6 +1,6 @@
 {
  "schema": "sv.claims/1",
- "as_of": "501903a",
+ "as_of": "f4230c7",
  "note": "Machine-readable claim -> test -> evidence -> independence matrix. Checked and rendered to docs/CLAIMS_MATRIX.md by tools/claims_matrix.py. Statuses and oracle labels are the directive's vocabulary; every claim is self-tested unless 'independence' says otherwise.",
  "claims": [
   {
@@ -285,13 +285,14 @@
    "status": "NOT_SUPPORTED",
    "tests": [],
    "evidence": [
-    "results/report/open_items.txt",
-    "results/ex1/final/campaign_registered.txt"
+    "results/report/open_items_2026-12-26.txt",
+    "results/ex1/final/campaign_registered.txt",
+    "results/x9/run_registered.txt"
    ],
    "oracle": "PARTIALLY INDEPENDENT",
    "independence": "self-tested; the world file is ground truth, but the same author wrote the harness that writes it",
-   "can_fail": "EX-1 X3: effects=1 ledger_records=0 in 2 of 2 crash cases, measured again on 2026-12-25",
-   "gap": "B1: join the journal (X9)"
+   "can_fail": "EX-1 X3: effects=1 ledger_records=0 in 2 of 2 crash cases, measured again on 2026-12-26",
+   "gap": "B1: true only with the optional journal (C38). Making one of the two methods the default is an open decision"
   },
   {
    "id": "C18",
@@ -309,7 +310,7 @@
    "oracle": "PARTIALLY INDEPENDENT",
    "independence": "self-tested; world-file ground truth written by the same author's harness; blind same-vendor review done, its findings fixed or recorded",
    "can_fail": "--sabotage: X1, X4, X8 REFUTED",
-   "gap": "prototype, not the workflow users run; false after someone removes the journal's last events (T35)"
+   "gap": "the coordinator alone still runs again after someone removes the journal's last events (T35); the joined workflow notices (C38)"
   },
   {
    "id": "C19",
@@ -537,7 +538,7 @@
    "oracle": "PARTIALLY INDEPENDENT",
    "independence": "found by a same-vendor blind reviewer, reproduced by the author",
    "can_fail": "removing the last events leaves a journal that reads as valid",
-   "gap": "an anchor outside the journal (X10)"
+   "gap": "the chain alone does not detect it; the joined workflow does, through the ledger, unless both are cut back (C38)"
   },
   {
    "id": "C33",
@@ -614,6 +615,66 @@
    "independence": "GitHub's check results",
    "can_fail": "the eo1 job was red from b7d072b to 230f3e4",
    "gap": "all workflows are read now, not only `tests`"
+  },
+  {
+   "id": "C38",
+   "claim": "With a journal, EvidenceWorkflow causes at most one effect per key, every effect has exactly one ledger record after recover(), and a cut-back journal is refused, in every tested crash case",
+   "source": "docs/X9_RESULTS.md",
+   "status": "MEASURED",
+   "tests": [
+    "tests/test_x9_joined.py::test_an_effect_whose_process_died_gets_exactly_one_record",
+    "tests/test_x9_joined.py::test_recovery_leaves_a_run_alone_until_its_ledger_record_is_written",
+    "tests/test_x9_joined.py::test_a_journal_that_was_cut_back_is_refused_and_reported"
+   ],
+   "evidence": [
+    "results/x9/run_registered.txt",
+    "results/x9/run_sabotage.txt",
+    "results/x9/run_mutants.txt"
+   ],
+   "oracle": "PARTIALLY INDEPENDENT",
+   "independence": "self-tested; the effect file and the ledger reader share no code with the change, but they have the same author",
+   "can_fail": "--sabotage: X9, J1, J3 REFUTED, 45 of 400 trials with an unrecorded effect; 32 of 32 mutants killed",
+   "gap": "optional; never on the S25; no power loss; journal and ledger cut back together go unnoticed; one of 16 predictions refuted"
+  },
+  {
+   "id": "C39",
+   "claim": "While the process keeps running, one run at a time, EvidenceWorkflow leaves no effect without a record unless the ledger write itself fails or is interrupted",
+   "source": "docs/NR1_RESULTS.md",
+   "status": "MEASURED",
+   "tests": [
+    "tests/test_nr1_unrecorded_effects.py::test_every_cell_of_the_matrix",
+    "tests/test_nr1_unrecorded_effects.py::test_generated_runs_break_no_invariant",
+    "tests/test_ledger_failed_write.py::test_the_records_after_a_failed_write_stay_readable",
+    "tests/test_ledger_changed_underneath.py::test_g1_to_g3_lost_records_are_noticed_and_never_covered_up"
+   ],
+   "evidence": [
+    "results/nr1/run_registered.txt",
+    "results/nr1/run_before.txt",
+    "results/nr1/run_mutants.txt"
+   ],
+   "oracle": "PARTIALLY INDEPENDENT",
+   "independence": "self-tested; the effect file and the ledger reader share no code with the change, but they have the same author",
+   "can_fail": "the code before the change: 1,195 violations in 4,000 runs; 15 of 15 and 18 of 18 mutants killed",
+   "gap": "not in the published v0.2.0; the cases are the author's; two ways to a false SUCCEEDED are known and open (T40)"
+  },
+  {
+   "id": "C40",
+   "claim": "A COMPLETED reservation cannot be reopened, and a claim's name is synced to disk",
+   "source": "docs/SQ2_RESULTS.md",
+   "status": "MEASURED",
+   "tests": [
+    "tests/test_sq2_reservation_store.py::test_s1_s2_no_transition_case_gives_a_second_effect",
+    "tests/test_sq2_reservation_store.py::test_s3_one_claim_syncs_its_directory_once_and_survives_the_posix_minimum"
+   ],
+   "evidence": [
+    "results/sq2/run_expect_fix.txt",
+    "results/sq2/run_sabotage.txt",
+    "results/sq2/run_mutants.txt"
+   ],
+   "oracle": "PARTIALLY INDEPENDENT",
+   "independence": "self-tested; the effect file and the ledger reader share no code with the change, but they have the same author",
+   "can_fail": "21 of 34 tests failed on the old store; 13 of 13 mutants killed",
+   "gap": "a caller without the token can still free a key that is held, now visibly; no real power loss"
   }
  ]
 }
