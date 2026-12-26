@@ -1,0 +1,7 @@
+# python results/nr1/exploration/changed_ledger.py, at da122ca, Python 3.13.18
+FileLedger          the executor deletes the ledger file  r1 -> returned, executed=True                                    r2 -> returned, executed=True                                    effects 3; cannot be opened: ledger chain broken at index 0
+FileLedger          the executor empties it               r1 -> returned, executed=True                                    r2 -> returned, executed=True                                    effects 3; cannot be opened: ledger chain broken at index 0
+FileLedger          the executor records something in it  r1 -> returned, executed=True                                    r2 -> returned, executed=True                                    effects 3; cannot be opened: ledger chain broken at index 2
+AnchoredFileLedger  the executor deletes the ledger file  r1 -> returned, executed=True                                    r2 -> returned, executed=True                                    effects 3; opens, records ['r1', 'r2']
+AnchoredFileLedger  the executor empties it               r1 -> returned, executed=True                                    r2 -> returned, executed=True                                    effects 3; opens, records ['r1', 'r2']
+AnchoredFileLedger  the executor records something in it  r1 -> returned, executed=True                                    r2 -> returned, executed=True                                    effects 3; opens, records ['r0', 'written by the executor', 'r1', 'r2']
