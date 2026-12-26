@@ -1,0 +1,71 @@
+$ python -m pytest -q tests/test_ledger_changed_underneath.py   # on the ledgers as they were at 2312c2d, before the change
+FFFFFFFFFFFFFFFFF.F.FFFF.                                                [100%]
+=================================== FAILURES ===================================
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:78: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:78: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:78: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:78: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:78: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:78: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:78: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:78: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:97: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:97: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:97: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:97: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:97: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:97: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:97: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:97: Failed: DID NOT RAISE ValueError
+E   ValueError: ledger chain broken at index 2
+sovereign_veritas/file_ledger.py:70: ValueError: ledger chain broken at index 2
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:118: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:130: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:142: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:155: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_changed_underneath.py:155: Failed: DID NOT RAISE ValueError
+=========================== short test summary info ============================
+FAILED tests/test_ledger_changed_underneath.py::test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[FileLedger-G1 deleted]
+FAILED tests/test_ledger_changed_underneath.py::test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[FileLedger-G2 emptied]
+FAILED tests/test_ledger_changed_underneath.py::test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[FileLedger-G3 cut back by one]
+FAILED tests/test_ledger_changed_underneath.py::test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[FileLedger-G3 an older copy]
+FAILED tests/test_ledger_changed_underneath.py::test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[AnchoredFileLedger-G1 deleted]
+FAILED tests/test_ledger_changed_underneath.py::test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[AnchoredFileLedger-G2 emptied]
+FAILED tests/test_ledger_changed_underneath.py::test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[AnchoredFileLedger-G3 cut back by one]
+FAILED tests/test_ledger_changed_underneath.py::test_g1_to_g3_lost_records_are_noticed_and_never_covered_up[AnchoredFileLedger-G3 an older copy]
+FAILED tests/test_ledger_changed_underneath.py::test_a_ledger_whose_only_record_is_lost_is_noticed_too[FileLedger-G1 deleted]
+FAILED tests/test_ledger_changed_underneath.py::test_a_ledger_whose_only_record_is_lost_is_noticed_too[FileLedger-G2 emptied]
+FAILED tests/test_ledger_changed_underneath.py::test_a_ledger_whose_only_record_is_lost_is_noticed_too[FileLedger-G3 cut back by one]
+FAILED tests/test_ledger_changed_underneath.py::test_a_ledger_whose_only_record_is_lost_is_noticed_too[FileLedger-G3 an older copy]
+FAILED tests/test_ledger_changed_underneath.py::test_a_ledger_whose_only_record_is_lost_is_noticed_too[AnchoredFileLedger-G1 deleted]
+FAILED tests/test_ledger_changed_underneath.py::test_a_ledger_whose_only_record_is_lost_is_noticed_too[AnchoredFileLedger-G2 emptied]
+FAILED tests/test_ledger_changed_underneath.py::test_a_ledger_whose_only_record_is_lost_is_noticed_too[AnchoredFileLedger-G3 cut back by one]
+FAILED tests/test_ledger_changed_underneath.py::test_a_ledger_whose_only_record_is_lost_is_noticed_too[AnchoredFileLedger-G3 an older copy]
+FAILED tests/test_ledger_changed_underneath.py::test_g4_a_second_object_on_the_same_file_does_not_break_the_chain[FileLedger]
+FAILED tests/test_ledger_changed_underneath.py::test_a_record_id_written_by_another_object_is_refused_before_the_effect[FileLedger]
+FAILED tests/test_ledger_changed_underneath.py::test_g5_deleting_the_anchor_as_well_does_not_help
+FAILED tests/test_ledger_changed_underneath.py::test_g6_the_anchor_on_disk_counts_not_the_one_read_at_the_start
+FAILED tests/test_ledger_changed_underneath.py::test_a_changed_record_is_noticed[FileLedger]
+FAILED tests/test_ledger_changed_underneath.py::test_a_changed_record_is_noticed[AnchoredFileLedger]
+22 failed, 3 passed in 0.39s

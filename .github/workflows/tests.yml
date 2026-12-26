@@ -225,8 +225,8 @@ jobs:
         run: python tools/ex1_poc_binding.py
       - name: EX-1 tests can fail (each defect re-planted must fail tests/test_execution.py or tests/test_ex1_review.py)
         run: python tools/ex1_test_mutants.py | tail -1
-      - name: NR-1 Amendment 2, one failed ledger write must not cost the records after it (each part of the repair removed alone must fail a test)
-        run: python tools/ledger_mutants.py | tail -12
+      - name: NR-1 Amendments 2 and 3, a failed write or a changed file must not cost or hide records (each part removed alone must fail a test)
+        run: python tools/ledger_mutants.py | tail -19
       - name: X9 the execution journal joined to the workflow - recorded outcome, one prediction refuted (docs/X9_RESULTS.md)
         run: python tools/x9_joined.py | tail -24
       - name: X9 can fail (--sabotage calls the executor before DISPATCHED -> X9 and J3 REFUTED, exit 1; each guard removed alone must fail a test)

@@ -194,13 +194,8 @@ class AnchoredFileLedger(FileLedger):
             lock.close()
 
     def _reload_locked(self) -> None:
-        if not self._path.exists():
-            self._records = []
-            self._digests = []
-            self._verify_anchor_against_ledger()
-            return
-
-        self._records = []
-        self._digests = []
-        self._load()
+        # NR-1 Amendment 3: the anchor used to be read once, when the ledger was opened. A file that was cut back later passed that old
+        # anchor, or none if the ledger had been new, and the next append wrote an anchor that agreed with the cut.
+        self._load_anchor()
+        self._read_again()
         self._verify_anchor_against_ledger()

@@ -64,6 +64,11 @@ def interrupted(fd):
     raise KeyboardInterrupt
 
 
+def interrupted_half_way(fd):
+    os.ftruncate(fd, os.fstat(fd).st_size - 40)
+    raise KeyboardInterrupt
+
+
 def once(monkeypatch, fault):
     """The next fsync fails as `fault` says; the ones after it work."""
     def fsync(fd):
@@ -73,7 +78,8 @@ def once(monkeypatch, fault):
 
 
 @pytest.mark.parametrize("fault,error,kept", [(half, OSError, ["r0", "r2"]), (not_synced, OSError, ["r0", "r1", "r2"]),
-                                              (interrupted, KeyboardInterrupt, ["r0", "r1", "r2"])], ids=["L1", "L2", "L3"])
+                                              (interrupted, KeyboardInterrupt, ["r0", "r1", "r2"]),
+                                              (interrupted_half_way, KeyboardInterrupt, ["r0", "r2"])], ids=["L1", "L2", "L3", "L1 with Ctrl-C"])
 def test_the_records_after_a_failed_write_stay_readable(kind, tmp_path, monkeypatch, fault, error, kept):
     path, mind = tmp_path / "ledger.jsonl", Mind()
     ledger = kind(path)
