@@ -39,7 +39,8 @@ from sovereign_veritas.package import build_package, write_package  # noqa: E402
 from sovereign_veritas.runtime import RuntimeState  # noqa: E402
 
 SABOTAGE = "--sabotage" in sys.argv
-RECORDED = None  # (the predictions that held, DIGEST) once the registered run is recorded
+REFUTED = ("J4 at least one gap before it",)  # my error in the registration: a retry repairs its own intent, so no gap is left to see
+RECORDED = "4ee4dcd78da18b0a79c9736a314516cf9a0d2f0fb0992e6dfa37202a46ddfc71"  # results/x9/run_registered.txt, at d2115d4
 STAND_IN_KEY = b"x9 stand-in, not a signature"
 DIED = 137
 ACTION = {"capability": "read_only", "requested": "read", "parameters": {"t": 1}}
@@ -658,11 +659,9 @@ def main():
     if not all(s[3] for s in swept):
         print("INCONCLUSIVE: a planned fault did not fire")
         return 2
-    outcome = (tuple(k for k, v in held.items() if v), digest)
-    if SABOTAGE or RECORDED is None:
-        return 0 if all(held.values()) and not unexpected else 1
-    print(f"RECORDED {'MATCH' if outcome == RECORDED else 'MISMATCH'}")
-    return 0 if outcome == RECORDED and not unexpected else 1
+    as_recorded = tuple(k for k, v in held.items() if not v) == REFUTED and digest == RECORDED
+    print(f"RECORDED {'MATCH' if as_recorded else 'MISMATCH'}")
+    return 0 if as_recorded and not unexpected else 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,41 @@
+$ python tools/x9_joined.py   # at d2115d4, Linux x86_64
+X9 | registered run | python 3.13.18
+  X3's crash cases, no journal: [['after_execute', 1, 0], ['after_complete', 1, 0]]
+  X3's crash cases, joined [place, exit, effects, named]: [['after_execute', 137, 1, True], ['after_complete', 137, 1, True]]
+  400 trials with the journal: effects {0: 106, 1: 294}; not named 0; an effect without a ledger record before recover() 0; after it 0; not exactly one record each after it 0; records written by recover() 0, by a second one 0
+  what the client was told: {'executed': 38, 'raised:E1': 53, 'raised:E2': 40, 'raised:E3': 74, 'refused:key': 505, 'refused:record_id': 353}
+  400 trials with the rival (ledger first): effects {0: 130, 1: 270}; an effect without any record 0; an effect without an outcome record 160
+  sweep: 21 points, 68 cases, faults fired 68, failed 0
+  lease rule [stopped at, then, written during, records during, exit, written after, effects, status]: ['executor:after', 'go on', 0, 0, 0, 0, 1, ['SUCCEEDED']]
+  lease rule [stopped at, then, written during, records during, exit, written after, effects, status]: ['executor:after', 'kill', 0, 0, -9, 1, 1, ['UNKNOWN']]
+  lease rule [stopped at, then, written during, records during, exit, written after, effects, status]: ['ledger:before', 'go on', 0, 0, 0, 0, 1, ['SUCCEEDED']]
+  lease rule [stopped at, then, written during, records during, exit, written after, effects, status]: ['ledger:before', 'kill', 0, 0, -9, 1, 1, ['UNKNOWN']]
+  race: 25 rounds of 4 processes; outcomes {'[[0, 1, 1, 1], 1, 1, True]': 25}
+  cut back, Ordinary [kept, of, retry, recover(), effects, the coordinator alone ran]: [[3, 4, 'refused', 'reported', 1, 1], [2, 4, 'refused', 'reported', 1, 2], [1, 4, 'refused', 'reported', 1, 2], [0, 4, 'refused', 'reported', 1, 2], ['empty', 4, 'refused', 'reported', 1, 1]]
+  cut back, Receipted [kept, of, retry, recover(), effects, the coordinator alone ran]: [[4, 4, 'refused', 'reported', 1, 1], [3, 4, 'refused', 'reported', 1, 1], [2, 4, 'refused', 'reported', 1, 2], [1, 4, 'refused', 'reported', 1, 2], [0, 4, 'refused', 'reported', 1, 2], ['empty', 4, 'refused', 'reported', 1, 1]]
+  both cut back together: 2 effects (a stated limit)
+  two keys, one record id [effects, records, ids, renamed, one each]: [2, 2, ['r', 'r'], 1, True]
+  torn ledger line [exit, reopening, recovered, effects, status, one each]: [137, 'refused', 1, 1, ['UNKNOWN'], True]
+  packages: [['legacy', 0, 'CONSISTENT', False], ['journal', 0, 'CONSISTENT', True]]
+  fsync calls and ms, one successful run: no key 1 (1.7 ms); file store 5 (2.4 ms); journal 6 (5.4 ms); journal with a receipt 7 (9.8 ms); rival 6 (5.0 ms)
+  X9                                         HELD
+  J1                                         HELD
+  J2                                         HELD
+  J3                                         HELD
+  J4 one record each after recover()         HELD
+  J4 at least one gap before it              REFUTED
+  added: no effect without a ledger record   HELD
+  J5                                         HELD
+  J6                                         HELD
+  J7                                         HELD
+  J8                                         HELD
+  J9                                         HELD
+  J10                                        HELD
+  J12                                        HELD
+  J13                                        HELD
+  rival                                      HELD
+  J11 and J14 are separate: nr1_probe.py, sq1_sequence_fuzz.py --expect-fix, the test suite, x9_mutants.py
+UNEXPECTED EXCEPTIONS 0
+VERDICT 15 of 16 as registered
+DIGEST 4ee4dcd78da18b0a79c9736a314516cf9a0d2f0fb0992e6dfa37202a46ddfc71
+exit 1

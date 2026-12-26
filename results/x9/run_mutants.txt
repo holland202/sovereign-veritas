@@ -1,0 +1,35 @@
+$ python tools/x9_mutants.py   # at d2115d4, Linux x86_64
+  a journal and a store together are accepted                  KILLED    test_a_journal_and_a_store_together_are_refused
+  a sink that cannot list attempts is accepted                 KILLED    test_a_sink_that_cannot_say_what_it_holds_is_refused
+  a journal without a key is accepted                          KILLED    test_what_cannot_be_journaled_is_refused_before_execution[kw0-needs an idempotency_key]
+  the caller may write the journal's metadata                  KILLED    test_what_cannot_be_journaled_is_refused_before_execution[kw3-may not contain]
+  a run that was not dispatched looks like a success           KILLED    test_a_repeat_is_refused_and_records_nothing
+  the authorization is not stored                              KILLED    test_the_record_and_the_journal_name_each_other
+  a stored authorization is not checked against its digest     KILLED    test_an_authorization_must_be_the_one_its_digest_names
+  the journal moves with the working directory                 KILLED    test_an_executor_that_moves_does_not_move_the_journal
+  the note lacks the event's digest                            KILLED    test_the_record_and_the_journal_name_each_other
+  the lease ends before the record is written                  KILLED    test_whatever_the_executor_raises_is_recorded_and_raised[interrupt]
+  recovery ignores a lease held by a live run                  KILLED    test_recovery_leaves_a_running_executor_alone
+  recovery describes a live run without touching its journal   KILLED    test_recovery_leaves_a_running_executor_alone
+  recovery trusts what it read before it had the lease         KILLED    test_a_repeat_is_refused_and_records_nothing
+  no record when the dispatch ends in an exception             KILLED    test_whatever_the_executor_raises_is_recorded_and_raised[interrupt]
+  the live record depends on a readable journal                KILLED    test_a_journal_that_breaks_under_the_run_does_not_cost_the_ledger_record
+  a vanished journal costs the live record                     KILLED    test_a_journal_that_vanishes_under_the_run_is_noticed_by_the_retry
+  a damaged journal is silent after a run                      KILLED    test_damage_to_the_journal_during_the_ledger_write_is_loud
+  the executor's error is swallowed                            KILLED    test_whatever_the_executor_raises_is_recorded_and_raised[error]
+  a raised run is recorded as a success                        KILLED    test_whatever_the_executor_raises_is_recorded_and_raised[error]
+  a recovered record claims success                            KILLED    test_an_effect_whose_process_died_gets_exactly_one_record[in the executor-0]
+  a recovered record is not marked                             KILLED    test_an_effect_whose_process_died_gets_exactly_one_record[in the executor-0]
+  a taken record id loses the record                           KILLED    test_two_keys_may_not_lose_a_record_to_one_record_id
+  one damaged journal stops the others                         KILLED    test_a_journal_that_breaks_under_the_run_does_not_cost_the_ledger_record
+  problems are not reported                                    KILLED    test_a_journal_that_breaks_under_the_run_does_not_cost_the_ledger_record
+  a dispatch without a stored record is skipped                KILLED    test_a_dispatch_without_a_stored_record_is_reported
+  a cut-back journal runs again                                KILLED    test_a_journal_that_vanishes_under_the_run_is_noticed_by_the_retry
+  recovery does not report a cut-back journal                  KILLED    test_a_journal_that_was_cut_back_is_refused_and_reported[3 events]
+  recovery only looks at journals that exist                   KILLED    test_a_journal_that_was_cut_back_is_refused_and_reported[deleted]
+  a note without a digest protects nothing                     KILLED    test_a_journal_that_vanishes_under_the_run_is_noticed_by_the_retry
+  an anchored ledger is read from memory                       KILLED    test_an_anchored_ledger_is_read_from_disk
+  the executor is not told its attempt                         KILLED    test_only_a_receipt_for_this_attempt_attests[change0-EFFECT_ATTESTED]
+  any receipt attests when nobody can verify it                KILLED    test_a_receipt_nobody_can_verify_does_not_attest
+VERDICT 32 of 32 killed
+exit 0
