@@ -117,18 +117,33 @@ jobs:
           set +e; python tools/rk2_probe.py --sabotage > rk2_sab.txt; rc=$?; set -e
           tail -3 rk2_sab.txt
           test "$rc" -eq 1 || { echo "expected exit 1 from --sabotage, got $rc"; exit 1; }
-      - name: SQ-1 random retry sequences with process deaths - recorded outcome (docs/SQ1_RESULTS.md)
-        run: python tools/sq1_sequence_fuzz.py
-      - name: SQ-1 can fail (--sabotage store that never refuses -> exit 1)
+      - name: SQ-1 random retry sequences with process deaths, on the store after SQ-2 - recorded outcome (docs/SQ2_RESULTS.md)
+        # Without --expect-fix the registered SQ-1 run reports T1, T2, T3, D1 and D2 refuted: they predicted defects that SQ-2 removed.
+        run: python tools/sq1_sequence_fuzz.py --expect-fix
+      - name: SQ-1 can fail (--sabotage store that never refuses -> P1 REFUTED and exit 1)
         run: |
-          set +e; python tools/sq1_sequence_fuzz.py --sabotage > sq1_sab.txt; rc=$?; set -e
-          tail -3 sq1_sab.txt
+          set +e; python tools/sq1_sequence_fuzz.py --expect-fix --sabotage > sq1_sab.txt; rc=$?; set -e
+          grep -E "REFUTED|VERDICT" sq1_sab.txt
+          grep -qE "^ *P1 +REFUTED" sq1_sab.txt || { echo "the sabotage was not seen by P1"; exit 1; }
           test "$rc" -eq 1 || { echo "expected exit 1 from --sabotage, got $rc"; exit 1; }
       - name: SQ-1 sees a bug hidden as a retry (--plant -> exit 1, docs/SQ1_AMENDMENT1.md)
         run: |
-          set +e; python tools/sq1_sequence_fuzz.py --plant > sq1_plant.txt; rc=$?; set -e
+          set +e; python tools/sq1_sequence_fuzz.py --expect-fix --plant > sq1_plant.txt; rc=$?; set -e
           grep "UNEXPECTED EXCEPTIONS" sq1_plant.txt
           test "$rc" -eq 1 || { echo "expected exit 1 from --plant, got $rc"; exit 1; }
+      - name: SQ-2 tests can fail (each store change reverted alone must fail one; the token-only rival leaves T1 open)
+        run: |
+          python tools/sq2_mutants.py | tail -14
+          python tools/sq2_mutants.py --rival | tail -1
+      - name: NR-1 no effect without a record while the process keeps running - recorded outcome (docs/NR1_RESULTS.md)
+        run: python tools/nr1_probe.py | tail -13
+      - name: NR-1 can fail (the code before the change -> exit 1; each change reverted alone must fail; both rivals as registered)
+        run: |
+          set +e; python tools/nr1_probe.py --before > nr1_before.txt; rc=$?; set -e
+          grep -E "violations|VERDICT" nr1_before.txt
+          test "$rc" -eq 1 || { echo "expected exit 1 from --before, got $rc"; exit 1; }
+          python tools/nr1_probe.py --mutants | tail -16
+          python tools/nr1_probe.py --rivals | tail -1
       - name: XB-2 durable-once boundary - 35/35 cells as registered (docs/XB2_RESULTS.md)
         run: python tools/xb2_boundary_probe.py
       - name: XB-2 probe can fail (A4 external stops cooperating -> exit 1)
