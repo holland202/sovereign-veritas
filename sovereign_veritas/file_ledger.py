@@ -28,6 +28,7 @@ class FileLedger(Ledger):
         super().__init__()
         self._path = Path(path).absolute()  # NR-1: an executor that changes directory must not move the ledger
         self._path.parent.mkdir(parents=True, exist_ok=True)
+        self._damaged = False
 
         if self._path.exists():
             self._load()
@@ -83,7 +84,12 @@ class FileLedger(Ledger):
         self.verify()
 
     def contains(self, record_id: str) -> bool:
+        self._refuse_if_damaged()  # asked before an effect, so a run that could not be recorded does not start
         return any(existing.record_id == record_id for existing in self._records)
+
+    def _refuse_if_damaged(self) -> None:
+        if self._damaged:
+            raise ValueError("the ledger could not be repaired after a failed write: it takes no more records")
 
     def append(self, record: EvidenceRecord) -> EvidenceRecord:
         """Durably append one record before advancing in-memory state.
@@ -94,6 +100,7 @@ class FileLedger(Ledger):
         if not record.record_id or not record.input_digest:
             raise ValueError("record_id and input_digest are required")
 
+        self._refuse_if_damaged()
         self.verify()
 
         if any(
@@ -114,12 +121,35 @@ class FileLedger(Ledger):
             }
         ) + "\n"
 
-        with self._path.open("a", encoding="utf-8") as handle:
-            handle.write(payload)
-            handle.flush()
-            os.fsync(handle.fileno())
-
-        self._records.append(chained)
-        self._digests.append(chained.record_digest)
+        start = self._path.stat().st_size if self._path.exists() else 0
+        opened = False
+        try:
+            with self._path.open("a", encoding="utf-8") as handle:
+                opened = True
+                handle.write(payload)
+                handle.flush()
+                os.fsync(handle.fileno())
+            self._records.append(chained)
+            self._digests.append(chained.record_digest)
+        except BaseException:
+            if opened:  # only now: closing the file may still have written the rest of the line
+                self._repair(start, payload)
+            raise
 
         return chained
+
+    def _repair(self, start: int, payload: str) -> None:
+        """NR-1 Amendment 2: after a failed write, make the file end with a whole record again, and read it back. Without this the next record
+        went behind half a line, or continued the chain from the wrong record, and the ledger could never be opened again. If the
+        whole line is there, it stays; otherwise only what this write left behind is cut."""
+        self._damaged = True  # until everything below has worked
+        with self._path.open("r+b") as handle:
+            if handle.seek(0, os.SEEK_END) < start:
+                raise ValueError("the ledger file became shorter during a write")
+            handle.seek(start)
+            if handle.read().replace(b"\r\n", b"\n") != payload.encode("utf-8"):
+                handle.truncate(start)
+            os.fsync(handle.fileno())
+        self._records, self._digests = [], []
+        self._load()
+        self._damaged = False

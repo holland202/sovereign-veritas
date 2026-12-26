@@ -1,0 +1,49 @@
+$ python -m pytest -q tests/test_ledger_failed_write.py   # on the ledger as it was at 78079c4, before the change
+FFFF..FFFFFF.                                                            [100%]
+=================================== FAILURES ===================================
+E   json.decoder.JSONDecodeError: Expecting ',' delimiter: line 1 column 545 (char 544)
+
+The above exception was the direct cause of the following exception:
+E   ValueError: invalid JSON at ledger index 1
+sovereign_veritas/file_ledger.py:49: ValueError: invalid JSON at ledger index 1
+E   ValueError: ledger chain broken at index 2
+sovereign_veritas/file_ledger.py:69: ValueError: ledger chain broken at index 2
+E   ValueError: ledger chain broken at index 2
+sovereign_veritas/file_ledger.py:69: ValueError: ledger chain broken at index 2
+E   json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 515 (char 514)
+
+The above exception was the direct cause of the following exception:
+E   ValueError: invalid JSON at ledger index 1
+sovereign_veritas/file_ledger.py:49: ValueError: invalid JSON at ledger index 1
+E   json.decoder.JSONDecodeError: Expecting ',' delimiter: line 1 column 483 (char 482)
+
+The above exception was the direct cause of the following exception:
+E   ValueError: invalid JSON at ledger index 0
+sovereign_veritas/file_ledger.py:49: ValueError: invalid JSON at ledger index 0
+E   json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 453 (char 452)
+
+The above exception was the direct cause of the following exception:
+E   ValueError: invalid JSON at ledger index 0
+sovereign_veritas/file_ledger.py:49: ValueError: invalid JSON at ledger index 0
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_failed_write.py:107: Failed: DID NOT RAISE ValueError
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_failed_write.py:107: Failed: DID NOT RAISE ValueError
+E   assert b'{"record":{...992fbdcec7088' == b'{"record":{...08b40f794"}\n'
+      
+      Use -v to get more diff
+tests/test_ledger_failed_write.py:122: assert b'{"record":{...992fbdcec7088' == b'{"record":{...08b40f794"}\n'
+E   Failed: DID NOT RAISE ValueError
+tests/test_ledger_failed_write.py:134: Failed: DID NOT RAISE ValueError
+=========================== short test summary info ============================
+FAILED tests/test_ledger_failed_write.py::test_the_records_after_a_failed_write_stay_readable[FileLedger-L1]
+FAILED tests/test_ledger_failed_write.py::test_the_records_after_a_failed_write_stay_readable[FileLedger-L2]
+FAILED tests/test_ledger_failed_write.py::test_the_records_after_a_failed_write_stay_readable[FileLedger-L3]
+FAILED tests/test_ledger_failed_write.py::test_the_records_after_a_failed_write_stay_readable[AnchoredFileLedger-L1]
+FAILED tests/test_ledger_failed_write.py::test_the_very_first_write_may_fail_too[FileLedger]
+FAILED tests/test_ledger_failed_write.py::test_the_very_first_write_may_fail_too[AnchoredFileLedger]
+FAILED tests/test_ledger_failed_write.py::test_l4_a_ledger_that_cannot_be_repaired_stops_the_next_run_before_its_effect[FileLedger]
+FAILED tests/test_ledger_failed_write.py::test_l4_a_ledger_that_cannot_be_repaired_stops_the_next_run_before_its_effect[AnchoredFileLedger]
+FAILED tests/test_ledger_failed_write.py::test_only_the_bytes_of_the_failed_write_are_cut
+FAILED tests/test_ledger_failed_write.py::test_a_file_that_was_emptied_under_the_ledger_is_not_grown_again
+10 failed, 3 passed in 0.35s
