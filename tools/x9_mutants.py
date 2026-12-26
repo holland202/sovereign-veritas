@@ -86,9 +86,8 @@ MUTANTS = {
     "recovery does not report a cut-back journal": [(WF, "                self._refuse_if_cut_back(intent, notes)\n", "")],
     "recovery only looks at journals that exist": [(WF, '*(str(note.get("intent")) for note in notes)', "")],
     "a note without a digest protects nothing": [(WF, 'note.get("head") or note.get("attempt_id") for note in notes if note.get("intent") == intent', 'note["head"] for note in notes if note.get("intent") == intent and "head" in note')],
-    "an anchored ledger is read from memory": [("anchored_file_ledger.py", "            return super().journal_notes()\n", "            return super().journal_notes()\n"),
-                                              ("anchored_file_ledger.py", "        lock = self._locked()  # X9: from the file, for the reason given in contains()\n        try:\n            self._reload_locked()\n",
-                                               "        lock = self._locked()\n        try:\n")],
+    "an anchored ledger is read without its lock": [("anchored_file_ledger.py", "        lock = self._locked()  # X9: another process",
+                                                    "        lock = open(os.devnull)  # X9: another process")],
     # receipts
     "the executor is not told its attempt": [(WF, 'getattr(self.executor, "execute_attempt", None)', "None")],
     "any receipt attests when nobody can verify it": [(WF, 'return False, "UNVERIFIED", ["the journal has no receipt verifier"]', 'return True, "", []')],

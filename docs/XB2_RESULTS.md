@@ -67,3 +67,17 @@ code, not a discovery. No novelty claimed.
 - Per executor (vehicle, model, companion): can it accept an idempotency key, or be asked afterwards? That
   decides whether A4 is available at all.
 - Reservation leases and fencing tokens for multi-process holders. Unrun.
+
+---
+
+## Update, 2026-12-26: this probe's stand-in for a crash no longer is one (the text above is unchanged)
+
+`Crash` is an exception raised inside the process. Since [NR-1](NR1_RESULTS.md) the workflow records every way its executor can end, exceptions of this kind included, so
+the registered run now reports A1 C4 as `0, FAILED` and C5 as `1, FAILED`: 33 of 35, exit 1. For an interrupt that is what should happen: the retry no longer causes a
+second effect.
+
+For a real crash nothing changed. `--real-deaths` lets the process die at the same two points (`os._exit`, a ledger on disk, a new process that retries), and
+the registered table holds: C4 `1, CONFIRMED`, **C5 `2, CONFIRMED`**, 35 of 35 cells and 5 of 5 predictions. The workflow without a key still acts twice after a
+crash. CI runs that mode, and its sabotage still gives 32 of 35.
+
+Provenance: Claude (Anthropic, Opus 5.6) → human validation: not performed → human direction and responsibility: Chad Holland. Review level: direction only.

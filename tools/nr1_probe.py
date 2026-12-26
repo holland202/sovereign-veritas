@@ -422,7 +422,7 @@ MUTANTS = {  # each registered change reverted alone (P6); the last three belong
     "1 no spare frames": [(WF, "SPARE_FRAMES = 150", "SPARE_FRAMES = 0")],
     "1 record not serialised first": [(WF, "        _from_deeper(SPARE_FRAMES, lambda: record.record_digest)\n", "")],
     "2 error text taken as it is": [(WF, "error = recordable_text(exc) or type(exc).__name__", "error = str(exc)")],
-    "3 only Exception is recorded": [(WF, "except BaseException as exc:", "except Exception as exc:")],
+    "3 only Exception is recorded": [(WF, "except BaseException as exc:  # NR-1", "except Exception as exc:  # NR-1")],
     "4 a failed complete() skips the record": [(WF, "            finally:  # NR-1: and a failed complete() cannot lose the record\n"
                                                     "                self.evidence_sink.record(evidence)\n",
                                                 "            except ZeroDivisionError:\n                pass\n"
@@ -577,4 +577,8 @@ def mutants():
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except LookupError as exc:  # a mutant whose text is gone: nothing was tested, which is not the same as a refutation
+        print(f"COULD NOT RUN: {exc}")
+        sys.exit(2)

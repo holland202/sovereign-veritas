@@ -171,7 +171,7 @@ class AnchoredFileLedger(FileLedger):
             lock.close()
 
     def journal_notes(self) -> list[dict[str, object]]:
-        lock = self._locked()  # X9: from the file, for the reason given in contains()
+        lock = self._locked()  # X9: another process may be in the middle of a line
         try:
             self._reload_locked()
             return super().journal_notes()

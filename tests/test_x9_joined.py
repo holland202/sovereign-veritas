@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -432,6 +433,26 @@ def test_an_anchored_ledger_is_read_from_disk(tmp_path):
     early = AnchoredFileLedger(place.ledger_path)
     run(place.workflow())
     assert [n["state"] for n in early.journal_notes()] == ["EFFECT_UNCONFIRMED"]  # `early` was opened before the record existed
+
+
+@posix
+def test_reading_an_anchored_ledger_waits_for_a_writer_in_the_middle_of_a_line(tmp_path):
+    place = Place(tmp_path, AnchoredFileLedger)
+    run(place.workflow())
+    reader, writer = AnchoredFileLedger(place.ledger_path), AnchoredFileLedger(place.ledger_path)
+    whole, got = open(place.ledger_path, "rb").read(), []
+    lock = writer._locked()  # another process has the lock and has written half of its line
+    with open(place.ledger_path, "ab") as fh:
+        fh.write(whole[:50])
+    thread = threading.Thread(target=lambda: got.append(len(reader.journal_notes())))
+    thread.start()
+    thread.join(0.3)
+    waited = thread.is_alive()
+    with open(place.ledger_path, "wb") as fh:  # it finishes (here: takes the half line back)
+        fh.write(whole)
+    lock.close()
+    thread.join(10)
+    assert waited and got == [1]
 
 
 def test_the_ledger_line_is_plain_json(place):

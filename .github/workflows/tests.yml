@@ -144,11 +144,13 @@ jobs:
           test "$rc" -eq 1 || { echo "expected exit 1 from --before, got $rc"; exit 1; }
           python tools/nr1_probe.py --mutants | tail -16
           python tools/nr1_probe.py --rivals | tail -1
-      - name: XB-2 durable-once boundary - 35/35 cells as registered (docs/XB2_RESULTS.md)
-        run: python tools/xb2_boundary_probe.py
+      - name: XB-2 durable-once boundary, with processes that really die - 35/35 cells as registered (docs/XB2_RESULTS.md)
+        # Without --real-deaths its stand-in for a crash is an exception, which the workflow records since NR-1: 33 of 35, exit 1.
+        run: python tools/xb2_boundary_probe.py --real-deaths
       - name: XB-2 probe can fail (A4 external stops cooperating -> exit 1)
         run: |
-          set +e; python tools/xb2_boundary_probe.py --sabotage > xb2_sab.txt; rc=$?; set -e
+          set +e; python tools/xb2_boundary_probe.py --real-deaths --sabotage > xb2_sab.txt; rc=$?; set -e
+          grep "NOT AS REGISTERED *P1" xb2_sab.txt
           tail -3 xb2_sab.txt
           test "$rc" -eq 1 || { echo "expected exit 1 from --sabotage, got $rc"; exit 1; }
       - name: RL-1 release() records only what the caller wrote - recorded outcome (docs/RL1_RESULTS.md)

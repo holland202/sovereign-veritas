@@ -650,7 +650,7 @@ def main():
         del held["J6"]  # not run: a sabotaged executor would pause inside the harness's own early call
     for k, v in held.items():
         print(f"  {k:<42} {'HELD' if v else 'REFUTED'}")
-    print(f"  J11 and J14 are separate: nr1_probe.py, sq1_sequence_fuzz.py --expect-fix, the test suite, x9_mutants.py")
+    print("  J11 and J14 are separate: nr1_probe.py, sq1_sequence_fuzz.py --expect-fix, the test suite, x9_mutants.py")
     result = [rows, rival, base, crashed, swept, lease, raced, cuts, both, same_id, torn, packages, {k: v[0] for k, v in sync.items()}]
     digest = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
     print(f"UNEXPECTED EXCEPTIONS {unexpected}")

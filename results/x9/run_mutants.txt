@@ -1,4 +1,3 @@
-$ python tools/x9_mutants.py   # at d2115d4, Linux x86_64
   a journal and a store together are accepted                  KILLED    test_a_journal_and_a_store_together_are_refused
   a sink that cannot list attempts is accepted                 KILLED    test_a_sink_that_cannot_say_what_it_holds_is_refused
   a journal without a key is accepted                          KILLED    test_what_cannot_be_journaled_is_refused_before_execution[kw0-needs an idempotency_key]
@@ -28,8 +27,7 @@ $ python tools/x9_mutants.py   # at d2115d4, Linux x86_64
   recovery does not report a cut-back journal                  KILLED    test_a_journal_that_was_cut_back_is_refused_and_reported[3 events]
   recovery only looks at journals that exist                   KILLED    test_a_journal_that_was_cut_back_is_refused_and_reported[deleted]
   a note without a digest protects nothing                     KILLED    test_a_journal_that_vanishes_under_the_run_is_noticed_by_the_retry
-  an anchored ledger is read from memory                       KILLED    test_an_anchored_ledger_is_read_from_disk
+  an anchored ledger is read without its lock                  KILLED    test_reading_an_anchored_ledger_waits_for_a_writer_in_the_middle_of_a_line
   the executor is not told its attempt                         KILLED    test_only_a_receipt_for_this_attempt_attests[change0-EFFECT_ATTESTED]
   any receipt attests when nobody can verify it                KILLED    test_a_receipt_nobody_can_verify_does_not_attest
 VERDICT 32 of 32 killed
-exit 0

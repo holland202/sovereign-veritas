@@ -1,0 +1,33 @@
+$ python tools/xb2_boundary_probe.py --real-deaths
+XB-2 | effects, final record   (registered in docs/XB2_PREREG.md)
+      C0                    C1                    C2                    C3                    C4                    C5                    C6                    
+A1    1, CONFIRMED          1, CONFIRMED          2, CONFIRMED          N/A                   1, CONFIRMED          2, CONFIRMED          1, FAILED             
+A2    1, CONFIRMED          1, CONFIRMED          1, CONFIRMED          1, CONFIRMED          0, UNCONFIRMED        1, UNCONFIRMED        1, UNKNOWN            
+A3    1, CONFIRMED          1, CONFIRMED          1, CONFIRMED          0, REFUSED            0, UNCONFIRMED        1, UNCONFIRMED        1, UNKNOWN            
+A4    1, CONFIRMED          1, CONFIRMED          1, CONFIRMED          0, REFUSED            1, CONFIRMED          1, CONFIRMED          1, CONFIRMED          
+A4n   1, CONFIRMED          1, CONFIRMED          1, CONFIRMED          0, REFUSED            0, UNCONFIRMED        1, UNCONFIRMED        1, UNKNOWN            
+cells as registered: 35 of 35
+AS REGISTERED      P1 only A4 reaches expected effects + true definitive record in all 7 cases        arms: ['A4']
+AS REGISTERED      P2 A4n row equals A3 row (cooperation, not the gateway, gives the guarantee)       equal
+AS REGISTERED      P3 A3 differs from A2 only on C3                                                   differs on ['C3']
+AS REGISTERED      P4 real workflow C6: effect happened, ledger says FAILED                           A1 C6 = (1, 'FAILED')
+AS REGISTERED      P5 no arm records a false CONFIRMED                                                none
+VERDICT  35/35 cells, 5/5 predictions as registered
+exit 0
+
+$ python tools/xb2_boundary_probe.py   # the registered mode, after NR-1
+XB-2 | effects, final record   (registered in docs/XB2_PREREG.md)
+      C0                    C1                    C2                    C3                    C4                    C5                    C6                    
+A1    1, CONFIRMED          1, CONFIRMED          2, CONFIRMED          N/A                   0, FAILED (!)         1, FAILED (!)         1, FAILED             
+A2    1, CONFIRMED          1, CONFIRMED          1, CONFIRMED          1, CONFIRMED          0, UNCONFIRMED        1, UNCONFIRMED        1, UNKNOWN            
+A3    1, CONFIRMED          1, CONFIRMED          1, CONFIRMED          0, REFUSED            0, UNCONFIRMED        1, UNCONFIRMED        1, UNKNOWN            
+A4    1, CONFIRMED          1, CONFIRMED          1, CONFIRMED          0, REFUSED            1, CONFIRMED          1, CONFIRMED          1, CONFIRMED          
+A4n   1, CONFIRMED          1, CONFIRMED          1, CONFIRMED          0, REFUSED            0, UNCONFIRMED        1, UNCONFIRMED        1, UNKNOWN            
+cells as registered: 33 of 35
+AS REGISTERED      P1 only A4 reaches expected effects + true definitive record in all 7 cases        arms: ['A4']
+AS REGISTERED      P2 A4n row equals A3 row (cooperation, not the gateway, gives the guarantee)       equal
+AS REGISTERED      P3 A3 differs from A2 only on C3                                                   differs on ['C3']
+AS REGISTERED      P4 real workflow C6: effect happened, ledger says FAILED                           A1 C6 = (1, 'FAILED')
+AS REGISTERED      P5 no arm records a false CONFIRMED                                                none
+VERDICT  33/35 cells, 5/5 predictions as registered
+exit 1

@@ -6,8 +6,8 @@ Research report, 2026-12-25. Branch `ccr-cf971d9c-rz8o5l`, code at `501903a`. Up
 > self-tested: the same author and AI tools wrote the code, the attacks and the checks. This branch has not run on the phone it is
 > built for.
 
-> **Update, 2026-12-26.** More work came after this report. Statements they change are corrected in place and marked (26 Dec); the charts are
-> as they were.
+> **Update, 2026-12-26.** More work came after this report. Where it changes a statement, the statement is corrected in place and marked
+> (26 Dec). The charts are as they were.
 >
 > - **NR-1: an action could choose to leave no record.** One invalid character in its parameters was enough: it ran, and only then could the
 >   record not be written. The published release and `main` still have this. Fixed on this branch ([results](NR1_RESULTS.md)).
@@ -667,7 +667,7 @@ python tools/report_figures.py --check
 
 | Command | Expected |
 |---|---|
-| `pytest` | no failures. In the container: 1,071 passed, 1 skipped (2026-12-26, Linux x86_64, Python 3.13). Some tests skip where a tool is missing |
+| `pytest` | no failures. In the container: 1,072 passed, 1 skipped (2026-12-26, Linux x86_64, Python 3.13). Some tests skip where a tool is missing |
 | `gate_contract.py` | `VERDICT  CONFORMS` |
 | `open_items.py` | `VERDICT  8 of 8 probes ran`, with the blockers listed as STILL OPEN |
 | `ex1_campaign.py` | `6 of 6 as registered` |

@@ -21,6 +21,9 @@ container. CI: the Windows jobs passed at `b980c20`; the macOS jobs had not star
 - **Still open:** a ledger write that itself fails (O1), an interrupt during that write (O2), and a process that dies. All three need a durable write
   before the effect: [X9](X9_RESULTS.md), which is optional.
 - **Self-tested.** Claude (Opus 5.6) found, registered, built, ran and judged this.
+- **"Nothing else moves" was too much to say, and CI caught it, not I.** P5 named nine things to compare, and I compared 17. XB-2 was in neither list, and it moved: it imitates
+  a crash with an exception, which the workflow now records. With processes that really die (`--real-deaths`, added for this) its registered table is unchanged,
+  35 of 35. The complete list of CI steps was then run locally as well; see the update at the end.
 - **A mutant survived the first mutation run:** the anchored ledger's anchor and lock could still land in the wrong directory. The harness now checks
   that nothing is written where the executor went.
 
@@ -50,13 +53,14 @@ VERDICT 3 of 3 as registered for the code before the change
 | P2 | 0 violations in 4,000 generated runs | HELD |
 | P3 | the old code shows every "before" cell and at least 100 violations | HELD: 1,195 |
 | P4 | ordinary records keep their exact bytes | HELD |
-| P5 | nothing else moves | HELD: 17 other experiments end as before. SEC-006 prints a new digest on every run |
+| P5 | nothing else moves: SQ-1, RK-2, XB-1, EO-1, EO-2, FI and the test suite | HELD for those it names, and for 11 more. **Not for XB-2, which it does not name** (above) |
 | P6 | each change reverted alone is noticed | HELD after the correction above: 15 of 15 |
 | Rivals | as registered | HELD |
 | L1–L4 | the ledger after a failed write (Amendment 2) | HELD: 10 of 13 tests failed on the old ledger, all pass now |
 | G1–G6 | the ledger file changes underneath a run (Amendment 3) | HELD: 22 of 25 tests failed on the old ledgers, all pass now. With L1–L4: 18 of 18 mutants killed |
 
-The digest is the same on Python 3.11, 3.12 and 3.13.
+The digest is the same on Python 3.11, 3.12 and 3.13. Preparing the record first costs about 50 microseconds per run (145 before, 195 now, with a ledger in
+memory); one disk sync costs a millisecond or more.
 
 ## What a user will notice
 
@@ -64,6 +68,7 @@ The digest is the same on Python 3.11, 3.12 and 3.13.
 |---|---|---|
 | parameters, metadata or ids that cannot be written as UTF-8 JSON, or nest more than 50 levels | the action ran, then an error | refused before anything runs; the key is not used up |
 | Ctrl-C while the executor runs | no record | a record (`FAILED`, or `UNKNOWN` with a key), then the interrupt |
+| the same record id is tried again after that interrupt | the action ran a second time | refused, like after any recorded failure |
 | the executor returns `None` | `executed` was False although it had run | `executed` is True |
 | **a plan whose executor returns `None`** | **stopped after step 1 with "allow_without_execution"** | **runs all its steps.** More actions run than before |
 | one ledger write fails, the process goes on | the ledger could not be opened after a restart | only that record is missing, and its caller was told |
@@ -97,6 +102,13 @@ and no journal, and it would change what every reader of the ledger sees. The jo
 ## Unrun next step
 
 The two false `SUCCEEDED` records above: refuse an awaitable result, and refuse the workflow's own field names in a caller's metadata.
+
+## Update, 2026-12-26: every CI step, run locally (`results/nr1/ci_steps_local.txt`)
+
+After XB-2 had moved, all steps that CI runs on Linux were run on the final tree, 85 of them beside EO-1, SEC-006 and the slow verifier check, which were run on their own.
+82 ended as CI expects. The other three were mutation checks of this work that could no longer do their job, because later changes had moved the lines they
+edit: NR-1's mutants and rivals, and one X9 mutant. They are repaired and pass. The X9 mutant also showed a missing test: that reading an anchored ledger
+waits for a writer who is in the middle of a line. A mutation check that cannot run now exits 2, not 1.
 
 ## Provenance
 

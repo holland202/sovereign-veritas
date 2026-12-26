@@ -1,0 +1,93 @@
+# every Linux CI step on the final tree, by a local mirror of .github/workflows (4 workers, one copy of the tree each)
+ok   gate_constraint                        exit 0 (want 0)    0.4s
+ok   eo2_mutants                            exit 0 (want 0)    3.7s
+ok   gate_contract kernel                   exit 0 (want 0)    0.5s
+ok   gate_contract verifier                 exit 0 (want 0)    0.3s
+ok   gate_constraint --mutants              exit 0 (want 0)    8.2s
+ok   gate_contract --mutants                exit 0 (want 0)    5.3s
+ok   go port                                exit 0 (want 0)    4.3s
+ok   rust port                              exit 0 (want 0)    3.4s
+ok   package round trip                     exit 0 (want 0)    0.8s
+ok   rust blind port                        exit 0 (want 0)    1.4s
+ok   package measured                       exit 0 (want 0)    1.1s
+ok   corridor                               exit 0 (want 0)   10.4s
+ok   corridor attacker                      exit 0 (want 0)    0.4s
+ok   recovery_admissibility                 exit 0 (want 0)    0.6s
+ok   corridor+sabotage                      exit 1 (want 1)   11.5s
+ok   xb1                                    exit 0 (want 0)    0.5s
+ok   recovery_admissibility+sabotage        exit 1 (want 1)    1.3s
+ok   rk2                                    exit 0 (want 0)    3.1s
+ok   rk2+sabotage                           exit 1 (want 1)    3.3s
+ok   xb2                                    exit 0 (want 0)    0.9s
+ok   xb2+sabotage                           exit 1 (want 1)    1.0s
+ok   rl1                                    exit 0 (want 0)    2.1s
+ok   rl1+sabotage                           exit 1 (want 1)    1.9s
+ok   p001_mutants                           exit 0 (want 0)   34.8s
+ok   jg1                                    exit 0 (want 0)    0.3s
+ok   jg1+sabotage                           exit 1 (want 1)    0.2s
+ok   jg2                                    exit 0 (want 0)    1.7s
+ok   jg2+sabotage                           exit 1 (want 1)    1.6s
+ok   px                                     exit 0 (want 0)    7.1s
+ok   ex1_campaign                           exit 0 (want 0)    5.4s
+ok   ex1_receipts                           exit 0 (want 0)    0.6s
+ok   px+sabotage                            exit 1 (want 1)   11.5s
+ok   ex1_receipts+sabotage                  exit 1 (want 1)    0.5s
+ok   ex1_campaign+sabotage                  exit 1 (want 1)    4.8s
+ok   dk                                     exit 0 (want 0)    0.7s
+ok   dk+sabotage                            exit 1 (want 1)    2.6s
+ok   eo2                                    exit 0 (want 0)    3.5s
+ok   amb1+sabotage                          exit 1 (want 1)    9.0s
+ok   ep0                                    exit 0 (want 0)    0.3s
+ok   ep0+sabotage                           exit 1 (want 1)    0.3s
+ok   ep1                                    exit 0 (want 0)    0.2s
+ok   eo2+sabotage                           exit 1 (want 1)    3.0s
+ok   ep1+sabotage                           exit 1 (want 1)    0.3s
+ok   fault_injection                        exit 0 (want 0)    0.9s
+ok   fi_f3                                  exit 0 (want 0)    0.2s
+ok   fault_injection+sabotage               exit 1 (want 1)    1.0s
+ok   fi_f3+sabotage                         exit 1 (want 1)    0.2s
+ok   g1_4                                   exit 0 (want 0)    0.3s
+ok   g1_4+sabotage                          exit 1 (want 1)    0.2s
+ok   g1_recount                             exit 0 (want 0)    7.8s
+ok   g1_recount+sabotage                    exit 1 (want 1)    7.9s
+ok   pv1                                    exit 0 (want 0)    1.6s
+ok   pv1+sabotage                           exit 1 (want 1)    1.7s
+ok   rl1 noop                               exit 0 (want 0)    1.0s
+ok   amb1                                   exit 0 (want 0)   22.2s
+ok   eo2 amendment                          exit 0 (want 0)    2.7s
+ok   eo2 amendment+sabotage                 exit 1 (want 1)    2.6s
+ok   g1_recount selftest                    exit 0 (want 0)    6.8s
+ok   ex1_fuzz --sabotage-deep               exit 1 (want 1)    0.3s
+ok   ex1_fuzz --forge --plant dispatch-binding exit 1 (want 1)    4.0s
+ok   ex1_fuzz --forge --plant attempt-reuse exit 1 (want 1)   16.8s
+ok   ex1_fuzz --forge --plant attest-binding exit 1 (want 1)    0.7s
+ok   ex1_poc_binding                        exit 0 (want 0)    0.3s
+ok   kl1                                    exit 0 (want 0)    1.3s
+ok   ex1_test_mutants                       exit 0 (want 0)   96.3s
+ok   kl1+sabotage                           exit 1 (want 1)    1.2s
+ok   ex1_fuzz --forge                       exit 0 (want 0)   39.2s
+ok   ex1_fuzz                               exit 0 (want 0)   41.5s
+ok   sq2_mutants                            exit 0 (want 0)    4.4s
+ok   sq2 rival                              exit 0 (want 0)    0.3s
+ok   ledger_mutants                         exit 0 (want 0)    5.2s
+ok   sq1                                    exit 0 (want 0)   39.9s
+ok   sq1+sabotage                           exit 1 (want 1)   40.0s
+ok   sq1+plant                              exit 1 (want 1)   36.0s
+BAD  nr1 rivals                             exit 1 (want 0)    0.2s
+ok   nr1                                    exit 0 (want 0)   31.8s
+ok   x9                                     exit 0 (want 0)   26.7s
+ok   x9+sabotage                            exit 1 (want 1)   33.3s
+ok   ex1_fuzz retry plant                   exit 1 (want 1)    0.7s
+ok   xplat selftest                         exit 0 (want 0)    0.1s
+ok   skills                                 exit 0 (want 0)    0.1s
+ok   claims                                 exit 0 (want 0)    0.1s
+ok   nr1+sabotage                           exit 1 (want 1)   52.1s
+BAD  x9_mutants                             exit 1 (want 0)   21.0s
+BAD  nr1 mutants                            exit 1 (want 0)   87.5s
+
+SUMMARY 82 of 85 as CI expects; bad: ['nr1 rivals', 'x9_mutants', 'nr1 mutants']
+
+# after the repair of the three:
+python tools/x9_mutants.py: VERDICT 32 of 32 killed, exit 0
+python tools/nr1_probe.py --rivals: VERDICT rivals as registered, exit 0
+python tools/nr1_probe.py --mutants: VERDICT 15 of 15 killed, exit 0

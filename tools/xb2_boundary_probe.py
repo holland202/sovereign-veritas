@@ -8,9 +8,12 @@ at the external system) and the FINAL RECORD state, and compared with the regist
   python tools/xb2_boundary_probe.py
   python tools/xb2_boundary_probe.py --sabotage   A4's external system silently stops cooperating; P1 must
                                                   fail and the exit must be 1 (the probe can fail)
+  python tools/xb2_boundary_probe.py --real-deaths   A1's C4 and C5 with a process that really dies (needs os.fork).
+Since NR-1 (docs/NR1_RESULTS.md) the workflow records every exception, BaseException included, so `Crash` no longer stands for a
+death in A1, and WITHOUT --real-deaths this probe now reports 33 of 35 and exits 1. With it the registered table is unchanged.
 Exit: 0 every cell and P1-P5 as registered | 1 something differs | 2 could not run.  Stdlib only.
 """
-import os, sys, threading, time
+import os, sys, tempfile, threading, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -18,6 +21,7 @@ sys.dont_write_bytecode = True
 
 from sovereign_veritas.capability import Capability  # noqa: E402
 from sovereign_veritas.evidence import Ledger, LedgerSink  # noqa: E402
+from sovereign_veritas.file_ledger import FileLedger  # noqa: E402
 from sovereign_veritas.interfaces.contracts import ActionProposal, Prediction  # noqa: E402
 from sovereign_veritas.runtime import RuntimeState  # noqa: E402
 from sovereign_veritas.workflow import EvidenceWorkflow  # noqa: E402
@@ -81,9 +85,51 @@ class _Exec:
         return {"ok": True}
 
 
-def _a1_run(sink, ext, key, mode=None):
+class _Dies(_Exec):
+    """The same two crash points, with a process that ends there."""
+
+    def execute(self, action):
+        if self.mode == "crash_before":
+            os._exit(9)
+        self.ext.apply(action.parameters["key"])
+        if self.mode == "crash_after":
+            os._exit(9)
+        return {"ok": True}
+
+
+class _FileWorld:
+    """Effects that outlive the process that caused them."""
+
+    def __init__(self, path):
+        self.path = path
+
+    def apply(self, key):
+        with open(self.path, "a", encoding="utf-8") as fh:
+            fh.write(key + "\n")
+
+    @property
+    def effects(self):
+        return len(open(self.path, encoding="utf-8").read().split()) if os.path.exists(self.path) else 0
+
+
+def arm_a1_dies(case):
+    with tempfile.TemporaryDirectory() as d:
+        ledger, ext = os.path.join(d, "ledger.jsonl"), _FileWorld(os.path.join(d, "world"))
+        pid = os.fork()
+        if pid == 0:
+            _a1_run(LedgerSink(FileLedger(ledger)), ext, "k", {"C4": "crash_before", "C5": "crash_after"}[case], _Dies)
+            os._exit(1)  # it did not die where it should
+        code = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+        if code != 9:
+            raise RuntimeError(f"{case}: the process did not die at the crash point (exit {code})")
+        sink = LedgerSink(FileLedger(ledger))  # restart
+        _a1_run(sink, ext, "k")
+        return ext.effects, _a1_state(sink, "k")
+
+
+def _a1_run(sink, ext, key, mode=None, executor=None):
     wf = EvidenceWorkflow(sensor=_Sensor(), predictor=_Predictor(), verifier=_Verifier(),
-                          executor=_Exec(ext, mode), evidence_sink=sink)
+                          executor=(executor or _Exec)(ext, mode), evidence_sink=sink)
     try:
         wf.run(record_id=key, input_digest="abc", capability=Capability("act", True, ("fresh",)),
                runtime=RuntimeState(platform="xb2", python_version=sys.version.split()[0]),
@@ -231,7 +277,11 @@ def good(case, cell):
 
 
 def main():
-    got = {a: {c: (arm_a1(c) if a == "A1" else arm_model(a, c)) for c in CASES} for a in ARMS}
+    real = "--real-deaths" in sys.argv
+    if real and not hasattr(os, "fork"):
+        print("COULD NOT RUN: --real-deaths needs os.fork")
+        return 2
+    got = {a: {c: (arm_a1_dies(c) if real and c in ("C4", "C5") else arm_a1(c)) if a == "A1" else arm_model(a, c) for c in CASES} for a in ARMS}
     cells_ok = 0
     print("XB-2 | effects, final record   (registered in docs/XB2_PREREG.md)")
     print("      " + "".join(f"{c:<22}" for c in CASES))
