@@ -1,0 +1,105 @@
+NR-2 | BEFORE the change | python 3.13.18
+  executor            async def               no key     ended=['returned'] effects=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V1
+  executor            yield                   no key     ended=['returned'] effects=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V1
+  executor            async def + yield       no key     ended=['returned'] effects=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V1
+  executor            AsyncMock               no key     ended=['returned'] effects=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V1
+  executor            returns a coroutine     no key     ended=['returned'] effects=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V1
+  executor            async __call__          no key     ended=['returned'] effects=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V1
+  executor            queued future           no key     ended=['returned'] effects=0 status=['SUCCEEDED'] key=None later_effects=1 later_records=0 V1
+  executor            running future          no key     ended=['returned'] effects=0 status=['SUCCEEDED'] key=None later_effects=1 later_records=0 V1
+  executor            asyncio task            no key     ended=['returned'] effects=0 status=['SUCCEEDED'] key=None later_effects=1 later_records=0 V1
+  executor            a function              no key     ended=['returned'] effects=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V1
+  executor            async def               file store ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=COMPLETED later_effects=0 later_records=0 V1
+  executor            yield                   file store ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=COMPLETED later_effects=0 later_records=0 V1
+  executor            async def + yield       file store ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=COMPLETED later_effects=0 later_records=0 V1
+  executor            AsyncMock               file store ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=COMPLETED later_effects=0 later_records=0 V1
+  executor            returns a coroutine     file store ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=COMPLETED later_effects=0 later_records=0 V1
+  executor            async __call__          file store ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=COMPLETED later_effects=0 later_records=0 V1
+  executor            queued future           file store ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=COMPLETED later_effects=1 later_records=0 V1
+  executor            running future          file store ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=COMPLETED later_effects=1 later_records=0 V1
+  executor            asyncio task            file store ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=COMPLETED later_effects=1 later_records=0 V1
+  executor            a function              file store ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=COMPLETED later_effects=0 later_records=0 V1
+  executor            async def               journal    ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 V1
+  executor            yield                   journal    ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 V1
+  executor            async def + yield       journal    ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 V1
+  executor            AsyncMock               journal    ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 V1
+  executor            returns a coroutine     journal    ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 V1
+  executor            async __call__          journal    ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 V1
+  executor            queued future           journal    ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=EFFECT_UNCONFIRMED later_effects=1 later_records=0 V1
+  executor            running future          journal    ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=EFFECT_UNCONFIRMED later_effects=1 later_records=0 V1
+  executor            asyncio task            journal    ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=EFFECT_UNCONFIRMED later_effects=1 later_records=0 V1
+  executor            a function              journal    ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 V1
+  sink                async def               no key     ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 V2
+  sink                yield                   no key     ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 V2
+  sink                async def + yield       no key     ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 V2
+  sink                AsyncMock               no key     ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 V2
+  sink                returns a coroutine     no key     ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 V2
+  sink                async __call__          no key     ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 V2
+  sink                queued future           no key     ended=['returned'] effects=1 status=[] later_effects=0 later_records=1 V2
+  sink                running future          no key     ended=['returned'] effects=1 status=[] later_effects=0 later_records=1 V2
+  sink                asyncio task            no key     ended=['returned'] effects=1 status=[] later_effects=0 later_records=1 V2
+  sink                a function              no key     ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 V2
+  sink                async def               journal    ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 after_recover=1 V2
+  sink                yield                   journal    ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 after_recover=1 V2
+  sink                async def + yield       journal    ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 after_recover=1 V2
+  sink                AsyncMock               journal    ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 after_recover=1 V2
+  sink                returns a coroutine     journal    ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 after_recover=1 V2
+  sink                async __call__          journal    ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 after_recover=1 V2
+  sink                queued future           journal    ended=['returned'] effects=1 status=[] later_effects=0 later_records=1 after_recover=1 V2
+  sink                running future          journal    ended=['returned'] effects=1 status=[] later_effects=0 later_records=1 after_recover=1 V2
+  sink                asyncio task            journal    ended=['returned'] effects=1 status=[] later_effects=0 later_records=1 after_recover=1 V2
+  sink                a function              journal    ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 after_recover=1 V2
+  reserve             async def               file store ended=['TypeError', 'TypeError'] effects=2 status=['SUCCEEDED', 'SUCCEEDED'] key=None later_effects=0 later_records=0 V3
+  reserve             yield                   file store ended=['TypeError', 'TypeError'] effects=2 status=['SUCCEEDED', 'SUCCEEDED'] key=None later_effects=0 later_records=0 V3
+  reserve             async def + yield       file store ended=['TypeError', 'TypeError'] effects=2 status=['SUCCEEDED', 'SUCCEEDED'] key=None later_effects=0 later_records=0 V3
+  reserve             AsyncMock               file store ended=['TypeError', 'TypeError'] effects=2 status=['SUCCEEDED', 'SUCCEEDED'] key=None later_effects=0 later_records=0 V3
+  reserve             returns a coroutine     file store ended=['TypeError', 'TypeError'] effects=2 status=['SUCCEEDED', 'SUCCEEDED'] key=None later_effects=0 later_records=0 V3
+  reserve             async __call__          file store ended=['TypeError', 'TypeError'] effects=2 status=['SUCCEEDED', 'SUCCEEDED'] key=None later_effects=0 later_records=0 V3
+  reserve             queued future           file store ended=['TypeError', 'TypeError'] effects=2 status=['SUCCEEDED', 'SUCCEEDED'] key=None later_effects=0 later_records=0 V3
+  reserve             running future          file store ended=['TypeError', 'TypeError'] effects=2 status=['SUCCEEDED', 'SUCCEEDED'] key=None later_effects=0 later_records=0 V3
+  reserve             asyncio task            file store ended=['TypeError', 'TypeError'] effects=2 status=['SUCCEEDED', 'SUCCEEDED'] key=None later_effects=0 later_records=0 V3
+  reserve             a function              file store ended=['TypeError', 'TypeError'] effects=2 status=['SUCCEEDED', 'SUCCEEDED'] key=None later_effects=0 later_records=0 V3
+  complete            async def               file store ended=['returned', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            yield                   file store ended=['returned', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            async def + yield       file store ended=['returned', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            AsyncMock               file store ended=['returned', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            returns a coroutine     file store ended=['returned', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            async __call__          file store ended=['returned', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            queued future           file store ended=['returned', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            running future          file store ended=['returned', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            asyncio task            file store ended=['returned', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            a function              file store ended=['returned', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  sensor              async def               no key     ended=['returned'] effects=1 observed=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V4
+  sensor              yield                   no key     ended=['returned'] effects=1 observed=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V4
+  sensor              async def + yield       no key     ended=['returned'] effects=1 observed=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V4
+  sensor              AsyncMock               no key     ended=['returned'] effects=1 observed=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V4
+  sensor              returns a coroutine     no key     ended=['returned'] effects=1 observed=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V4
+  sensor              async __call__          no key     ended=['returned'] effects=1 observed=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V4
+  sensor              queued future           no key     ended=['returned'] effects=1 observed=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V4
+  sensor              running future          no key     ended=['returned'] effects=1 observed=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V4
+  sensor              asyncio task            no key     ended=['returned'] effects=1 observed=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V4
+  sensor              a function              no key     ended=['returned'] effects=1 observed=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V4
+  execute_attempt     async def               journal    ended=['TypeError', 'refused'] effects=0 status=['UNKNOWN'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 
+  execute_attempt     returns a coroutine     journal    ended=['TypeError', 'refused'] effects=0 status=['UNKNOWN'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 
+  execute_attempt     a pair with a coroutine journal    ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 V1
+  sink, refused run   returns a coroutine     no key     ended=['returned'] effects=0 status=[] later_effects=0 later_records=0 
+  sink, recover()     async def               journal    ended=['returned 1'] names_the_intent=False records=0 after_recover=1 
+  sink, recover()     returns a coroutine     journal    ended=['returned 1'] names_the_intent=False records=0 after_recover=1 
+  predictor           async def               no key     ended=['AttributeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  verifier            async def               no key     ended=['TypeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  adversary           async def               no key     ended=['AttributeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  gate                async def               no key     ended=['AttributeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  has_record          async def               no key     ended=['refused'] effects=0 status=[] later_effects=0 later_records=0 
+  capability registry async def               no key     ended=['AttributeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  verifier registry   async def               no key     ended=['AttributeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  plan                async def               no key     plan=[0, 3, 3, True] 
+  94 cells, 0 differ. The rules, over 83 rows: {'V1': 31, 'V2': 20, 'V3': 10, 'V4': 10, 'V5': 0}, registered {'V1': 31, 'V2': 20, 'V3': 10, 'V4': 10, 'V5': 0}
+  the caller's value stands: {'dictionary': 11, 'pairs': 15, 'denies': 15, 'late': 15}
+  governor: 24
+  recovery: {'not at all': ["returned ['lost']", 'returned []', 1], 'in a dictionary': ["returned ['lost']", 'returned []', 1], 'in pairs': ["returned ['lost']", 'returned []', 1], 'in pairs, refused run': ['returned []', 'returned []', 0], 'with an intent that does not exist': ['JournalCorrupt []', 'JournalCorrupt []', 0]}
+  legitimate: 77 of 77 unchanged 
+  P4 every cell        HELD
+  P4 the five counts   HELD
+  P4 the names         HELD
+VERDICT 3 of 3 as registered for the code before the change
+DIGEST ee03d8dae0631f1b750d876e146275d4cb6b90b2e442128e73c1501e79ddc4ec
