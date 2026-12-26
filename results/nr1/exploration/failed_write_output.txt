@@ -1,0 +1,7 @@
+# python results/nr1/exploration/failed_write.py, at 189516a, Python 3.13.18
+FileLedger          half of the line is written           r1 -> OSError: [Errno 28] No space left on device      r2 -> returned, executed=True                                        effects 3; cannot be opened: invalid JSON at ledger index 1
+FileLedger          the line is written, its sync fails   r1 -> OSError: [Errno 5] Input/output error            r2 -> returned, executed=True                                        effects 3; cannot be opened: ledger chain broken at index 2
+FileLedger          Ctrl-C right after the sync           r1 -> KeyboardInterrupt:                               r2 -> returned, executed=True                                        effects 3; cannot be opened: ledger chain broken at index 2
+AnchoredFileLedger  half of the line is written           r1 -> OSError: [Errno 28] No space left on device      r2 -> ValueError: invalid JSON at ledger index 1                     effects 2; cannot be opened: invalid JSON at ledger index 1
+AnchoredFileLedger  the line is written, its sync fails   r1 -> OSError: [Errno 5] Input/output error            r2 -> returned, executed=True                                        effects 3; opens, records ['r0', 'r1', 'r2']
+AnchoredFileLedger  Ctrl-C right after the sync           r1 -> KeyboardInterrupt:                               r2 -> returned, executed=True                                        effects 3; opens, records ['r0', 'r1', 'r2']
