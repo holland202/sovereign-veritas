@@ -1,0 +1,34 @@
+one name at a time: (effects, what the record's metadata says about it)
+  execution_status                         ALLOW  effects 1  record says execution_status='SUCCEEDED'
+  execution_status                         REFUSE effects 0  record says execution_status='SUCCEEDED'
+  execution_error                          ALLOW  effects 1  record says execution_error='it failed'
+  execution_error                          REFUSE effects 0  record says execution_error='it failed'
+  idempotency_key                          ALLOW  effects 1  record says idempotency_key='K'
+  idempotency_key                          REFUSE effects 0  record says idempotency_key='K'
+  adversarial                              ALLOW  effects 1  record says adversarial={'found': 0}
+  adversarial                              REFUSE effects 0  record says adversarial={'found': 0}
+  capability_source                        ALLOW  effects 1  record says capability_source='caller'
+  capability_source                        REFUSE effects 0  record says capability_source='caller'
+  caller_capability_differs_from_registry  ALLOW  effects 1  record says caller_capability_differs_from_registry=False
+  caller_capability_differs_from_registry  REFUSE effects 0  record says caller_capability_differs_from_registry=False
+  execution_journal                        ALLOW  effects 0  ValueError: metadata may not contain execution_journal or recovered_from_journal: refused 
+  execution_journal                        REFUSE effects 0  ValueError: metadata may not contain execution_journal or recovered_from_journal: refused 
+  recovered_from_journal                   ALLOW  effects 0  ValueError: metadata may not contain execution_journal or recovered_from_journal: refused 
+  recovered_from_journal                   REFUSE effects 0  ValueError: metadata may not contain execution_journal or recovered_from_journal: refused 
+the same names as a list of pairs, which dict() accepts and the check for reserved names does not see:
+  execution_journal                        ALLOW  effects 1  record says execution_journal={'intent': 'i', 'attempt_id': 'a'}
+  recovered_from_journal                   ALLOW  effects 1  record says recovered_from_journal=True
+a component that writes into the caller's dictionary after the check:
+  execution_journal                        ALLOW  effects 1  record says {'intent': 'i', 'attempt_id': 'a'}
+X9 recovery, when another run names the lost attempt in its metadata:
+    first process: OSError, records 0
+  not at all:       recover() wrote ['r1'], then recover() wrote []; the ledger holds ['r2', 'r1']
+    first process: OSError, records 0
+    second run refused: ValueError: metadata may not contain execution_journal or recovered_from_journal: refused be
+  as a dictionary:  recover() wrote ['r1'], then recover() wrote []; the ledger holds ['r1']
+    first process: OSError, records 0
+  as pairs:         recover() wrote ['r1'], then recover() wrote []; the ledger holds ['r2', 'r1']
+    first process: OSError, records 0
+  as pairs, in a run that the Gate refuses:                  recover() wrote [], then recover() wrote []; the ledger holds ['r2']
+    first process: OSError, records 0
+  the same, naming an intent that does not exist:            recover() raised JournalCorrupt: 1 intent(s) need a person, the rest is recovered: someone-else: not an intent id: 'someone-else', then recover() raised JournalCorrupt: 1 intent(s) need a person, the rest is recovered: someone-else: not an intent id: 'someone-else'; the ledger holds ['r2']

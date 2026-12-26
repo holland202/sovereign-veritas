@@ -1,0 +1,72 @@
+python 3.13.18
+all synchronous                            effects 1, records 1 ['SUCCEEDED'], sensor ran 1x; returned executed=True
+executor.execute   async def               effects 0, records 1 ['SUCCEEDED'], sensor ran 1x; returned executed=True
+executor.execute   returns a coroutine     effects 0, records 1 ['SUCCEEDED'], sensor ran 1x; returned executed=True
+executor.execute   yield                   effects 0, records 1 ['SUCCEEDED'], sensor ran 1x; returned executed=True
+executor.execute   async def + yield       effects 0, records 1 ['SUCCEEDED'], sensor ran 1x; returned executed=True
+executor.execute   thread-pool future      effects 0 (+1 later), records 1 ['SUCCEEDED'], sensor ran 1x; returned executed=True
+executor.execute   AsyncMock               effects 0, records 1 ['SUCCEEDED'], sensor ran 1x; returned executed=True
+executor.execute   async __call__          effects 0, records 1 ['SUCCEEDED'], sensor ran 1x; returned executed=True
+executor.execute   returns a function      effects 0, records 1 ['SUCCEEDED'], sensor ran 1x; returned executed=True
+sink.record        async def               effects 1, records 0 [], sensor ran 1x; returned executed=True
+sink.record        returns a coroutine     effects 1, records 0 [], sensor ran 1x; returned executed=True
+sink.record        yield                   effects 1, records 0 [], sensor ran 1x; returned executed=True
+sink.record        async def + yield       effects 1, records 0 [], sensor ran 1x; returned executed=True
+sink.record        thread-pool future      effects 1, records 1 ['SUCCEEDED'], sensor ran 1x; returned executed=True
+sink.record        AsyncMock               effects 1, records 0 [], sensor ran 1x; returned executed=True
+sink.record        async __call__          effects 1, records 0 [], sensor ran 1x; returned executed=True
+sink.record        returns a function      effects 1, records 0 [], sensor ran 1x; returned executed=True
+store.reserve      async def               effects 2, records 2 ['SUCCEEDED', 'SUCCEEDED'], sensor ran 2x; returned executed=True | returned executed=True
+store.reserve      returns a coroutine     effects 2, records 2 ['SUCCEEDED', 'SUCCEEDED'], sensor ran 2x; returned executed=True | returned executed=True
+store.reserve      yield                   effects 2, records 2 ['SUCCEEDED', 'SUCCEEDED'], sensor ran 2x; returned executed=True | returned executed=True
+store.reserve      async def + yield       effects 2, records 2 ['SUCCEEDED', 'SUCCEEDED'], sensor ran 2x; returned executed=True | returned executed=True
+store.reserve      thread-pool future      effects 2, records 2 ['SUCCEEDED', 'SUCCEEDED'], sensor ran 2x; returned executed=True | returned executed=True
+store.reserve      AsyncMock               effects 2, records 2 ['SUCCEEDED', 'SUCCEEDED'], sensor ran 2x; returned executed=True | returned executed=True
+store.reserve      async __call__          effects 2, records 2 ['SUCCEEDED', 'SUCCEEDED'], sensor ran 2x; returned executed=True | returned executed=True
+store.reserve      returns a function      effects 2, records 2 ['SUCCEEDED', 'SUCCEEDED'], sensor ran 2x; returned executed=True | returned executed=True
+sensor.observe     async def               effects 1, records 1 ['SUCCEEDED'], sensor ran 0x; returned executed=True
+sensor.observe     returns a coroutine     effects 1, records 1 ['SUCCEEDED'], sensor ran 0x; returned executed=True
+sensor.observe     yield                   effects 1, records 1 ['SUCCEEDED'], sensor ran 0x; returned executed=True
+sensor.observe     async def + yield       effects 1, records 1 ['SUCCEEDED'], sensor ran 0x; returned executed=True
+sensor.observe     thread-pool future      effects 1, records 1 ['SUCCEEDED'], sensor ran 1x; returned executed=True
+sensor.observe     AsyncMock               effects 1, records 1 ['SUCCEEDED'], sensor ran 0x; returned executed=True
+sensor.observe     async __call__          effects 1, records 1 ['SUCCEEDED'], sensor ran 0x; returned executed=True
+sensor.observe     returns a function      effects 1, records 1 ['SUCCEEDED'], sensor ran 0x; returned executed=True
+predictor.predict  async def               effects 0, records 0 [], sensor ran 1x; AttributeError: 'coroutine' object has no attribute 'uncertainty'
+predictor.predict  returns a coroutine     effects 0, records 0 [], sensor ran 1x; AttributeError: 'coroutine' object has no attribute 'uncertainty'
+predictor.predict  yield                   effects 0, records 0 [], sensor ran 1x; AttributeError: 'generator' object has no attribute 'uncertainty'
+predictor.predict  async def + yield       effects 0, records 0 [], sensor ran 1x; AttributeError: 'async_generator' object has no attribute 'uncertainty'
+predictor.predict  thread-pool future      effects 0, records 0 [], sensor ran 1x; AttributeError: 'Future' object has no attribute 'uncertainty'
+predictor.predict  AsyncMock               effects 0, records 0 [], sensor ran 1x; AttributeError: 'coroutine' object has no attribute 'uncertainty'
+predictor.predict  async __call__          effects 0, records 0 [], sensor ran 1x; AttributeError: 'coroutine' object has no attribute 'uncertainty'
+predictor.predict  returns a function      effects 0, records 0 [], sensor ran 1x; AttributeError: 'function' object has no attribute 'uncertainty'
+verifier.verify    async def               effects 0, records 0 [], sensor ran 1x; TypeError: 'coroutine' object is not iterable
+verifier.verify    returns a coroutine     effects 0, records 0 [], sensor ran 1x; TypeError: 'coroutine' object is not iterable
+verifier.verify    yield                   effects 0, records 0 [], sensor ran 1x; ValueError: dictionary update sequence element #0 has length 1; 2 is req
+verifier.verify    async def + yield       effects 0, records 0 [], sensor ran 1x; TypeError: 'async_generator' object is not iterable
+verifier.verify    thread-pool future      effects 0, records 0 [], sensor ran 1x; TypeError: 'Future' object is not iterable
+verifier.verify    AsyncMock               effects 0, records 0 [], sensor ran 1x; TypeError: 'coroutine' object is not iterable
+verifier.verify    async __call__          effects 0, records 0 [], sensor ran 1x; TypeError: 'coroutine' object is not iterable
+verifier.verify    returns a function      effects 0, records 0 [], sensor ran 1x; TypeError: 'function' object is not iterable
+adversary.attack   async def               effects 0, records 0 [], sensor ran 1x; AttributeError: 'coroutine' object has no attribute 'get'
+adversary.attack   returns a coroutine     effects 0, records 0 [], sensor ran 1x; AttributeError: 'coroutine' object has no attribute 'get'
+adversary.attack   yield                   effects 0, records 0 [], sensor ran 1x; AttributeError: 'generator' object has no attribute 'get'
+adversary.attack   async def + yield       effects 0, records 0 [], sensor ran 1x; AttributeError: 'async_generator' object has no attribute 'get'
+adversary.attack   thread-pool future      effects 0, records 0 [], sensor ran 1x; AttributeError: 'Future' object has no attribute 'get'
+adversary.attack   AsyncMock               effects 0, records 0 [], sensor ran 1x; AttributeError: 'coroutine' object has no attribute 'get'
+adversary.attack   async __call__          effects 0, records 0 [], sensor ran 1x; AttributeError: 'coroutine' object has no attribute 'get'
+adversary.attack   returns a function      effects 0, records 0 [], sensor ran 1x; AttributeError: 'function' object has no attribute 'get'
+with an execution journal:
+executor.execute   async def               effects 0, records 1 ['SUCCEEDED'], sensor ran 2x; returned executed=True | ReservationRefused: idempotency key 'K' is EFFECT_UNCONFIRMED: refused before ex
+executor.execute   returns a coroutine     effects 0, records 1 ['SUCCEEDED'], sensor ran 2x; returned executed=True | ReservationRefused: idempotency key 'K' is EFFECT_UNCONFIRMED: refused before ex
+executor.execute   yield                   effects 0, records 1 ['SUCCEEDED'], sensor ran 2x; returned executed=True | ReservationRefused: idempotency key 'K' is EFFECT_UNCONFIRMED: refused before ex
+executor.execute   async def + yield       effects 0, records 1 ['SUCCEEDED'], sensor ran 2x; returned executed=True | ReservationRefused: idempotency key 'K' is EFFECT_UNCONFIRMED: refused before ex
+executor.execute   thread-pool future      effects 0 (+1 later), records 1 ['SUCCEEDED'], sensor ran 2x; returned executed=True | ReservationRefused: idempotency key 'K' is EFFECT_UNCONFIRMED: refused before ex
+executor.execute   AsyncMock               effects 0, records 1 ['SUCCEEDED'], sensor ran 2x; returned executed=True | ReservationRefused: idempotency key 'K' is EFFECT_UNCONFIRMED: refused before ex
+executor.execute   async __call__          effects 0, records 1 ['SUCCEEDED'], sensor ran 2x; returned executed=True | ReservationRefused: idempotency key 'K' is EFFECT_UNCONFIRMED: refused before ex
+executor.execute   returns a function      effects 0, records 1 ['SUCCEEDED'], sensor ran 2x; returned executed=True | ReservationRefused: idempotency key 'K' is EFFECT_UNCONFIRMED: refused before ex
+sink.record        async def               effects 1, records 0 [], sensor ran 2x; returned executed=True | ReservationRefused: idempotency key 'K' is EFFECT_UNCONFIRMED: refused before ex
+sink.record        thread-pool future      effects 1, records 1 ['SUCCEEDED'], sensor ran 2x; returned executed=True | ReservationRefused: idempotency key 'K' is EFFECT_UNCONFIRMED: refused before ex
+store.complete     async def               effects 1, records 1 ['SUCCEEDED'], sensor ran 2x; returned executed=True | ReservationRefused: idempotency key 'K' is IN_FLIGHT: refused before execution
+store.unknown      async def               effects 1, records 1 ['SUCCEEDED'], sensor ran 2x; returned executed=True | ReservationRefused: idempotency key 'K' is COMPLETED: refused before execution
+sink.has_record    async def               effects 0, records 0 [], sensor ran 0x; ValueError: duplicate record_id refused before execution: r0
