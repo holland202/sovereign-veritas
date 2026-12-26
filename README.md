@@ -4,6 +4,16 @@
 > **🤝 Independent reviewers and security contributors welcome.** Help reproduce results, test the 4,690-vector Gate contract, or challenge authorization and execution-boundary claims. **[Join the collaboration and technical review invitation → Issue #79](https://github.com/holland202/sovereign-veritas/issues/79)**. Active development resumed on 2026-10-22: security findings, correctness fixes, independent review and feature proposals (as issues) are welcome.
 <!-- collaboration-invitation:end -->
 
+## Start here — review or reproduce
+
+Sovereign Veritas is experimental AI agent authorization and evidence-verification software, **not production-ready or independently security-validated**. A consistent evidence package does not establish external truth or execution.
+
+- **Read (10 minutes):** [contract](CONTRACT.md) and [known limitations](STATUS.md).
+- **Reproduce (15–30 minutes):** [first-contribution challenges](FIRST_CONTRIBUTION.md), including the existing offline demo.
+- **Report a finding:** [collaboration issue #79](https://github.com/holland202/sovereign-veritas/issues/79) or [security reporting guidance](SECURITY.md). Testing is limited to [published challenge rules](CHALLENGE.md).
+
+
+
 > **ACTIVE DEVELOPMENT RESUMED (2026-10-22).** The maintenance-only period that began with `v0.2.0` has ended
 > by owner decision. Release `v0.2.0` (annotated tag on `ecd4de9`) remains **NOT PRODUCTION-READY** and
 > **NOT INDEPENDENTLY SECURITY-VALIDATED**. In scope: security reports, correctness fixes, tests, documentation,
