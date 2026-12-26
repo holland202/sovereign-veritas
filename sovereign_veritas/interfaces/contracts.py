@@ -38,6 +38,14 @@ class ActionExecutor(Protocol):
         ...
 
 
+class AttemptExecutor(Protocol):
+    """Optional, and used only with an execution journal (X9): the executor is told which attempt it serves (record_id, attempt_id,
+    command_digest, authorization_digest) and may return a signed receipt that binds them (sovereign_veritas/receipts.py)."""
+
+    def execute_attempt(self, action: ActionProposal, context: dict[str, str]) -> tuple[Any, dict[str, Any] | None]:
+        ...
+
+
 class Verifier(Protocol):
     def verify(self, observation: Any, prediction: Prediction) -> dict[str, Any]:
         ...

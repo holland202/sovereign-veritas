@@ -170,6 +170,15 @@ class AnchoredFileLedger(FileLedger):
             fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
             lock.close()
 
+    def journal_notes(self) -> list[dict[str, object]]:
+        lock = self._locked()  # X9: from the file, for the reason given in contains()
+        try:
+            self._reload_locked()
+            return super().journal_notes()
+        finally:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+            lock.close()
+
     def append(self, record: EvidenceRecord) -> EvidenceRecord:
         lock = self._locked()
         try:

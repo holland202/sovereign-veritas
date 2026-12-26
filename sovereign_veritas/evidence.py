@@ -249,6 +249,11 @@ class Ledger:
     def contains(self, record_id: str) -> bool:
         return any(existing.record_id == record_id for existing in self._records)
 
+    def journal_notes(self) -> list[dict[str, Any]]:
+        """X9: what the records say about the execution journal: intent, attempt, and the attempt's last event when it was recorded."""
+        notes = (record.metadata.get("execution_journal") for record in self._records)
+        return [_thaw(note) for note in notes if isinstance(note, Mapping)]
+
     def verify(self) -> bool:
         previous: str | None = None
         for index, record in enumerate(self._records):
@@ -283,3 +288,7 @@ class LedgerSink:
         """XB-1: lets EvidenceWorkflow refuse a duplicate record_id before any external effect."""
         contains = getattr(self.ledger, "contains", None)
         return bool(contains(record_id)) if contains is not None else False
+
+    def journal_notes(self) -> list[dict[str, Any]]:
+        """X9: lets EvidenceWorkflow see which attempts are recorded, and which journal events the ledger remembers."""
+        return self.ledger.journal_notes()

@@ -8,16 +8,13 @@ Works on temporary copies. Exit: 0 every mutant killed / the rival as registered
 """
 import json
 import os
-import re
-import shutil
-import subprocess
 import sys
-import tempfile
-from concurrent.futures import ThreadPoolExecutor
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEST = os.path.join("tests", "test_sq2_reservation_store.py")
-OLD_STORE = os.path.join(ROOT, "results", "nr1", "before", "idempotency.py")  # the file as it was at d8022ed
+from mutant_copies import ROOT, check, in_copy
+
+TESTS = ["test_sq2_reservation_store.py"]
+STORE = "idempotency.py"
+OLD_STORE = os.path.join(ROOT, "results", "nr1", "before", STORE)  # the file as it was at d8022ed
 SYNC = "_fsync_dir(self._dir)"
 MUTANTS = {
     "1 COMPLETED is not final": [(' or entry.get("state") == COMPLETED or (', " or (")],
@@ -41,28 +38,8 @@ SHOW = ("import json, sys, tempfile; sys.path.insert(0, 'tools'); import sq1_seq
         "d = tempfile.mkdtemp(); print(json.dumps({k: s.transitions(k, d) for k in ('memory', 'file')}))")
 
 
-def in_copy(edits, command, store=None):
-    with tempfile.TemporaryDirectory(prefix="sq2-") as d:
-        for name in ("sovereign_veritas", "tools"):
-            shutil.copytree(os.path.join(ROOT, name), os.path.join(d, name), ignore=shutil.ignore_patterns("__pycache__", "accel"))
-        os.mkdir(os.path.join(d, "tests"))
-        shutil.copy(os.path.join(ROOT, TEST), os.path.join(d, TEST))
-        path = os.path.join(d, "sovereign_veritas", "idempotency.py")
-        with open(store or path, encoding="utf-8") as fh:
-            text = fh.read()
-        for old, new in edits:
-            if text.count(old) != 1:
-                return 2, f"NOT APPLIED: the text occurs {text.count(old)} times: {old[:60]!r}"
-            text = text.replace(old, new)
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(text)
-        p = subprocess.run([sys.executable, *command], cwd=d, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300,
-                           env={**os.environ, "PYTHONPATH": d, "PYTHONDONTWRITEBYTECODE": "1"})
-    return p.returncode, p.stdout + p.stderr
-
-
 def rival():
-    code, out = in_copy(RIVAL, ["-c", SHOW], OLD_STORE)
+    code, out = in_copy([(STORE, *edit) for edit in RIVAL], ["-c", SHOW], replace=[(STORE, OLD_STORE)])
     if code != 0:
         print(f"COULD NOT RUN: {out[-600:]}")
         return 2
@@ -77,19 +54,7 @@ def rival():
 def main():
     if sys.argv[1:] == ["--rival"]:
         return rival()
-    pytest = ["-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", TEST]
-    code, out = in_copy([], pytest)
-    if code != 0:
-        print(f"COULD NOT RUN: the unchanged copy fails, so KILLED would mean nothing\n{out[-800:]}")
-        return 2
-    with ThreadPoolExecutor(4) as pool:
-        results = dict(zip(MUTANTS, pool.map(lambda edits: in_copy(edits, pytest), MUTANTS.values())))
-    for name, (code, out) in results.items():
-        by = re.search(r"^FAILED \S+::(\S+)", out, re.M)
-        print(f"  {name:<42} {'KILLED' if code == 1 and by else 'SURVIVED' if code == 0 else 'ERROR'}  {by.group(1) if by else out[-120:].strip()}")
-    alive = [n for n, (code, out) in results.items() if code != 1 or "FAILED" not in out]
-    print(f"VERDICT {len(results) - len(alive)} of {len(results)} killed")
-    return 0 if not alive else 1
+    return check({name: [(STORE, *edit) for edit in edits] for name, edits in MUTANTS.items()}, TESTS)
 
 
 if __name__ == "__main__":

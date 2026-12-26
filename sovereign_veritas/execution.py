@@ -48,7 +48,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Iterator
 
-from sovereign_veritas.evidence import canonical_json
+from sovereign_veritas.evidence import canonical_json, recordable_text
 from sovereign_veritas.receipts import MAX_DEPTH, MAX_RECEIPT_BYTES, SignatureUnavailable, deeper_than
 
 try:
@@ -144,11 +144,7 @@ def digest(value: Any) -> str:
 
 def _text(value: Any) -> str:
     """Short text that can always be recorded, for messages this module did not write."""
-    try:
-        text = str(value)
-    except Exception:
-        text = f"<unprintable {type(value).__name__}>"
-    return text.encode("utf-8", "backslashreplace").decode("utf-8")[:MAX_NOTE]
+    return recordable_text(value)[:MAX_NOTE]
 
 
 def _describe(exc: BaseException) -> str:
@@ -241,6 +237,8 @@ def _admit(intent: str, evs: list[dict[str, Any]], to: Any, actor: Any, detail: 
             return "AUTHORIZED needs the decision ALLOW"
         if not _nonempty(detail.get("authorization_digest")):
             return "AUTHORIZED needs an authorization_digest"
+        if "authorization" in detail and detail["authorization_digest"] != digest(detail["authorization"]):
+            return "AUTHORIZED holds another authorization than the one its digest names"  # X9
         if not _nonempty(attempt_id):
             return "AUTHORIZED needs an attempt id"
         if any(e["to"] == AUTHORIZED and e["attempt_id"] == attempt_id for e in evs):
@@ -319,7 +317,7 @@ class _Locked:
 class ExecutionJournal:
     def __init__(self, directory: str | os.PathLike[str], fault: Callable[[str], None] | None = None,
                  verify: Callable | None = None) -> None:
-        self.dir = Path(directory)
+        self.dir = Path(directory).absolute()  # NR-1: an executor that changes directory must not move the journal
         # EFFECT_ATTESTED is only written with a receipt that `verify` accepts for the current attempt (EX-1 fuzz: the check
         # lived in the coordinator, so any caller of append() could attest with no receipt). No verifier: no attestation.
         self.verify = verify
@@ -524,17 +522,31 @@ class ExecutionCoordinator:
         return {"record_id": intent, "attempt_id": attempt, "command_digest": digest(command),
                 "authorization_digest": authorization_digest}
 
-    def submit(self, domain: str, principal: str, key: str, command: Any, authorization_digest: str) -> str:
+    def submit(self, domain: str, principal: str, key: str, command: Any, authorization_digest: str, *,
+               authorization: Any = None, settle: Callable[[str], None] | None = None) -> str:
         """The intent's state after this submission. If another submit() is working on the intent, its current state, and nothing
-        is done: DISPATCHED then means that the executor is running."""
+        is done: DISPATCHED then means that the executor is running.
+
+        X9: `authorization` is the record that the digest names. It is kept in the AUTHORIZED event, so that a dispatch can still be
+        described after a crash. settle(intent) runs before the lease ends, however the submission ended, and never while another
+        submit() holds the lease."""
         frozen = _canon(command)  # what is reserved is what is decided, executed and observed (addendum 2, N1)
         if _canon(json.loads(frozen)) != frozen:
             raise ValueError("the command has no single canonical JSON form")
         intent, _ = self.j.reserve(domain, principal, key, json.loads(frozen), self.actor)
-        with self.j.lease(intent) as mine:
-            return self._submit(intent, frozen, authorization_digest) if mine else self.j.state(intent)
+        return self._leased(intent, lambda: self._submit(intent, frozen, authorization_digest, authorization), settle)
 
-    def _submit(self, intent: str, frozen: bytes, authorization_digest: str) -> str:
+    def _leased(self, intent: str, work: Callable[[], str], settle: Callable[[str], None] | None) -> str | None:
+        with self.j.lease(intent) as mine:
+            if not mine:
+                return self.j.state(intent)
+            try:
+                return work()
+            finally:
+                if settle is not None:
+                    settle(intent)
+
+    def _submit(self, intent: str, frozen: bytes, authorization_digest: str, authorization: Any = None) -> str:
         state = self.j.state(intent)
         if state in (DISPATCHED, ACKNOWLEDGED):
             return self._recover(intent)
@@ -545,7 +557,8 @@ class ExecutionCoordinator:
         to = {"ALLOW": AUTHORIZED, "DEFER": DEFERRED}.get(decision, REFUSED)
         self.j.append(intent, to, self.actor, {"decision": decision, "reasons": reasons,
                                                "policy_version": self.policy_version,
-                                               "authorization_digest": authorization_digest},
+                                               "authorization_digest": authorization_digest,
+                                               **({} if authorization is None else {"authorization": authorization})},
                       attempt_id=attempt if to == AUTHORIZED else None)
         if to != AUTHORIZED:
             return to
@@ -612,13 +625,12 @@ class ExecutionCoordinator:
             return DISPUTED
         return state  # not seen on an unconfirmed intent stays unconfirmed: the effect may still land
 
-    def recover(self, intent: str) -> str | None:
+    def recover(self, intent: str, settle: Callable[[str], None] | None = None) -> str | None:
         """After a crash: DISPATCHED means the executor may have run; ACKNOWLEDGED has a receipt to check. While a submit() is
-        working on the intent nothing has crashed: the current state is returned and nothing is written."""
+        working on the intent nothing has crashed: the current state is returned and nothing is written. settle: as in submit()."""
         if not self.j.path(intent).exists():
             return None
-        with self.j.lease(intent) as mine:
-            return self._recover(intent) if mine else self.j.state(intent)
+        return self._leased(intent, lambda: self._recover(intent), settle)
 
     def _recover(self, intent: str) -> str:
         evs = self.j.events(intent)
