@@ -1,0 +1,8 @@
+CapabilityGovernor with an async sink:
+  authorize: returned; authorized is now True; records 0
+  revoke: returned; authorized is now False; records 0
+ExecutionCoordinator (EX-1) used on its own, one part async at a time:
+  executor: EFFECT_UNCONFIRMED; effects 0
+  decide: TypeError: cannot unpack non-iterable coroutine object; effects 0
+  verify: EFFECT_UNCONFIRMED; effects 0
+  observer: EFFECT_UNCONFIRMED; effects 1

@@ -1,0 +1,24 @@
+FileLedger
+  ordinary                           first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  parameters {9: a, 10: b}           first run: effect 1, returned; a harmless later run by a new process: effect 0, ValueError: ledger content tampered at index 0; lines 1
+  metadata {9: a, 10: b}             first run: effect 1, returned; a harmless later run by a new process: effect 0, ValueError: ledger content tampered at index 0; lines 1
+  prediction {9: a, 10: b}           first run: effect 1, returned; a harmless later run by a new process: effect 0, ValueError: ledger content tampered at index 0; lines 1
+  parameters {1: a, 2: b}            first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  parameters {1.5: a, 1e30: b}       first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  parameters {True: a, False: b}     first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  a tuple                            first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  NaN                                first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  -0.0 and 1e400                     first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  a key that denies being equal      first run: effect 1, returned; a harmless later run by a new process: effect 0, ValueError: ledger content tampered at index 0; lines 1
+AnchoredFileLedger
+  ordinary                           first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  parameters {9: a, 10: b}           first run: effect 1, returned; a harmless later run by a new process: effect 0, ValueError: ledger content tampered at index 0; lines 1
+  metadata {9: a, 10: b}             first run: effect 1, returned; a harmless later run by a new process: effect 0, ValueError: ledger content tampered at index 0; lines 1
+  prediction {9: a, 10: b}           first run: effect 1, returned; a harmless later run by a new process: effect 0, ValueError: ledger content tampered at index 0; lines 1
+  parameters {1: a, 2: b}            first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  parameters {1.5: a, 1e30: b}       first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  parameters {True: a, False: b}     first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  a tuple                            first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  NaN                                first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  -0.0 and 1e400                     first run: effect 1, returned; a harmless later run by a new process: effect 1, returned; lines 2
+  a key that denies being equal      first run: effect 1, returned; a harmless later run by a new process: effect 0, ValueError: ledger content tampered at index 0; lines 1
