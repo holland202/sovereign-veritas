@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """NR-2 probe: records of things that did not happen (registration: docs/NR2_PREREG.md, 0f6f1e5, pushed before this file or the change
-existed).
+existed; docs/NR2_AMENDMENT1.md, 8e3cde9, pushed before the change existed).
 
-  python tools/nr2_probe.py            registered run: promises, names, ordinary values. Exit 0 iff P1, P2 and P3 hold
+  python tools/nr2_probe.py            registered run: promises, names, ordinary values. Exit 0 iff P1, P2, P3, P7 and P8 hold
   python tools/nr2_probe.py --before   the same on the code before the change (results/nr2/before/). Must exit 1 (P4)
   python tools/nr2_probe.py --rivals   the three rival arms
 
@@ -198,13 +198,17 @@ def ledger_at(d):
     return LedgerSink(FileLedger(os.path.join(d, "ledger.jsonl")))
 
 
-def written(d):
-    """The records in the ledger file."""
+def ledger_text(d):
     path = os.path.join(d, "ledger.jsonl")
     if not os.path.exists(path):
-        return []
+        return ""
     with open(path, encoding="utf-8") as fh:
-        return [json.loads(line)["record"] for line in fh if line.strip()]
+        return fh.read()
+
+
+def written(d):
+    """The records in the ledger file."""
+    return [json.loads(line)["record"] for line in ledger_text(d).splitlines()]
 
 
 def statuses(d):
@@ -340,6 +344,36 @@ def plan(kind):
         return {"plan": [parts.effects, out.steps_executed, out.steps_attempted, out.completed]}
 
 
+GOVERNED = ("authorize", "authorize something unregistered", "revoke")
+
+
+def governor_with(sink, what, **more):
+    """(the registry, the call to make on a CapabilityGovernor with this sink). Only "pay" is registered."""
+    registry = CapabilityRegistry()
+    registry.register(Capability("pay", authorized=what == "revoke"))
+    governor = CapabilityGovernor(registry, sink)
+    return registry, lambda: (governor.revoke if what == "revoke" else governor.authorize)(
+        "other" if what == "authorize something unregistered" else "pay", record_id="r", input_digest="d", reason="why", **more)
+
+
+def governor_scene(d, held, kind, what):
+    sink = ledger_at(d)
+    sink.record = promising(kind, sink.record, held)
+    registry, call = governor_with(sink, what)
+    before = registry.get("pay")
+    seen = {"ended": [how(call)[0]], "records": len(written(d)), "changed": registry.get("pay") != before}
+    yield
+    seen["later_records"] = len(written(d)) - seen["records"]
+    yield seen
+
+
+def governor_sink(kind, what):
+    """Amendment 1: it is the governor's sink that only promises."""
+    with scratch() as d:
+        held = Held()
+        return in_two_halves(kind, held, governor_scene(d, held, kind, what))
+
+
 # ---- the promise table, as registered -----------------------------------------------------------------------------------
 SETTINGS = {"executor": ("no key", "file store", "journal"), "sink": ("no key", "journal"), "reserve": ("file store",),
             "complete": ("file store",), "sensor": ("no key",)}
@@ -406,6 +440,15 @@ def agrees(seen, want):
     return all(said[field] == value for field, value in want.items())
 
 
+def registered_governor(kind, what, after):
+    """The same for the governor's sink (Amendment 1)."""
+    if after and kind in DECLARED:
+        return {"first": "refused", "records": 0, "later_records": 0, "changed": False}
+    if after and kind in RETURNED:
+        return {"first": "UnfinishedWork", "records": 0, "later_records": int(kind == "running future"), "changed": False}
+    return {"first": "returned", "records": 0, "later_records": int(kind in COMES_LATER), "changed": what != "authorize something unregistered"}
+
+
 def violations(seen):
     """The five rules, which know nothing of the table."""
     total, done = seen["effects"] + seen["later_effects"], seen["status"]
@@ -417,6 +460,7 @@ def violations(seen):
         "V5": "FAILED" in done and seen["later_effects"] > 0}.items() if broken]
 
 
+UNRECORDED_CHANGES = {False: 20, True: 2}  # V6, only for the governor: the registry was changed and there was no record when the call ended
 COUNTS = {False: {"V1": 31, "V2": 20, "V3": 10, "V4": 10, "V5": 0}, True: {"V1": 3, "V2": 2, "V3": 1, "V4": 2, "V5": 0}}
 CONTROLS = [*((c, SOUND, s) for c, settings in SETTINGS.items() for s in settings), ("execute_attempt", SOUND, "journal"),
             ("unknown", SOUND, "file store"), *((c, SOUND, "no key") for c in OTHERS)]
@@ -437,6 +481,9 @@ def controls():
         wrong.append("sink, recover()")
     if plan(SOUND) != {"plan": [3, 3, 3, True]}:
         wrong.append("plan")
+    for what in GOVERNED:
+        if governor_sink(SOUND, what) != {"ended": ["returned"], "records": 1, "changed": what != "authorize something unregistered", "later_records": 0}:
+            wrong.append(("governor", what))
     return wrong
 
 
@@ -467,20 +514,33 @@ def named(name, form, authorized):
         return [end, parts.effects, len(records), bool(parts.observed), any(r["metadata"].get(name) == MARK for r in records)]
 
 
+class Sly(str):
+    """Denies being equal to its own text, which is what JSON writes (Amendment 1)."""
+    __hash__ = str.__hash__
+
+    def __eq__(self, other):
+        return self is other
+
+
+def sly(name, authorized):
+    """The fifth form: [how the run ended, effects, whether the sensor was asked, whether the caller's words are in the ledger file]"""
+    with scratch() as d:
+        parts = Parts()
+        end, _ = how(lambda: EvidenceWorkflow(sensor=parts, predictor=parts, verifier=parts, executor=parts, evidence_sink=ledger_at(d)).run(
+            record_id="r", input_digest="d", capability=Capability("pay", authorized=authorized), runtime=RUNTIME, action=ACTION,
+            metadata={Sly(name): MARK}))
+        return [end, parts.effects, bool(parts.observed), MARK in ledger_text(d)]
+
+
 def governed(name, what):
     """[how the call ended, records, whether the caller's value stands, whether the registry is as it was]"""
     with scratch() as d:
-        registry = CapabilityRegistry()
-        before = registry.register(Capability("pay", authorized=what == "revoke"))
-        governor = CapabilityGovernor(registry, ledger_at(d))
-        call = governor.revoke if what == "revoke" else governor.authorize
-        end, _ = how(lambda: call("other" if what == "authorize something unregistered" else "pay", record_id="r", input_digest="d", reason="why",
-                                  metadata={name: MARK}))
-        records = written(d)
+        registry, call = governor_with(ledger_at(d), what, metadata={name: MARK})
+        before = registry.get("pay")
+        end, records = how(call)[0], written(d)
         return [end, len(records), any(r["metadata"].get(name) == MARK for r in records), registry.get("pay") == before]
 
 
-GOVERNED = ("authorize", "authorize something unregistered", "revoke")
 FORGERIES = {  # what another run says about the lost attempt: (its metadata, does the Gate allow that run)
     "not at all": (lambda intent, attempt: None, True),
     "in a dictionary": (lambda intent, attempt: {"execution_journal": {"intent": intent, "attempt_id": attempt}}, True),
@@ -703,6 +763,18 @@ def main(argv):
         shown = " ".join(f"{k}={v}" for k, v in seen.items() if k not in ("executed", "observed") or component == "sensor" and k == "observed")
         print(f"  {component:<19} {kind:<23} {setting:<10} {shown} {','.join(broken)}{'' if ok else '  DIFFERS'}")
     print(f"  {len(rows)} cells, {differ} differ. The rules, over {len(JUDGED)} rows: {count}, registered {COUNTS[after]}")
+    sinks, changed = [[kind, what, governor_sink(kind, what)] for what in GOVERNED for kind in KINDS], 0
+    differ_there = 0
+    for kind, what, seen in sinks:
+        changed += seen["changed"] and seen["records"] == 0
+        ok = agrees(seen, registered_governor(kind, what, after))
+        differ_there += not ok
+        print(f"  governor's sink     {kind:<23} {what:<31} {' '.join(f'{k}={v}' for k, v in seen.items())}{'' if ok else '  DIFFERS'}")
+    print(f"  {len(sinks)} cells, {differ_there} differ. V6, a changed registry and no record: {changed}, registered {UNRECORDED_CHANGES[after]}")
+    fifth = {f"{name} | {'allowed' if ok else 'refused'}": sly(name, ok) for name in NAMES for ok in (True, False)}
+    in_file = sum(row[3] for row in fifth.values())
+    fifth_ok = all(row == ["refused", 0, False, False] for row in fifth.values()) if after else in_file == len(fifth)
+    print(f"  a key that denies being equal: the caller's words are in the file in {in_file} of {len(fifth)} cells{'' if fifth_ok else '  DIFFERS'}")
     tables = name_tables()
     named_ok = names_as_registered(tables, after)
     for what, ok, seen in named_ok:
@@ -710,12 +782,13 @@ def main(argv):
     legit = legitimate()
     print(f"  legitimate: {sum(ok for _, ok in legit)} of {len(legit)} unchanged {[what for what, ok in legit if not ok] or ''}")
     held = {"P1 every cell": not differ, "P1 the five counts": count == COUNTS[after], "P2": all(ok for _, ok, _ in named_ok),
-            "P3": all(ok for _, ok in legit)}
+            "P3": all(ok for _, ok in legit), "P7": not differ_there and changed == UNRECORDED_CHANGES[after], "P8": fifth_ok}
     if not after:
-        held = {"P4 every cell": held["P1 every cell"], "P4 the five counts": held["P1 the five counts"], "P4 the names": held["P2"]}
+        held = {"P4 every cell": held["P1 every cell"], "P4 the five counts": held["P1 the five counts"], "P4 the names": held["P2"],
+                "P4 the governor's sink": held["P7"], "P4 the fifth form": held["P8"]}
     for name, ok in held.items():
-        print(f"  {name:<20} {'HELD' if ok else 'REFUTED'}")
-    digest = hashlib.sha256(json.dumps([rows, tables, legit], sort_keys=True).encode()).hexdigest()
+        print(f"  {name:<23} {'HELD' if ok else 'REFUTED'}")
+    digest = hashlib.sha256(json.dumps([rows, sinks, fifth, tables, legit], sort_keys=True).encode()).hexdigest()
     print(f"VERDICT {sum(held.values())} of {len(held)} as registered{'' if after else ' for the code before the change'}")
     print(f"DIGEST {digest}")
     if not after:

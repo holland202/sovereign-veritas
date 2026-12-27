@@ -57,6 +57,21 @@ def recordable_text(value: Any) -> str:
     return text.encode("utf-8", "backslashreplace").decode("utf-8")
 
 
+# NR-2 (docs/NR2_PREREG.md): what this package itself writes into a record's metadata, to say what it did.
+OWN_FIELDS = ("execution_status", "execution_error", "idempotency_key", "adversarial", "capability_source",
+              "caller_capability_differs_from_registry", "execution_journal", "recovered_from_journal", "governance_action")
+
+
+def caller_metadata(metadata: Any) -> dict[Any, Any]:
+    """The caller's metadata as a dictionary of our own, or ValueError if it uses one of OWN_FIELDS. The copy is what is checked and what is
+    recorded, with plain text keys: X9 checked the caller's object and recorded another, so a list of pairs got past the check."""
+    copy = {str.__str__(key) if isinstance(key, str) else key: value for key, value in dict(metadata or {}).items()}
+    taken = [name for name in OWN_FIELDS if name in copy]
+    if taken:
+        raise ValueError(f"metadata may not contain {' or '.join(taken)}, which only Sovereign Veritas writes: refused before execution")
+    return copy
+
+
 def _validate_jsonable(value: Any, path: str = "value") -> None:
     try:
         json.dumps(_thaw(value), sort_keys=True, ensure_ascii=False)

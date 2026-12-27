@@ -94,12 +94,46 @@ NR-2 | BEFORE the change | python 3.13.18
   verifier registry   async def               no key     ended=['AttributeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
   plan                async def               no key     plan=[0, 3, 3, True] 
   94 cells, 0 differ. The rules, over 83 rows: {'V1': 31, 'V2': 20, 'V3': 10, 'V4': 10, 'V5': 0}, registered {'V1': 31, 'V2': 20, 'V3': 10, 'V4': 10, 'V5': 0}
+  governor's sink     async def               authorize                       ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     yield                   authorize                       ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     async def + yield       authorize                       ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     AsyncMock               authorize                       ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     returns a coroutine     authorize                       ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     async __call__          authorize                       ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     queued future           authorize                       ended=['returned'] records=0 changed=True later_records=1
+  governor's sink     running future          authorize                       ended=['returned'] records=0 changed=True later_records=1
+  governor's sink     asyncio task            authorize                       ended=['returned'] records=0 changed=True later_records=1
+  governor's sink     a function              authorize                       ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     async def               authorize something unregistered ended=['returned'] records=0 changed=False later_records=0
+  governor's sink     yield                   authorize something unregistered ended=['returned'] records=0 changed=False later_records=0
+  governor's sink     async def + yield       authorize something unregistered ended=['returned'] records=0 changed=False later_records=0
+  governor's sink     AsyncMock               authorize something unregistered ended=['returned'] records=0 changed=False later_records=0
+  governor's sink     returns a coroutine     authorize something unregistered ended=['returned'] records=0 changed=False later_records=0
+  governor's sink     async __call__          authorize something unregistered ended=['returned'] records=0 changed=False later_records=0
+  governor's sink     queued future           authorize something unregistered ended=['returned'] records=0 changed=False later_records=1
+  governor's sink     running future          authorize something unregistered ended=['returned'] records=0 changed=False later_records=1
+  governor's sink     asyncio task            authorize something unregistered ended=['returned'] records=0 changed=False later_records=1
+  governor's sink     a function              authorize something unregistered ended=['returned'] records=0 changed=False later_records=0
+  governor's sink     async def               revoke                          ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     yield                   revoke                          ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     async def + yield       revoke                          ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     AsyncMock               revoke                          ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     returns a coroutine     revoke                          ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     async __call__          revoke                          ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     queued future           revoke                          ended=['returned'] records=0 changed=True later_records=1
+  governor's sink     running future          revoke                          ended=['returned'] records=0 changed=True later_records=1
+  governor's sink     asyncio task            revoke                          ended=['returned'] records=0 changed=True later_records=1
+  governor's sink     a function              revoke                          ended=['returned'] records=0 changed=True later_records=0
+  30 cells, 0 differ. V6, a changed registry and no record: 20, registered 20
+  a key that denies being equal: the caller's words are in the file in 18 of 18 cells
   the caller's value stands: {'dictionary': 11, 'pairs': 15, 'denies': 15, 'late': 15}
   governor: 24
   recovery: {'not at all': ["returned ['lost']", 'returned []', 1], 'in a dictionary': ["returned ['lost']", 'returned []', 1], 'in pairs': ["returned ['lost']", 'returned []', 1], 'in pairs, refused run': ['returned []', 'returned []', 0], 'with an intent that does not exist': ['JournalCorrupt []', 'JournalCorrupt []', 0]}
   legitimate: 77 of 77 unchanged 
-  P4 every cell        HELD
-  P4 the five counts   HELD
-  P4 the names         HELD
-VERDICT 3 of 3 as registered for the code before the change
-DIGEST ee03d8dae0631f1b750d876e146275d4cb6b90b2e442128e73c1501e79ddc4ec
+  P4 every cell           HELD
+  P4 the five counts      HELD
+  P4 the names            HELD
+  P4 the governor's sink  HELD
+  P4 the fifth form       HELD
+VERDICT 5 of 5 as registered for the code before the change
+DIGEST 616f3447e678e43a8073ec16d51ed93a4df731796736539e70e2cbea50f4e9ae

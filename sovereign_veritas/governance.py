@@ -4,8 +4,8 @@ from datetime import datetime, timezone
 from typing import Any
 
 from .capability import Capability, CapabilityRegistry
-from .evidence import EvidenceRecord
-from .interfaces.contracts import EvidenceSink
+from .evidence import EvidenceRecord, caller_metadata
+from .interfaces.contracts import EvidenceSink, finished, refuse_async
 
 
 class CapabilityGovernor:
@@ -19,6 +19,10 @@ class CapabilityGovernor:
     def __init__(self, registry: CapabilityRegistry, sink: EvidenceSink) -> None:
         self.registry = registry
         self.sink = sink
+
+    def _record(self, evidence: EvidenceRecord) -> None:
+        """NR-2, Amendment 1: when this returns, the record is written. With an `async` sink the registry used to change without one."""
+        finished(self.sink.record(evidence), "record")
 
     def authorize(
         self,
@@ -35,9 +39,10 @@ class CapabilityGovernor:
         An unregistered capability is refused, and the record says so: it never records ALLOW
         for an authorization that did not happen (JG-1, F2).
         """
+        meta = caller_metadata(metadata)
+        refuse_async(self.sink, "record")
         before = self.registry.get(name)
         if before is None:
-            meta = dict(metadata or {})
             meta.update(
                 {
                     "governance_action": "authorize",
@@ -61,9 +66,8 @@ class CapabilityGovernor:
                 metadata=meta,
                 timestamp=datetime.now(timezone.utc).isoformat(),
             )
-            self.sink.record(evidence)
+            self._record(evidence)
             return None, evidence
-        meta = dict(metadata or {})
         meta.update(
             {
                 "governance_action": "authorize",
@@ -84,7 +88,7 @@ class CapabilityGovernor:
             metadata=meta,
             timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        self.sink.record(evidence)
+        self._record(evidence)
 
         updated = self.registry.authorize(name)
         return updated, evidence
@@ -100,8 +104,9 @@ class CapabilityGovernor:
         metadata: dict[str, Any] | None = None,
     ) -> tuple[Capability | None, EvidenceRecord]:
         """Record the revocation decision, then apply it to the registry."""
+        meta = caller_metadata(metadata)
+        refuse_async(self.sink, "record")
         before = self.registry.get(name)
-        meta = dict(metadata or {})
         meta.update(
             {
                 "governance_action": "revoke",
@@ -122,7 +127,7 @@ class CapabilityGovernor:
             metadata=meta,
             timestamp=datetime.now(timezone.utc).isoformat(),
         )
-        self.sink.record(evidence)
+        self._record(evidence)
 
         updated = self.registry.revoke(name)
         return updated, evidence

@@ -6,7 +6,7 @@ from typing import Any, Callable, Collection
 
 from .capability import Capability, CapabilityRegistry
 from .decision import Decision, Gate
-from .evidence import EvidenceRecord, _thaw, recordable_text
+from .evidence import EvidenceRecord, _thaw, caller_metadata, recordable_text
 from .execution import AUTHORIZED, DISPATCHED, ExecutionCoordinator, ExecutionJournal, JournalCorrupt, digest
 from .idempotency import _refusal
 from .interfaces.contracts import (
@@ -16,7 +16,10 @@ from .interfaces.contracts import (
     EvidenceSink,
     Predictor,
     Sensor,
+    UnfinishedWork,
     Verifier,
+    finished,
+    refuse_async,
 )
 from .receipts import SignatureUnavailable, deeper_than
 from .runtime import RuntimeState
@@ -27,7 +30,6 @@ MAX_RECORD_DEPTH = 50
 SPARE_FRAMES = 150  # enough stack for the sink to check this record, and every earlier one of at most MAX_RECORD_DEPTH, after the effect
 # X9 (docs/X9_PREREG.md). Domain and principal are part of every intent's identity: change them and the journal forgets every key.
 JOURNAL_SCOPE = ("evidence-workflow", "any-caller")
-RESERVED_METADATA = ("execution_journal", "recovered_from_journal")  # only the workflow writes these
 
 
 def _from_deeper(frames: int, call: Callable[[], Any]) -> Any:
@@ -53,6 +55,11 @@ def _success_record(evidence: EvidenceRecord, key: str | None) -> EvidenceRecord
     return record
 
 
+def _called_with(executor: ActionExecutor, journal: ExecutionJournal | None) -> str:
+    """The name of the executor's method for this run. With a journal it may want to know which attempt it serves."""
+    return "execute_attempt" if journal is not None and getattr(executor, "execute_attempt", None) is not None else "execute"
+
+
 def _no_receipt_verifier(receipt: Any, context: dict[str, str]) -> tuple[bool, str, list[str]]:
     return False, "UNVERIFIED", ["the journal has no receipt verifier"]
 
@@ -60,18 +67,18 @@ def _no_receipt_verifier(receipt: Any, context: dict[str, str]) -> tuple[bool, s
 class _Dispatch:
     """The coordinator's executor for one run: calls the workflow's executor and keeps how that ended (X9)."""
 
-    def __init__(self, executor: ActionExecutor) -> None:
-        self.executor, self.attempt, self.result, self.error = executor, None, None, None
+    def __init__(self, executor: ActionExecutor, method: str) -> None:
+        self.executor, self.method, self.attempt, self.result, self.error = executor, method, None, None, None
 
     def execute(self, command: dict[str, Any], context: dict[str, str]) -> dict[str, Any] | None:
         self.attempt = context["attempt_id"]
         action = ActionProposal(command["capability"], command["requested"], command["parameters"])
-        told_which_attempt = getattr(self.executor, "execute_attempt", None)
         try:
-            if told_which_attempt is None:
-                self.result, receipt = self.executor.execute(action), None
+            if self.method == "execute":
+                result, receipt = self.executor.execute(action), None
             else:
-                self.result, receipt = told_which_attempt(action, context)
+                result, receipt = finished(self.executor.execute_attempt(action, context), self.method)
+            self.result = finished(result, self.method)
             return receipt
         except BaseException as exc:
             self.error = exc
@@ -100,7 +107,10 @@ class EvidenceWorkflow:
     With `journal` (X9, docs/X9_PREREG.md) the dispatch is durable before the executor is called, so an effect has a record even if
     this process dies, or the ledger write fails, right after it. Every run then needs an idempotency key, the journal and the
     ledger belong together, and recover() has to be called when a process starts. Without it, a crash between the effect and the
-    ledger write leaves an effect with no record (EX-1, X3)."""
+    ledger write leaves an effect with no record (EX-1, X3).
+
+    Components are called synchronously (interfaces/contracts.py). One that only promises its work, `async` or with a future, raises
+    UnfinishedWork: before anything runs if that can be seen beforehand, else with the status UNKNOWN (NR-2, docs/NR2_PREREG.md)."""
 
     def __init__(
         self,
@@ -151,6 +161,12 @@ class EvidenceWorkflow:
         idempotency_key: str | None = None,
         lease_s: float = 30.0,
     ) -> WorkflowResult:
+        noted = caller_metadata(metadata)
+        # NR-2: whatever is called at or after the effect has to be known to finish its work before anything runs.
+        refuse_async(self.executor, _called_with(self.executor, self.journal))
+        refuse_async(self.evidence_sink, "record")
+        if idempotency_key is not None:
+            refuse_async(self.reservations, "complete", "unknown")
         # XB-1 (docs/EXECUTION_BOUNDARY_RESULTS.md): the sink's duplicate check runs inside record(),
         # i.e. after execute(), so a repeated record_id produced a second external effect before the
         # ledger refused it. Refuse it here, before anything runs. Covers sequential repeats only: a
@@ -167,10 +183,8 @@ class EvidenceWorkflow:
             raise ValueError("idempotency_key given but no reservation store: refused before execution")
         if idempotency_key is None and self.journal is not None:
             raise ValueError("an execution journal needs an idempotency_key: refused before execution")
-        if any(name in (metadata or {}) for name in RESERVED_METADATA):
-            raise ValueError(f"metadata may not contain {' or '.join(RESERVED_METADATA)}: refused before execution")
 
-        observation = self.sensor.observe()
+        observation = finished(self.sensor.observe(), "observe", before_effect=True, stream=True)
         prediction = self.predictor.predict(observation)
 
         # FI-FIX F3 (docs/FI_FIX_PREREG.md; finding U9 in docs/FI_RESULTS.md): a NaN or infinite uncertainty
@@ -283,7 +297,7 @@ class EvidenceWorkflow:
             verification=dict(verification),
             capability=capability.name if capability else None,
             action=action_dict,
-            metadata=dict(metadata or {}),
+            metadata=noted,
         )
 
         if adversarial is not None:
@@ -348,37 +362,38 @@ class EvidenceWorkflow:
             if idempotency_key is not None:
                 # RK-2: reserved before the effect. Raises ReservationRefused if the key exists in any state.
                 # RK-3: the lease is the caller's to set; the token lets a late holder be recorded, not obeyed.
-                holder_token = self.reservations.reserve(idempotency_key, lease_s)
+                holder_token = finished(self.reservations.reserve(idempotency_key, lease_s), "reserve", before_effect=True)
             # SV-FIX-001 F1 (docs/SV_FIX_001_PREREG.md; SV-ATTACK-001 Q1): execute exactly what the Gate decided
             # on, the frozen action in the decision record, never the caller's mutable object. A change the
             # caller makes after the decision cannot reach the executor, and the record holds what ran.
             decided = _thaw(evidence.action)
             decided_action = ActionProposal(decided["capability"], decided["requested"], decided["parameters"])
             try:
-                execution_result = self.executor.execute(decided_action)
+                execution_result = finished(self.executor.execute(decided_action), "execute")
             except BaseException as exc:  # NR-1: Ctrl-C in the executor is an effect that may have happened, so it is recorded too
                 error = recordable_text(exc) or type(exc).__name__
                 # RK-1 found FAILED recorded where the effect had happened. With a key the honest label is
-                # UNKNOWN; the key is held until a person releases it.
-                failed = _with_outcome(evidence, "FAILED" if idempotency_key is None else "UNKNOWN", idempotency_key,
-                                       execution_error=error)
+                # UNKNOWN; the key is held until a person releases it. NR-2: and so it is for a promise, whose work may still come.
+                known = idempotency_key is None and not isinstance(exc, UnfinishedWork)
+                failed = _with_outcome(evidence, "FAILED" if known else "UNKNOWN", idempotency_key, execution_error=error)
                 try:
                     if idempotency_key is not None:
                         self.reservations.unknown(idempotency_key, error, token=holder_token)
                 except Exception:
                     pass  # the reservation stays IN_FLIGHT, then UNKNOWN when its lease ends: still refused
                 finally:
-                    self.evidence_sink.record(failed)
+                    self._record(failed)
                 raise
 
             evidence = succeeded
             try:
                 if idempotency_key is not None:
-                    self.reservations.complete(idempotency_key, token=holder_token)  # before the record: a failed record write cannot free the key
+                    # before the record: a failed record write cannot free the key
+                    finished(self.reservations.complete(idempotency_key, token=holder_token), "complete", stop=False)
             finally:  # NR-1: and a failed complete() cannot lose the record
-                self.evidence_sink.record(evidence)
+                self._record(evidence)
         else:
-            self.evidence_sink.record(evidence)
+            self._record(evidence)
 
         return WorkflowResult(
             observation=observation,
@@ -389,6 +404,10 @@ class EvidenceWorkflow:
             execution_result=execution_result,
         )
 
+    def _record(self, record: EvidenceRecord) -> None:
+        """NR-2: when this returns, the record is written. A promise to write it is left alone: the record may still come, and is wanted."""
+        finished(self.evidence_sink.record(record), "record", stop=False)
+
     # ---- X9: the execution journal ------------------------------------------------------------------------------------------
 
     def recover(self) -> list[EvidenceRecord]:
@@ -397,6 +416,7 @@ class EvidenceWorkflow:
         records written. If something needs a person, everything else is recovered first and then JournalCorrupt says what."""
         if self.journal is None:
             raise ValueError("this workflow has no execution journal: nothing to recover from")
+        refuse_async(self.evidence_sink, "record")
         written: list[EvidenceRecord] = []
         problems: list[str] = []
         notes = self.evidence_sink.journal_notes()
@@ -426,7 +446,7 @@ class EvidenceWorkflow:
         except ValueError as exc:
             raise ValueError(f"the run cannot be journaled ({recordable_text(exc)}): refused before execution") from exc
         self._refuse_if_cut_back(intent, self.evidence_sink.journal_notes())
-        call = _Dispatch(self.executor)
+        call = _Dispatch(self.executor, _called_with(self.executor, self.journal))
         written: list[EvidenceRecord] = []
         state = self._coordinator(call, evidence.reasons).submit(
             *JOURNAL_SCOPE, key, authorization["action"], named, authorization=authorization,
@@ -458,7 +478,7 @@ class EvidenceWorkflow:
             record = _with_outcome(base, status, None, execution_journal=note, **extra)
             if self.evidence_sink.has_record(record.record_id):  # another run took the id while this one had no record
                 record = record.with_updates(record_id=f"{record.record_id}#{note['attempt_id']}")
-            self.evidence_sink.record(record)
+            self._record(record)
             written.append(record)
 
         if call is not None and call.attempt is not None:  # this run's own attempt first, whatever state the journal is in
