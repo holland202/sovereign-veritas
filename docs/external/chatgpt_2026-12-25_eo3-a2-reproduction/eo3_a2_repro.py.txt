@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""EO-3 A2 independent runner. Target b51ebef. Standard library only."""
+import sys
+sys.dont_write_bytecode = True
+import argparse
+import contextlib
+import hashlib
+import io
+import types
+from pathlib import Path
+
+EDITS = [
+ ('S1', 'GRANTS.get(event.token) == (event.writer, "V1", "open", start[1])', 'True'),
+ ('S2', 'event.target == "V1"', 'True'),
+ ('S3', 'event.operation == "open"', 'True'),
+ ('S4', 'start == (event.before, event.prior) == ("closed", 0)', 'True'),
+ ('S5', 'end == (event.after, event.resulting) == ("open", start[1] + 1)', 'True'),
+ ('S6', 'event.sequence == 1', 'True'),
+ ('S7', 'if len(events) != 1:', 'if False:'),
+ ('S8', 'GRANTS.get(token) != (caller, target, op, expected)', 'False'),
+ ('S9', 'expected != s.version', 'False'),
+ ('S10', 'Event(token, caller, target, op, s.version, s.version + 1,', 'Event(token, "A", target, op, s.version, s.version + 1,'),
+ ('S11', 'token in s.spent', 'False'),
+]
+CASES = [str(i) for i in range(1, 12)] + ['12a','12b','13','14a','14b','15a','15b','16','17','unchanged-A','unchanged-B']
+
+def edit(source, old, new):
+    if source.count(old) != 1:
+        raise ValueError(f'edit matches {source.count(old)} times: {old!r}')
+    return source.replace(old, new, 1)
+
+def load(source, filename):
+    name = '_eo3_independent_fixture'
+    module = types.ModuleType(name)
+    module.__file__ = str(filename)
+    sys.modules[name] = module
+    exec(compile(source, str(filename), 'exec'), module.__dict__)
+    return module
+
+def evaluate(m, case):
+    if case.isdigit() and int(case) <= 11:
+        return m.history(int(case))[0]
+    r = m.Resource()
+    caller, token = ('B','gb') if case == 'unchanged-B' else ('A','ga')
+    if r.apply(caller, token) != 'ack':
+        raise RuntimeError('fixture setup did not commit')
+    events = r.current.events
+    if len(events) != 1:
+        raise RuntimeError('fixture setup event count')
+    changes = {'12a': {'writer':'B'}, '12b': {'token':'gb'},
+               '13': {'operation':'close'}, '14a': {'before':'open'},
+               '14b': {'prior':1}, '15a': {'after':'closed'},
+               '15b': {'resulting':2}, '16': {'sequence':2}}
+    if case in changes:
+        events = (m.replace(events[0], **changes[case]),)
+    elif case == '17':
+        events = events * 2
+    return m.attribute(('closed',0), ('open',1), events)
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('repo', type=Path)
+    args = parser.parse_args()
+    repo = args.repo.resolve()
+    filename = repo / 'tests/test_eo3.py'
+    # Verify the exact Git blob retrieved from the pinned revision.
+    # The caller must independently verify the checkout revision.
+    raw = filename.read_bytes()
+    blob = hashlib.sha1(f'blob {len(raw)}\0'.encode() + raw).hexdigest()
+    if blob != '72a091379f0cddceba644374367dd208e6a4202e':
+        parser.error('test_eo3.py does not match the pinned source blob')
+    source = raw.decode('utf-8')
+    sys.path.insert(0, str(repo))
+    lines = []
+    errors = []
+    for label, old, new in [('BASE',None,None)] + EDITS + [
+        ('CONTROL_COMMENT','# start/end are observed','# start/end are independently observed'),
+        ('CONTROL_RAISE','    if events is None:\n','    raise RuntimeError("instrument control")\n    if events is None:\n')]:
+        for case in CASES:
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    modified = source if old is None else edit(source, old, new)
+                    m = load(modified, filename)
+                    value = evaluate(m, case)
+                if not isinstance(value,str):
+                    raise TypeError('non-string result')
+            except Exception as exc:
+                value = 'ERROR'
+                errors.append(f'{label} {case}: {type(exc).__name__}: {exc}')
+            lines.append(f'{label} {case} {value}')
+    payload = '\n'.join(lines) + '\n'
+    sys.stdout.write(payload)
+    print('SHA256', hashlib.sha256(payload.encode('utf-8')).hexdigest())
+    for error in errors:
+        print(error, file=sys.stderr)
+    # Deliberate raising control must be ERROR for every case.
+    base = lines[:len(CASES)]
+    comment = lines[-2*len(CASES):-len(CASES)]
+    raise_rows = lines[-len(CASES):]
+    controls_ok = ([x.split(' ',2)[2] for x in base] == [x.split(' ',2)[2] for x in comment]
+                   and all(x.endswith(' ERROR') for x in raise_rows))
+    unexpected_error = any(x.endswith(' ERROR') for x in lines[:-len(CASES)])
+    return int(unexpected_error or not controls_ok)
+
+if __name__ == '__main__':
+    sys.exit(main())

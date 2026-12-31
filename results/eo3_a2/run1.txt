@@ -1,0 +1,19 @@
+Python 3.13.18
+Linux 6.18.44-fc-v5705 x86_64
+899de167bc3f1665b9d5b8e14c17706f119097e4
+unmodified {'1': 'pass', '2': 'pass', '3': 'pass', '4': 'pass', '5': 'pass', '6': 'pass', '7': 'pass', '8': 'pass', '9': 'pass', '10': 'pass', '11': 'pass', '12a': 'UNKNOWN', '12b': 'UNKNOWN', '13': 'UNKNOWN', '14a': 'UNKNOWN', '14b': 'UNKNOWN', '15a': 'UNKNOWN', '15b': 'UNKNOWN', '16': 'UNKNOWN', '17': 'UNKNOWN', 'valid-A': 'A', 'valid-B': 'B'}
+DETECTED S1 grant mapping            {'12a': 'B', '12b': 'A'}
+DETECTED S2 target                   {'10': 'expected-UNKNOWN'}
+DETECTED S3 operation                {'13': 'A'}
+DETECTED S4 before/prior             {'14a': 'A', '14b': 'A'}
+DETECTED S5 after/resulting          {'15a': 'A', '15b': 'A'}
+DETECTED S6 sequence                 {'16': 'A'}
+DETECTED S7 event count              {'17': 'A'}
+DETECTED S8 resource grant mapping   {'6': 'status'}
+DETECTED S9 resource stale version   {'3': 'status', '4': 'status'}
+DETECTED S10 resource constant-A     {'2': 'snapshot-0', '4': 'snapshot-0', 'valid-B': 'UNKNOWN'}   REGISTERED {'2': 'snapshot-0', '4': 'snapshot-0'}
+SURVIVED S11 resource spent grant    {}
+comment-only edit {}
+raising edit      {'1': 'ERROR IndexError', '2': 'ERROR IndexError', '3': 'ERROR IndexError', '4': 'ERROR IndexError', '5': 'ERROR IndexError', '7': 'ERROR IndexError', '8': 'ERROR IndexError', '10': 'ERROR IndexError', '11': 'ERROR IndexError', '12a': 'ERROR IndexError', '12b': 'ERROR IndexError', '13': 'ERROR IndexError', '14a': 'ERROR IndexError', '14b': 'ERROR IndexError', '15a': 'ERROR IndexError', '15b': 'ERROR IndexError', '16': 'ERROR IndexError', '17': 'ERROR IndexError', 'valid-A': 'ERROR IndexError', 'valid-B': 'ERROR IndexError'}
+detected 10 of 11; 10 of 11 rows exactly as registered
+exit 1
