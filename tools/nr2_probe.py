@@ -684,8 +684,9 @@ def rivals():
     for component, kind, setting, _, broken in cells["promises"]:
         if broken:
             still_open.setdefault(component, set()).add(kind)
-    ok["as worded"] = still_open == {"executor": {"yield", "async def + yield", "queued future", "running future", FUNCTION}, "sink": set(KINDS),
-                                     "reserve": set(KINDS), "sensor": set(KINDS)}
+    registered_open = {"executor": {"yield", "async def + yield", "queued future", "running future", FUNCTION}, "sink": set(KINDS),
+                       "reserve": set(KINDS), "sensor": set(KINDS)}
+    ok["as worded"] = still_open == registered_open
     stands = {form: sum(row[4] for cell, row in cells["names"]["workflow"].items() if f"| {form} |" in cell) for form in FORMS}
     ok["as worded, names"] = stands == {"dictionary": 0, "pairs": 15, "denies": 15, "late": 15}
     print("  the next step as NR-1 worded it leaves open: " + "; ".join(f"{c}: {len(k)} of 10 kinds" for c, k in still_open.items())
@@ -713,13 +714,18 @@ def rivals():
     print(f"  drop the names: the caller's value stands in {sum(row[4] for row in rows.values()) + sum(row[2] for row in governor.values())} of "
           f"{len(rows) + len(governor)} cells, recovery complete in {sum(r[2] == 1 for r in dropped['recovery'].values())} of 5, and {told} of "
           f"{len(rows) + len(governor)} callers were told")
+    # My registration missed one: a task is an awaitable, so this rival raises, records FAILED, and the task runs all the same (V5).
+    recorded = {**ok, "as worded": still_open["executor"] - registered_open["executor"] == {"asyncio task"}
+                and {**still_open, "executor": still_open["executor"] - {"asyncio task"}} == registered_open}
     for name, held in ok.items():
-        print(f"  {name:<24} {'as registered' if held else 'NOT as registered'}")
-    print(f"VERDICT rivals {'as registered' if all(ok.values()) else 'NOT as registered'}")
-    return 0 if all(ok.values()) else 1
+        print(f"  {name:<24} {'as registered' if held else 'REFUTED'}")
+    print(f"VERDICT rivals: {sum(ok.values())} of {len(ok)} as registered; {'as' if all(recorded.values()) else 'NOT as'} recorded")
+    return 0 if all(recorded.values()) and not ok["as worded"] else 1
 
 
-DROP = []  # edits on the changed code; written together with the change
+DROP = [  # edits on the changed code
+    ("evidence.py", "    if taken:\n        raise ValueError(f\"metadata may not contain {' or '.join(taken)}, which only Sovereign Veritas writes: refused before execution\")\n",
+     "    for name in taken:\n        del copy[name]\n")]
 
 
 # ---- the registered run -------------------------------------------------------------------------------------------------

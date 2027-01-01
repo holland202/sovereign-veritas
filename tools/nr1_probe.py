@@ -2,7 +2,9 @@
 """NR-1 probe: effects nobody hears about, in a process that keeps running (registration: docs/NR1_PREREG.md, d8022ed, pushed
 before this file or the change existed; docs/NR1_AMENDMENT1.md, 7375667, pushed before the change existed).
 
-  python tools/nr1_probe.py            registered run: matrix, 4,000 generated runs, record bytes. Exit 0 iff P1, P2 and P4 hold
+  python tools/nr1_probe.py            registered run: matrix, 4,000 generated runs, record bytes. Exit 0 iff P1, P2 and P4 hold.
+                                       Since NR-2 it must exit 1: case C3 is refused now (docs/NR2_PREREG.md, P5)
+  python tools/nr1_probe.py --after-nr2   the same with C3 as NR-2 registered it. This is the run for today's code
   python tools/nr1_probe.py --before   the same on the code before the change (results/nr1/before/). Must exit 1 (P3)
   python tools/nr1_probe.py --rivals   the two rival arms, on the matrix
   python tools/nr1_probe.py --mutants  each change reverted alone must make the matrix fail (P6)
@@ -41,12 +43,13 @@ from sovereign_veritas.idempotency import FileReservations, MemoryReservations  
 from sovereign_veritas.interfaces.contracts import ActionProposal, Prediction  # noqa: E402
 from sovereign_veritas.planner import BoundedMultiStepPlanner, BoundedPlan, PlanStep  # noqa: E402
 from sovereign_veritas.runtime import RuntimeState  # noqa: E402
-from sovereign_veritas.workflow import EvidenceWorkflow  # noqa: E402
+from sovereign_veritas.workflow import EvidenceWorkflow, WorkflowResult  # noqa: E402
 
 BAD_TEXT = "\ud800"  # a lone surrogate: json.loads accepts it, UTF-8 cannot carry it
 RUNTIME = RuntimeState("probe", "3")
 BEFORE = os.path.join(ROOT, "results", "nr1", "before")
 RECORDED = "4500769cd235b7b7d010e0b3f0d3493e16759df34630b2b5dae0cd1362fee639"  # results/nr1/run_registered.txt, at 571d658
+RECORDED_AFTER_NR2 = None  # set in a commit of its own, after the run
 
 
 class Unprintable(Exception):
@@ -235,11 +238,14 @@ CASES = {
                store_fault="unknown", store_error=KeyboardInterrupt()),
     "P4": case((1, 1), (1, 1), "SUCCEEDED", "returned", True, chdir=True, anchored=True, anchor_apart=True),
 }
+# NR-2 (docs/NR2_PREREG.md, P5): a caller's metadata may not claim an execution any more, so C3 is refused before anything runs. Nothing else
+# changes. The registered cases above and their digest stay as they are.
+CASES_AFTER_NR2 = {**CASES, "C3": case((0, 1), (0, 0), None, "refused", authorized=False, metadata={"execution_status": "SUCCEEDED"})}
 PLANS = {"before": [1, 0, False, "allow_without_execution"], "after": [3, 3, True, None]}  # R2
 
 
-def variants():
-    for name, c in CASES.items():
+def variants(cases=CASES):
+    for name, c in cases.items():
         if c["spec"].get("anchored") and afl.fcntl is None:
             continue  # AnchoredFileLedger needs flock: P2 is not run on Windows
         for store in c["keys"]:
@@ -254,14 +260,21 @@ def matches(o, c, store):
             and not o.strays)
 
 
-def matrix(after=True, **extra):
+def matrix(after=True, cases=CASES, **extra):
     """[(case, store, observed effects, records, statuses, ending, executed, as registered?)] for every cell but N1, N2 and R2."""
     rows = []
-    for name, store, c, spec in variants():
+    for name, store, c, spec in variants(cases):
         o = observe({**spec, **extra})
         ok = matches(o, c, store) if after else (o.effects, len(o.records)) == c["before"]
         rows.append([name, store, o.effects, len(o.records), o.status, o.ended, o.executed, ok])
     return rows
+
+
+def a_refused_result_is_not_executed():
+    """C3 tested this through a caller's metadata until NR-2 refused that. The guard stays for any other source, so it is asked directly."""
+    record = EvidenceRecord(record_id="r", input_digest="d", decision="DENY", metadata={"execution_status": "SUCCEEDED"})
+    return WorkflowResult(decision=Decision("DENY", ()), evidence=record, observation="o", prediction=Prediction(value=1, uncertainty=0.1),
+                          verification={}).executed is False
 
 
 def depths(**extra):
@@ -417,6 +430,7 @@ def golden():
 
 # ---- control, rivals, mutants -------------------------------------------------------------------------------------------
 WF = "workflow.py"
+RESERVE = '                holder_token = finished(self.reservations.reserve(idempotency_key, lease_s), "reserve", before_effect=True)\n'
 MUTANTS = {  # each registered change reverted alone (P6); the last three belong to the additions
     "1 nesting limit off": [(WF, "if deeper_than(record.to_dict(), MAX_RECORD_DEPTH):", "if False:")],
     "1 no spare frames": [(WF, "SPARE_FRAMES = 150", "SPARE_FRAMES = 0")],
@@ -424,9 +438,9 @@ MUTANTS = {  # each registered change reverted alone (P6); the last three belong
     "2 error text taken as it is": [(WF, "error = recordable_text(exc) or type(exc).__name__", "error = str(exc)")],
     "3 only Exception is recorded": [(WF, "except BaseException as exc:  # NR-1", "except Exception as exc:  # NR-1")],
     "4 a failed complete() skips the record": [(WF, "            finally:  # NR-1: and a failed complete() cannot lose the record\n"
-                                                    "                self.evidence_sink.record(evidence)\n",
+                                                    "                self._record(evidence)\n",
                                                 "            except ZeroDivisionError:\n                pass\n"
-                                                "            self.evidence_sink.record(evidence)\n")],
+                                                "            self._record(evidence)\n")],
     "5 ledger path relative": [("file_ledger.py", "Path(path).absolute()", "Path(path)")],
     "5 anchored ledger path relative": [("anchored_file_ledger.py", "self._path = Path(path).absolute()", "self._path = Path(path)")],
     "5 anchor path relative": [("anchored_file_ledger.py", "Path(anchor_path).absolute()", "Path(anchor_path)")],
@@ -435,12 +449,11 @@ MUTANTS = {  # each registered change reverted alone (P6); the last three belong
     "6 executed asks for a result": [(WF, 'self.decision.decision == "ALLOW" and self.evidence.metadata.get("execution_status") == "SUCCEEDED"',
                                       "self.execution_result is not None")],
     "6 executed ignores the decision": [(WF, 'self.decision.decision == "ALLOW" and self.evidence', "self.evidence")],
-    "added: record written after the key moves": [(WF, "                finally:\n                    self.evidence_sink.record(failed)\n",
-                                                   "                self.evidence_sink.record(failed)\n")],
+    "added: record written after the key moves": [(WF, "                finally:\n                    self._record(failed)\n",
+                                                   "                self._record(failed)\n")],
     "added: key taken before the check": [
         (WF, "            succeeded = _success_record(evidence, idempotency_key)\n", ""),
-        (WF, "                holder_token = self.reservations.reserve(idempotency_key, lease_s)\n",
-         "                holder_token = self.reservations.reserve(idempotency_key, lease_s)\n"
+        (WF, RESERVE, RESERVE +
          "            succeeded = _success_record(evidence, idempotency_key)\n")],
 }
 SERIALISE_FIRST = [e for name, edits in MUTANTS.items() if name[0] in "23456" and "decision" not in name for e in edits] + MUTANTS[
@@ -486,15 +499,15 @@ def main(argv):
         later = {n: len(x) for n in (46, 480) for x in [later_runs(n, **first)] if x}
         print(json.dumps({"rows": matrix(**first), "lost": depths(**first)[1], "later": later}))
         return 0
-    before, dev = "--before" in argv, "--dev" in argv
+    before, dev, after_nr2 = "--before" in argv, "--dev" in argv, "--after-nr2" in argv
     if "--show" in argv:
         for seed in range(900001, 900001 + int(argv[argv.index("--show") + 1])):
             said, spec = draw(seed)
             o = observe(spec)
             print(seed, {k: v for k, v in said.items() if v}, "->", o.effects, o.status, o.ended, "executed", o.executed)
         return 2
-    print(f"NR-1 | {'BEFORE the change' if before else 'registered run'}{' (dev seeds)' if dev else ''} | python {sys.version.split()[0]}")
-    rows = matrix(after=not before)
+    print(f"NR-1 | {'BEFORE the change' if before else 'registered run'}{' (dev seeds)' if dev else ''}{', C3 as after NR-2' if after_nr2 else ''} | python {sys.version.split()[0]}")
+    rows = matrix(after=not before, cases=CASES_AFTER_NR2 if after_nr2 else CASES)
     for r in rows:
         print(f"  {r[0]:<3} {r[1]:<7} effects={r[2]} records={r[3]} {str(r[4]):<15} {r[5]:<20} executed={r[6]!s:<5} "
               f"{'as registered' if r[7] else 'DIFFERS'}")
@@ -507,6 +520,10 @@ def main(argv):
     print(f"  R2  three-step plan, executor returns None: {planned}")
     cells = (all(r[7] for r in rows) and planned == PLANS["before" if before else "after"] and bool(lost) == before
              and any(later.values()) == before and runs == [True, before])
+    if after_nr2:
+        guarded = a_refused_result_is_not_executed()
+        cells = cells and guarded
+        print(f"  a refused result whose record claims SUCCEEDED is not executed: {guarded}{'' if guarded else '  DIFFERS'}")
     if "--matrix-only" in argv:
         return 0 if cells else 1
     search_rows, bad, after_effect, carried, never = search(range(900001, 900401) if dev else range(1, 4001))
@@ -536,8 +553,9 @@ def main(argv):
         return 1  # the control: this code has the defect, whatever was predicted about it
     if afl.fcntl is None:  # P2 and P4 need flock, so the digest is another one on Windows
         return 0 if all(held.values()) else 1
-    print(f"RECORDED {'MATCH' if digest == RECORDED else 'MISMATCH'}")
-    return 0 if all(held.values()) and digest == RECORDED else 1
+    recorded = RECORDED_AFTER_NR2 if after_nr2 else RECORDED
+    print(f"RECORDED {'none yet' if recorded is None else 'MATCH' if digest == recorded else 'MISMATCH'}")
+    return 0 if all(held.values()) and recorded in (None, digest) else 1
 
 
 def rivals():
@@ -562,12 +580,13 @@ def rivals():
 
 
 def mutants():
-    code, out = rerun(["--matrix-only"])
+    command = ["--matrix-only", "--after-nr2"]  # otherwise C3 alone would "kill" every one of them
+    code, out = rerun(command)
     if code != 0:
         print(f"COULD NOT RUN: the unchanged copy fails, so KILLED would mean nothing\n{out[-800:]}")
         return 2
     with ThreadPoolExecutor(4) as pool:
-        results = dict(zip(MUTANTS, pool.map(lambda edits: rerun(["--matrix-only"], edits), MUTANTS.values())))
+        results = dict(zip(MUTANTS, pool.map(lambda edits: rerun(command, edits), MUTANTS.values())))
     for name, (code, out) in results.items():
         cells = sorted({line.split()[0] for line in out.splitlines() if "DIFFERS" in line})
         print(f"  {name:<44} {'KILLED' if code == 1 else 'SURVIVED' if code == 0 else f'ERROR {code}'}  {' '.join(cells)}")

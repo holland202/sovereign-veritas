@@ -13,7 +13,7 @@ MUTANTS = {
     "a journal and a store together are accepted": [(WF, "if journal is not None and reservations is not None:", "if False:")],
     "a sink that cannot list attempts is accepted": [(WF, 'if journal is not None and not (hasattr(evidence_sink, "journal_notes")', 'if False and not (hasattr(evidence_sink, "journal_notes")')],
     "a journal without a key is accepted": [(WF, "if idempotency_key is None and self.journal is not None:", "if False:")],
-    "the caller may write the journal's metadata": [(WF, "if any(name in (metadata or {}) for name in RESERVED_METADATA):", "if False:")],
+    "the caller may write the journal's metadata": [("evidence.py", "if name in copy]", 'if name in copy and name not in ("execution_journal", "recovered_from_journal")]')],
     "a run that was not dispatched looks like a success": [(WF, "        if call.attempt is None:  # the key was used before, or another process is using it now\n            raise _refusal(key, state)\n",
                                                            "        if call.attempt is None:\n            return evidence, None\n")],
     # what is stored
@@ -89,7 +89,7 @@ MUTANTS = {
     "an anchored ledger is read without its lock": [("anchored_file_ledger.py", "        lock = self._locked()  # X9: another process",
                                                     "        lock = open(os.devnull)  # X9: another process")],
     # receipts
-    "the executor is not told its attempt": [(WF, 'getattr(self.executor, "execute_attempt", None)', "None")],
+    "the executor is not told its attempt": [(WF, 'return "execute_attempt" if journal is not None and getattr(executor, "execute_attempt", None) is not None else "execute"', 'return "execute"')],
     "any receipt attests when nobody can verify it": [(WF, 'return False, "UNVERIFIED", ["the journal has no receipt verifier"]', 'return True, "", []')],
 }
 

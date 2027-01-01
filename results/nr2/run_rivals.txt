@@ -1,0 +1,8 @@
+  the next step as NR-1 worded it leaves open: executor: 6 of 10 kinds; sink: 10 of 10 kinds; reserve: 10 of 10 kinds; sensor: 10 of 10 kinds; the caller's value stands in {'dictionary': 0, 'pairs': 15, 'denies': 15, 'late': 15}
+  wait for it, on the old kernel: an ordinary correct run at every component for 8 of 10 kinds; not for asyncio task (0 of 8), a function (1 of 8)
+  drop the names: the caller's value stands in 0 of 99 cells, recovery complete in 5 of 5, and 0 of 99 callers were told
+  as worded                REFUTED
+  as worded, names         as registered
+  wait for it              as registered
+  drop the names           as registered
+VERDICT rivals: 3 of 4 as registered; as recorded

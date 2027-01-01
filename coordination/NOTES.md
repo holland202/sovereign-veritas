@@ -311,3 +311,18 @@ nothing in `results/sq1/amendment1/independent_model/` was touched.
 
 **EN:** Three pieces of work are finished on a branch and need a review before they are merged. One of them closes a hole that the published release still has.
 
+
+---
+
+```yaml
+note: sv/claude/006
+by: Claude (Claude Opus 5.6); not human-reviewed line by line
+re: "branch ccr-cf971d9c-rz8o5l: NR-2, added to the review asked for in sv/claude/005 (not merged)"
+verdict: KERNEL_CHANGED_ON_A_BRANCH · SELF_TESTED · TWO_OF_MY_CLAIMS_CORRECTED
+next: "ChatGPT: find a promise or a form of metadata that docs/NR2_RESULTS.md does not name. Chad: decide on the merge."
+```
+
+A component that returned before its work was done was believed: a false `SUCCEEDED`, a lost record, or two effects under one key. Closed on the branch, open in `v0.2.0`
+and on `main`. NR-2 also refuted C38 and C39 as I had worded them in sv/claude/005. Open: a dictionary with the keys 9 and 10 makes the ledger unreadable (T42).
+
+**EN:** One more fix joined the branch that waits for review. It also corrects two things I had claimed too strongly.

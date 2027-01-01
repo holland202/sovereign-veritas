@@ -1,0 +1,143 @@
+NR-2 | registered run | python 3.13.18
+  executor            async def               no key     ended=['refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  executor            yield                   no key     ended=['refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  executor            async def + yield       no key     ended=['refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  executor            AsyncMock               no key     ended=['refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  executor            returns a coroutine     no key     ended=['UnfinishedWork'] effects=0 status=['UNKNOWN'] key=None later_effects=0 later_records=0 
+  executor            async __call__          no key     ended=['UnfinishedWork'] effects=0 status=['UNKNOWN'] key=None later_effects=0 later_records=0 
+  executor            queued future           no key     ended=['UnfinishedWork'] effects=0 status=['UNKNOWN'] key=None later_effects=0 later_records=0 
+  executor            running future          no key     ended=['UnfinishedWork'] effects=0 status=['UNKNOWN'] key=None later_effects=1 later_records=0 
+  executor            asyncio task            no key     ended=['UnfinishedWork'] effects=0 status=['UNKNOWN'] key=None later_effects=0 later_records=0 
+  executor            a function              no key     ended=['returned'] effects=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V1
+  executor            async def               file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  executor            yield                   file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  executor            async def + yield       file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  executor            AsyncMock               file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  executor            returns a coroutine     file store ended=['UnfinishedWork', 'refused'] effects=0 status=['UNKNOWN'] key=UNKNOWN later_effects=0 later_records=0 
+  executor            async __call__          file store ended=['UnfinishedWork', 'refused'] effects=0 status=['UNKNOWN'] key=UNKNOWN later_effects=0 later_records=0 
+  executor            queued future           file store ended=['UnfinishedWork', 'refused'] effects=0 status=['UNKNOWN'] key=UNKNOWN later_effects=0 later_records=0 
+  executor            running future          file store ended=['UnfinishedWork', 'refused'] effects=0 status=['UNKNOWN'] key=UNKNOWN later_effects=1 later_records=0 
+  executor            asyncio task            file store ended=['UnfinishedWork', 'refused'] effects=0 status=['UNKNOWN'] key=UNKNOWN later_effects=0 later_records=0 
+  executor            a function              file store ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=COMPLETED later_effects=0 later_records=0 V1
+  executor            async def               journal    ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  executor            yield                   journal    ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  executor            async def + yield       journal    ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  executor            AsyncMock               journal    ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  executor            returns a coroutine     journal    ended=['UnfinishedWork', 'refused'] effects=0 status=['UNKNOWN'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 
+  executor            async __call__          journal    ended=['UnfinishedWork', 'refused'] effects=0 status=['UNKNOWN'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 
+  executor            queued future           journal    ended=['UnfinishedWork', 'refused'] effects=0 status=['UNKNOWN'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 
+  executor            running future          journal    ended=['UnfinishedWork', 'refused'] effects=0 status=['UNKNOWN'] key=EFFECT_UNCONFIRMED later_effects=1 later_records=0 
+  executor            asyncio task            journal    ended=['UnfinishedWork', 'refused'] effects=0 status=['UNKNOWN'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 
+  executor            a function              journal    ended=['returned', 'refused'] effects=0 status=['SUCCEEDED'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 V1
+  sink                async def               no key     ended=['refused'] effects=0 status=[] later_effects=0 later_records=0 
+  sink                yield                   no key     ended=['refused'] effects=0 status=[] later_effects=0 later_records=0 
+  sink                async def + yield       no key     ended=['refused'] effects=0 status=[] later_effects=0 later_records=0 
+  sink                AsyncMock               no key     ended=['refused'] effects=0 status=[] later_effects=0 later_records=0 
+  sink                returns a coroutine     no key     ended=['UnfinishedWork'] effects=1 status=[] later_effects=0 later_records=0 
+  sink                async __call__          no key     ended=['UnfinishedWork'] effects=1 status=[] later_effects=0 later_records=0 
+  sink                queued future           no key     ended=['UnfinishedWork'] effects=1 status=[] later_effects=0 later_records=1 
+  sink                running future          no key     ended=['UnfinishedWork'] effects=1 status=[] later_effects=0 later_records=1 
+  sink                asyncio task            no key     ended=['UnfinishedWork'] effects=1 status=[] later_effects=0 later_records=1 
+  sink                a function              no key     ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 V2
+  sink                async def               journal    ended=['refused'] effects=0 status=[] later_effects=0 later_records=0 after_recover=0 
+  sink                yield                   journal    ended=['refused'] effects=0 status=[] later_effects=0 later_records=0 after_recover=0 
+  sink                async def + yield       journal    ended=['refused'] effects=0 status=[] later_effects=0 later_records=0 after_recover=0 
+  sink                AsyncMock               journal    ended=['refused'] effects=0 status=[] later_effects=0 later_records=0 after_recover=0 
+  sink                returns a coroutine     journal    ended=['UnfinishedWork'] effects=1 status=[] later_effects=0 later_records=0 after_recover=1 
+  sink                async __call__          journal    ended=['UnfinishedWork'] effects=1 status=[] later_effects=0 later_records=0 after_recover=1 
+  sink                queued future           journal    ended=['UnfinishedWork'] effects=1 status=[] later_effects=0 later_records=1 after_recover=1 
+  sink                running future          journal    ended=['UnfinishedWork'] effects=1 status=[] later_effects=0 later_records=1 after_recover=1 
+  sink                asyncio task            journal    ended=['UnfinishedWork'] effects=1 status=[] later_effects=0 later_records=1 after_recover=1 
+  sink                a function              journal    ended=['returned'] effects=1 status=[] later_effects=0 later_records=0 after_recover=1 V2
+  reserve             async def               file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  reserve             yield                   file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  reserve             async def + yield       file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  reserve             AsyncMock               file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  reserve             returns a coroutine     file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  reserve             async __call__          file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  reserve             queued future           file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  reserve             running future          file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  reserve             asyncio task            file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  reserve             a function              file store ended=['TypeError', 'TypeError'] effects=2 status=['SUCCEEDED', 'SUCCEEDED'] key=None later_effects=0 later_records=0 V3
+  complete            async def               file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  complete            yield                   file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  complete            async def + yield       file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  complete            AsyncMock               file store ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  complete            returns a coroutine     file store ended=['UnfinishedWork', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            async __call__          file store ended=['UnfinishedWork', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            queued future           file store ended=['UnfinishedWork', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            running future          file store ended=['UnfinishedWork', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            asyncio task            file store ended=['UnfinishedWork', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  complete            a function              file store ended=['returned', 'refused'] effects=1 status=['SUCCEEDED'] key=IN_FLIGHT later_effects=0 later_records=0 
+  sensor              async def               no key     ended=['refused'] effects=0 observed=0 status=[] key=None later_effects=0 later_records=0 
+  sensor              yield                   no key     ended=['returned'] effects=1 observed=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V4
+  sensor              async def + yield       no key     ended=['refused'] effects=0 observed=0 status=[] key=None later_effects=0 later_records=0 
+  sensor              AsyncMock               no key     ended=['refused'] effects=0 observed=0 status=[] key=None later_effects=0 later_records=0 
+  sensor              returns a coroutine     no key     ended=['refused'] effects=0 observed=0 status=[] key=None later_effects=0 later_records=0 
+  sensor              async __call__          no key     ended=['refused'] effects=0 observed=0 status=[] key=None later_effects=0 later_records=0 
+  sensor              queued future           no key     ended=['refused'] effects=0 observed=0 status=[] key=None later_effects=0 later_records=0 
+  sensor              running future          no key     ended=['refused'] effects=0 observed=0 status=[] key=None later_effects=0 later_records=0 
+  sensor              asyncio task            no key     ended=['refused'] effects=0 observed=0 status=[] key=None later_effects=0 later_records=0 
+  sensor              a function              no key     ended=['returned'] effects=1 observed=0 status=['SUCCEEDED'] key=None later_effects=0 later_records=0 V4
+  execute_attempt     async def               journal    ended=['refused', 'refused'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  execute_attempt     returns a coroutine     journal    ended=['UnfinishedWork', 'refused'] effects=0 status=['UNKNOWN'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 
+  execute_attempt     a pair with a coroutine journal    ended=['UnfinishedWork', 'refused'] effects=0 status=['UNKNOWN'] key=EFFECT_UNCONFIRMED later_effects=0 later_records=0 
+  sink, refused run   returns a coroutine     no key     ended=['UnfinishedWork'] effects=0 status=[] later_effects=0 later_records=0 
+  sink, recover()     async def               journal    ended=['refused'] names_the_intent=False records=0 after_recover=1 
+  sink, recover()     returns a coroutine     journal    ended=['JournalCorrupt'] names_the_intent=True records=0 after_recover=1 
+  predictor           async def               no key     ended=['AttributeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  verifier            async def               no key     ended=['TypeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  adversary           async def               no key     ended=['AttributeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  gate                async def               no key     ended=['AttributeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  has_record          async def               no key     ended=['refused'] effects=0 status=[] later_effects=0 later_records=0 
+  capability registry async def               no key     ended=['AttributeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  verifier registry   async def               no key     ended=['AttributeError'] effects=0 status=[] key=None later_effects=0 later_records=0 
+  plan                async def               no key     plan=[0, 0, 0, False] 
+  94 cells, 0 differ. The rules, over 83 rows: {'V1': 3, 'V2': 2, 'V3': 1, 'V4': 2, 'V5': 0}, registered {'V1': 3, 'V2': 2, 'V3': 1, 'V4': 2, 'V5': 0}
+  governor's sink     async def               authorize                       ended=['refused'] records=0 changed=False later_records=0
+  governor's sink     yield                   authorize                       ended=['refused'] records=0 changed=False later_records=0
+  governor's sink     async def + yield       authorize                       ended=['refused'] records=0 changed=False later_records=0
+  governor's sink     AsyncMock               authorize                       ended=['refused'] records=0 changed=False later_records=0
+  governor's sink     returns a coroutine     authorize                       ended=['UnfinishedWork'] records=0 changed=False later_records=0
+  governor's sink     async __call__          authorize                       ended=['UnfinishedWork'] records=0 changed=False later_records=0
+  governor's sink     queued future           authorize                       ended=['UnfinishedWork'] records=0 changed=False later_records=0
+  governor's sink     running future          authorize                       ended=['UnfinishedWork'] records=0 changed=False later_records=1
+  governor's sink     asyncio task            authorize                       ended=['UnfinishedWork'] records=0 changed=False later_records=0
+  governor's sink     a function              authorize                       ended=['returned'] records=0 changed=True later_records=0
+  governor's sink     async def               authorize something unregistered ended=['refused'] records=0 changed=False later_records=0
+  governor's sink     yield                   authorize something unregistered ended=['refused'] records=0 changed=False later_records=0
+  governor's sink     async def + yield       authorize something unregistered ended=['refused'] records=0 changed=False later_records=0
+  governor's sink     AsyncMock               authorize something unregistered ended=['refused'] records=0 changed=False later_records=0
+  governor's sink     returns a coroutine     authorize something unregistered ended=['UnfinishedWork'] records=0 changed=False later_records=0
+  governor's sink     async __call__          authorize something unregistered ended=['UnfinishedWork'] records=0 changed=False later_records=0
+  governor's sink     queued future           authorize something unregistered ended=['UnfinishedWork'] records=0 changed=False later_records=0
+  governor's sink     running future          authorize something unregistered ended=['UnfinishedWork'] records=0 changed=False later_records=1
+  governor's sink     asyncio task            authorize something unregistered ended=['UnfinishedWork'] records=0 changed=False later_records=0
+  governor's sink     a function              authorize something unregistered ended=['returned'] records=0 changed=False later_records=0
+  governor's sink     async def               revoke                          ended=['refused'] records=0 changed=False later_records=0
+  governor's sink     yield                   revoke                          ended=['refused'] records=0 changed=False later_records=0
+  governor's sink     async def + yield       revoke                          ended=['refused'] records=0 changed=False later_records=0
+  governor's sink     AsyncMock               revoke                          ended=['refused'] records=0 changed=False later_records=0
+  governor's sink     returns a coroutine     revoke                          ended=['UnfinishedWork'] records=0 changed=False later_records=0
+  governor's sink     async __call__          revoke                          ended=['UnfinishedWork'] records=0 changed=False later_records=0
+  governor's sink     queued future           revoke                          ended=['UnfinishedWork'] records=0 changed=False later_records=0
+  governor's sink     running future          revoke                          ended=['UnfinishedWork'] records=0 changed=False later_records=1
+  governor's sink     asyncio task            revoke                          ended=['UnfinishedWork'] records=0 changed=False later_records=0
+  governor's sink     a function              revoke                          ended=['returned'] records=0 changed=True later_records=0
+  30 cells, 0 differ. V6, a changed registry and no record: 2, registered 2
+  a key that denies being equal: the caller's words are in the file in 0 of 18 cells
+  the caller's value stands: {'dictionary': 0, 'pairs': 0, 'denies': 0, 'late': 0}
+  the first three forms are refused before anything runs: 54
+  the late entry is not recorded and the run goes on: 18
+  governor: 0
+  recovery: {'not at all': ["returned ['lost']", 'returned []', 1], 'in a dictionary': ["returned ['lost']", 'returned []', 1], 'in pairs': ["returned ['lost']", 'returned []', 1], 'in pairs, refused run': ["returned ['lost']", 'returned []', 1], 'with an intent that does not exist': ["returned ['lost']", 'returned []', 1]}
+  legitimate: 77 of 77 unchanged 
+  P1 every cell           HELD
+  P1 the five counts      HELD
+  P2                      HELD
+  P3                      HELD
+  P7                      HELD
+  P8                      HELD
+VERDICT 6 of 6 as registered
+DIGEST e687bcf2d972eab683fbb6a45c0f107c61ce50053e10908b665251fa96e846c7
+RECORDED none yet

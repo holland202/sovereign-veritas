@@ -10,9 +10,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import nr1_probe as nr1  # noqa: E402
 
 
-@pytest.mark.parametrize("name,store", [(name, store) for name, store, _, _ in nr1.variants()])
+@pytest.mark.parametrize("name,store", [(name, store) for name, store, _, _ in nr1.variants(nr1.CASES_AFTER_NR2)])
 def test_every_cell_of_the_matrix(name, store):
-    c = nr1.CASES[name]
+    c = nr1.CASES_AFTER_NR2[name]  # C3 is refused since NR-2; every other case is as registered for NR-1
     seen = nr1.observe({**c["spec"], "store": store})
     assert nr1.matches(seen, c, store), seen
 
@@ -44,4 +44,5 @@ def test_a_deep_record_cannot_make_a_later_run_lose_its_own(first):
 
 def test_the_code_before_the_change_fails_this_matrix():
     code, out = nr1.rerun(["--matrix-only"], files=sorted(os.listdir(nr1.BEFORE)))
-    assert code == 1 and "DIFFERS" in out, out[-600:]
+    differs = {line.split()[0] for line in out.splitlines() if "DIFFERS" in line}
+    assert code == 1 and {"E1", "E3", "K1", "P1", "S1"} <= differs, out[-600:]

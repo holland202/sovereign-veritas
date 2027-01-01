@@ -1,0 +1,49 @@
+  a declared executor is called                                KILLED    test_every_cell_of_the_promise_table[executor-async def-no key]
+  a declared sink is used                                      KILLED    test_every_cell_of_the_promise_table[sink-async def-no key]
+  a declared complete() is used                                KILLED    test_every_cell_of_the_promise_table[complete-async def-file store]
+  a declared unknown() is used                                 KILLED    test_a_store_that_cannot_settle_a_key_is_refused_before_it_is_taken[async def-unknown]
+  the store is judged without a key too                        KILLED    test_a_store_that_cannot_settle_a_key_is_refused_before_it_is_taken[async def-complete]
+  recover() uses a declared sink                               KILLED    test_every_cell_of_the_promise_table[sink, recover()-async def-journal]
+  the wrong method is judged with a journal                    KILLED    test_every_cell_of_the_promise_table[execute_attempt-async def-journal]
+  the wrong method is judged without one                       KILLED    test_only_the_method_that_will_be_called_has_to_be_synchronous
+  `async def` is not seen                                      KILLED    test_every_cell_of_the_promise_table[executor-async def-no key]
+  `yield` is not seen                                          KILLED    test_every_cell_of_the_promise_table[executor-yield-no key]
+  `async def` with `yield` is not seen                         KILLED    test_every_cell_of_the_promise_table[executor-async def + yield-no key]
+  the sensor's promise is an observation                       KILLED    test_every_cell_of_the_promise_table[sensor-async def-no key]
+  a stream of readings is refused                              KILLED    test_every_cell_of_the_promise_table[sensor-yield-no key]
+  a promised reservation is a reservation                      KILLED    test_every_cell_of_the_promise_table[reserve-async def-file store]
+  a promised effect is an effect                               KILLED    test_every_cell_of_the_promise_table[executor-returns a coroutine-no key]
+  a promised effect is an effect, with a journal               KILLED    test_every_cell_of_the_promise_table[executor-returns a coroutine-journal]
+  a promised pair is unpacked                                  KILLED    test_every_cell_of_the_promise_table[execute_attempt-returns a coroutine-journal]
+  a promised complete() is ignored                             KILLED    test_every_cell_of_the_promise_table[complete-returns a coroutine-file store]
+  a promised record is a record                                KILLED    test_every_cell_of_the_promise_table[sink-returns a coroutine-no key]
+  an awaitable is a result                                     KILLED    test_every_cell_of_the_promise_table[executor-returns a coroutine-no key]
+  a generator is a result                                      KILLED    test_every_cell_of_the_promise_table[reserve-yield-file store]
+  an async generator is a result                               KILLED    test_every_cell_of_the_promise_table[reserve-async def + yield-file store]
+  a future is a result                                         KILLED    test_every_cell_of_the_promise_table[executor-queued future-no key]
+  a refusal before the effect is not called one                KILLED    test_every_cell_of_the_promise_table[reserve-async def-file store]
+  a promise without a key is FAILED                            KILLED    test_every_cell_of_the_promise_table[executor-returns a coroutine-no key]
+  a promise is not stopped                                     KILLED    test_every_cell_of_the_promise_table[executor-queued future-no key]
+  a future is not cancelled                                    KILLED    test_every_cell_of_the_promise_table[executor-queued future-no key]
+  a promise that will not stop is let through                  KILLED    test_a_promise_that_cannot_be_stopped_is_still_refused
+  a promised record is stopped                                 KILLED    test_every_cell_of_the_promise_table[sink-queued future-no key]
+  a promised complete() is stopped                             KILLED    test_a_promised_complete_may_still_settle_the_key
+  the caller's own object is recorded                          KILLED    test_the_names_are_refused_in_every_form
+  the caller's object is checked, not the copy                 KILLED    test_the_names_are_refused_in_every_form
+  the keys stay as the caller made them                        KILLED    test_a_key_that_denies_being_equal_is_refused_too[execution_status]
+  execution_status may be written by the caller                KILLED    test_the_names_are_refused_in_every_form
+  execution_error may be written by the caller                 KILLED    test_the_names_are_refused_in_every_form
+  idempotency_key may be written by the caller                 KILLED    test_the_names_are_refused_in_every_form
+  adversarial may be written by the caller                     KILLED    test_the_names_are_refused_in_every_form
+  capability_source may be written by the caller               KILLED    test_the_names_are_refused_in_every_form
+  caller_capability_differs_from_registry may be written by the caller KILLED    test_the_names_are_refused_in_every_form
+  execution_journal may be written by the caller               KILLED    test_the_names_are_refused_in_every_form
+  recovered_from_journal may be written by the caller          KILLED    test_the_names_are_refused_in_every_form
+  governance_action may be written by the caller               KILLED    test_the_names_are_refused_in_every_form
+  authorize() takes any metadata                               KILLED    test_the_names_are_refused_in_every_form
+  revoke() takes any metadata                                  KILLED    test_the_names_are_refused_in_every_form
+  authorize() uses a declared sink                             KILLED    test_the_registry_does_not_change_on_a_promise[async def-authorize]
+  revoke() uses a declared sink                                KILLED    test_the_registry_does_not_change_on_a_promise[async def-revoke]
+  the registry changes on a promise                            KILLED    test_the_registry_does_not_change_on_a_promise[returns a coroutine-authorize]
+  the governor leaves the promise running                      KILLED    test_the_registry_does_not_change_on_a_promise[queued future-authorize]
+VERDICT 48 of 48 killed

@@ -97,6 +97,12 @@ workflow.run(..., idempotency_key="invoice-7")       # the key is now required
 
 The sweep of J5 on the S25, on its own file system. It needs a process that can fork, which Termux has.
 
+## Correction, 2027-01-01 (NR-2)
+
+NR-2 refuted "every effect has exactly one record after `recover()`" as I had worded it: metadata passed as a list of pairs got past the check for reserved
+names and could hide a lost effect for good, or make every later `recover()` raise. X9 checked one object and recorded another. Closed by NR-2
+(`docs/NR2_RESULTS.md`), which checks and records the same copy.
+
 ## Provenance
 
 Claude (Anthropic, Opus 5.6) → human validation: not performed → human direction and responsibility: Chad Holland. Review level: direction only.

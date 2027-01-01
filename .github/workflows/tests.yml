@@ -136,7 +136,8 @@ jobs:
           python tools/sq2_mutants.py | tail -14
           python tools/sq2_mutants.py --rival | tail -1
       - name: NR-1 no effect without a record while the process keeps running - recorded outcome (docs/NR1_RESULTS.md)
-        run: python tools/nr1_probe.py | tail -13
+        # Without --after-nr2 it reports P1 refuted: case C3, a caller's false SUCCEEDED, is refused since NR-2 (docs/NR2_RESULTS.md).
+        run: python tools/nr1_probe.py --after-nr2 | tail -13
       - name: NR-1 can fail (the code before the change -> exit 1; each change reverted alone must fail; both rivals as registered)
         run: |
           set +e; python tools/nr1_probe.py --before > nr1_before.txt; rc=$?; set -e
@@ -144,6 +145,16 @@ jobs:
           test "$rc" -eq 1 || { echo "expected exit 1 from --before, got $rc"; exit 1; }
           python tools/nr1_probe.py --mutants | tail -16
           python tools/nr1_probe.py --rivals | tail -1
+      - name: NR-2 a promise is not a result, and a caller cannot write Sovereign Veritas's own words - recorded outcome (docs/NR2_RESULTS.md)
+        run: python tools/nr2_probe.py | tail -10
+      - name: NR-2 can fail (the code before the change -> exit 1; each part removed alone must fail a test; rivals as recorded)
+        run: |
+          set +e; python tools/nr2_probe.py --before > nr2_before.txt; rc=$?; set -e
+          grep -E "HELD|REFUTED|VERDICT" nr2_before.txt
+          grep -q "VERDICT 5 of 5 as registered for the code before the change" nr2_before.txt || { echo "the old code did not show the registered defects"; exit 1; }
+          test "$rc" -eq 1 || { echo "expected exit 1 from --before, got $rc"; exit 1; }
+          python tools/nr2_mutants.py | tail -48
+          python tools/nr2_probe.py --rivals | tail -5
       - name: XB-2 durable-once boundary, with processes that really die - 35/35 cells as registered (docs/XB2_RESULTS.md)
         # Without --real-deaths its stand-in for a crash is an exception, which the workflow records since NR-1: 33 of 35, exit 1.
         run: python tools/xb2_boundary_probe.py --real-deaths

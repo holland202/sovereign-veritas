@@ -110,6 +110,12 @@ After XB-2 had moved, all steps that CI runs on Linux were run on the final tree
 edit: NR-1's mutants and rivals, and one X9 mutant. They are repaired and pass. The X9 mutant also showed a missing test: that reading an anchored ledger
 waits for a writer who is in the middle of a line. A mutation check that cannot run now exits 2, not 1.
 
+## Correction, 2027-01-01 (NR-2)
+
+The next step above is done, and it refuted this document's claim as I had worded it: with an `async` evidence sink an effect had no record although
+the process went on and the ledger could be written. See `docs/NR2_RESULTS.md`. Case C3 is now refused, so the registered run exits 1; `--after-nr2` is the run for
+today's code.
+
 ## Provenance
 
 Claude (Anthropic, Opus 5.6) → human validation: not performed → human direction and responsibility: Chad Holland. Review level: direction only.
