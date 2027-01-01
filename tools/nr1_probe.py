@@ -49,7 +49,7 @@ BAD_TEXT = "\ud800"  # a lone surrogate: json.loads accepts it, UTF-8 cannot car
 RUNTIME = RuntimeState("probe", "3")
 BEFORE = os.path.join(ROOT, "results", "nr1", "before")
 RECORDED = "4500769cd235b7b7d010e0b3f0d3493e16759df34630b2b5dae0cd1362fee639"  # results/nr1/run_registered.txt, at 571d658
-RECORDED_AFTER_NR2 = None  # set in a commit of its own, after the run
+RECORDED_AFTER_NR2 = "bfb6c3a9f056aef0cb102014b34274904e955ed02e62b5c101881f088d509684"  # results/nr1/run_after_nr2.txt
 
 
 class Unprintable(Exception):

@@ -45,7 +45,7 @@ from sovereign_veritas.verifier_registry import VerifierRegistry  # noqa: E402
 from sovereign_veritas.workflow import JOURNAL_SCOPE, EvidenceWorkflow  # noqa: E402
 
 BEFORE = os.path.join(ROOT, "results", "nr2", "before")
-RECORDED = None  # set in a commit of its own, after the registered run
+RECORDED = "e687bcf2d972eab683fbb6a45c0f107c61ce50053e10908b665251fa96e846c7"  # results/nr2/run_registered.txt
 warnings.filterwarnings("ignore", message=".*was never awaited", category=RuntimeWarning)  # that is the subject here
 LIMIT = 60  # seconds: only so that a wrong kernel that waits for held work ends with a wrong answer instead of never
 RUNTIME = RuntimeState("probe", "3")
