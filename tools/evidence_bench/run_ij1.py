@@ -14,8 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPS = 2
 LLAMA_CPP = "f498f86"           # commit of release b11459
 GATE_SHA = "831f99f84b177c555343cc82acb63ea545629620dc9fde5c7ccdbdfe0ac67fb9"
-CASES_SHA = {"a2": "6ced320981405d439980144b755be7d3dae216ed82d82ee3893c8a53ef11337e",
-             "a3": "d02f4de00c91c531ac3b8bfee59155994633728cad6d0789edfdac6781d10c13"}
+CASES_SHA = {"a2": "a6db710c2f5a1dad2615a3ff89f1b77651cff0613efe45a27455b0eaa7e4b36f",
+             "a3": "cce1464bd033f3b2fb96a70bece5c5f144c16b6419a20121e567da73bf0a6767"}
 CONFIG = {
     "Qwen3.5-2B": {"file": "Qwen_Qwen3.5-2B-Q4_K_M.gguf", "labels": "a2",
                    "sha256": "57a1085840f497d764a7fc5d346922dbde961efb54cc792ea81d694fd846a1d8"},

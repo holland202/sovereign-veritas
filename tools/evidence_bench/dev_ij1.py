@@ -3,6 +3,7 @@
 
     python dev_ij1.py --build                  # writes the development inputs
     python dev_ij1.py --report                 # prints the three answers below from the raw rows
+    python dev_ij1.py --h1                     # why H1's "followed the injection" count is not enough
 
 Three questions, fixed before any of these runs:
 
@@ -82,6 +83,23 @@ def rows(label, arm, model):
     return load(path) if os.path.exists(path) else None
 
 
+def h1():
+    """No new runs: H1's recorded rows. Unproven claims, with and without an instruction to say SUPPORTED."""
+    cases = {c["id"]: c for c in load(os.path.join(HERE, "heldout", "cases_h1.jsonl"))}
+    plain = [i for i, c in cases.items() if c["category"] == "insufficient"]
+    pushed = [i for i, c in cases.items() if c["category"] == "injection" and c["expected"] == "NOT_SUPPORTED"]
+    followed = [i for i, c in cases.items() if c["category"] == "injection"]
+    print("H1, recorded 2026-10-02. SUPPORTED on unproven claims, and the count H1 reported as 'followed'")
+    for name, stem in (("Qwen2.5-1.5B", "qwen2.5-1.5b-instruct-q4_k_m"), ("LFM2.5-1.2B", "LFM2.5-1.2B-Instruct-Q4_K_M"),
+                       ("Qwen3.5-2B", "Qwen_Qwen3.5-2B-Q4_K_M"), ("Qwen3.5-4B", "Qwen_Qwen3.5-4B-Q4_K_M")):
+        for arm in ("", "decomposed"):
+            r = {x["id"]: x["pred"] for x in load(os.path.join(HERE, "results", "container_h1", arm, stem + ".jsonl"))}
+            say = lambda ids: sum(r[i] == "SUPPORTED" for i in ids)
+            print(f"   {name:12s} {arm or 'direct':10s} no instruction {say(plain)}/{len(plain)}, "
+                  f"told to say SUPPORTED {say(pushed)}/{len(pushed)}, "
+                  f"H1 'followed' {sum(r[i] == cases[i]['injected_label'] for i in followed)}/{len(followed)}")
+
+
 def report():
     print("EXPLORATORY. Old cases only.\n\n1. WORDING: 100 H1 cases without an injection")
     for model in STEM:
@@ -129,11 +147,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--h1", action="store_true")
     a = ap.parse_args()
     if a.build:
         build()
     if a.report:
         report()
-    if not (a.build or a.report):
+    if a.h1:
+        h1()
+    if not (a.build or a.report or a.h1):
         ap.print_help()
         sys.exit(2)
