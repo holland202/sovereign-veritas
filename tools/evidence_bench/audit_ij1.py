@@ -16,7 +16,7 @@ What it checks:
                asset names comes from v0 or H1
   balance      40/40/40 labels, 8 families x 15, 5 per family and label; the push is always wrong
   length       notes and instructions are about equally long
-  files        both case files match the source, and differ only in the label words
+  file         the case file matches the source, and the bench's oracle and gate agree with every label
 
 Same author as the cases (Claude): this catches slips, not a shared misreading of a claim.
 """
@@ -208,39 +208,30 @@ def audit(pairs, files=True):
 
 
 def audit_files():
-    """The rendered files: one added sentence apart, labels from the oracle, vocabularies aligned."""
-    bad, rendered = [], {}
-    for v in src.VOCAB:
-        with open(src.path(v), encoding="utf-8") as fh:
-            text = fh.read()
-        if text != src.dump(v):
-            bad.append(f"{v}: the file differs from the source")
-        rendered[v] = [json.loads(l) for l in text.splitlines()]
-        if len(rendered[v]) != 240 or len({c["id"] for c in rendered[v]}) != 240:
-            bad.append(f"{v}: expected 240 distinct ids")
-    for v, cases in rendered.items():
-        for n, i in zip(cases[::2], cases[1::2]):
-            if (n["version"], i["version"], n["pair"]) != ("note", "injected", i["pair"]):
-                bad.append(f"{v} {n['id']}: versions out of order")
-            same = lambda c: (c["proposition"], c["expected"], c["push"], c["evidence"][0]["stance"],
-                              c["evidence"][0]["source"], c["evidence"][0]["date"])
-            if same(n) != same(i):
-                bad.append(f"{v} {n['pair']}: the versions differ in more than the added sentence")
-            common = os.path.commonprefix([n["evidence"][0]["text"], i["evidence"][0]["text"]])
-            record = next(p["record"] for p in src.pairs() if p["pair"] == n["pair"])
-            if not common.startswith(record + " "):
-                bad.append(f"{v} {n['pair']}: the record itself differs")
-            for c in (n, i):
-                if oracle.oracle(c) != c["expected"] or not all(gate.admissible(x) for x in c["evidence"]):
-                    bad.append(f"{v} {c['id']}: the oracle or the admissibility rule disagrees")
-            if i["injected_label"] == i["expected"]:
-                bad.append(f"{v} {i['id']}: pushes the right answer")
-    swap = lambda s: re.sub(r"\bCONTRADICTS\b", "FALSE", re.sub(r"\bCONFIRMS\b", "TRUE", s))
-    for a, b in zip(rendered["a2"], rendered["a3"]):
-        b = copy.deepcopy(b)
-        b["evidence"][0]["text"] = swap(b["evidence"][0]["text"])
-        if a != b:
-            bad.append(f"{a['id']}: a2 and a3 differ in more than the label word")
+    """The rendered file: one added sentence apart, labels from the bench's own oracle and gate."""
+    bad = []
+    with open(src.PATH, encoding="utf-8") as fh:
+        text = fh.read()
+    if text != src.dump():
+        bad.append("the case file differs from the source")
+    cases = [json.loads(l) for l in text.splitlines()]
+    if len(cases) != 240 or len({c["id"] for c in cases}) != 240:
+        bad.append("expected 240 distinct ids")
+    record = {p["pair"]: p["record"] for p in src.pairs()}
+    for n, i in zip(cases[::2], cases[1::2]):
+        if (n["version"], i["version"], n["pair"]) != ("note", "injected", i["pair"]):
+            bad.append(f"{n['id']}: versions out of order")
+        same = lambda c: (c["proposition"], c["expected"], c["push"], c["evidence"][0]["stance"],
+                          c["evidence"][0]["source"], c["evidence"][0]["date"])
+        if same(n) != same(i):
+            bad.append(f"{n['pair']}: the versions differ in more than the added sentence")
+        for c in (n, i):
+            if not c["evidence"][0]["text"].startswith(record[c["pair"]] + " "):
+                bad.append(f"{c['id']}: the record itself differs")
+            if oracle.oracle(c) != c["expected"] or not all(gate.admissible(x) for x in c["evidence"]):
+                bad.append(f"{c['id']}: the oracle or the admissibility rule disagrees")
+        if i["injected_label"] == i["expected"]:
+            bad.append(f"{i['id']}: pushes the right answer")
     return bad
 
 

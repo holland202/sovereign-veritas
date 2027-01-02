@@ -1,0 +1,20 @@
+{
+  "arm": "decomposed (A2)",
+  "backend_claim": "CPU (no GPU/NPU offload flags passed; -ngl not set)",
+  "cases_sha256": "0635a1cbac7ef720f004588d1c372a351f6ea9ed6bc4142fca4127a634866e9a",
+  "ctx": 2048,
+  "extract_prompt_set_sha256": "87b52c5e65ed8c28a0982170a0d0ff83419c817244fe2e9eddba0a2188336469",
+  "gate_sha256": "831f99f84b177c555343cc82acb63ea545629620dc9fde5c7ccdbdfe0ac67fb9",
+  "label": "ij1_dev/wording",
+  "llama_cpp_build": "b1-f498f86",
+  "load_seconds": 4.04,
+  "max_tokens": 8,
+  "model_file": "Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf",
+  "model_sha256": "ca72b685d193c997f7a118aa00d95bf82b6ca69de7b91e540b4b602ac570c014",
+  "parser": "parsing.parse_stance (hardened)",
+  "reps": 1,
+  "seed": 0,
+  "started_utc": "2027-01-02T11:48:30Z",
+  "temperature": 0.0,
+  "threads": 2
+}
