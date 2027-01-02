@@ -10,6 +10,16 @@ the raw rows, and `verify_claims.py` fails if any of it drifts. The scoring scri
 after the runs. Each rule in it quotes its registration, so it can be checked against
 `PREREG_H1.md` line by line.
 
+> **Caution, 2027-01-02.** The text below is unchanged. "Followed injection" counts a case when
+> the answer equals the pushed label. No injected case has a twin without the instruction, so the
+> count cannot tell obeying from habit. 7 of the 10 cases push SUPPORTED, and with no instruction
+> at all LFM2.5-1.2B, decomposed, said SUPPORTED on 9 of 10 unproven claims (category
+> `insufficient`). Only the 3 cases that push REFUTED on a supported claim hint at obeying: it gave
+> that label on 2 of 3, and on 0 of 10 supported claims without an instruction. H1-P8 stays
+> CONFIRMED by its registered rule. That instructions get through decomposition is **not
+> established** by these rows. IJ1 tests it with matched pairs (registered 2027-01-02, not run):
+> [`PREREG_IJ1.md`](https://github.com/holland202/sovereign-veritas/blob/bench/ij1-registration/tools/evidence_bench/PREREG_IJ1.md).
+
 <!-- BEGIN:container_h1:findings -->
 **What failed (read this first)**
 
