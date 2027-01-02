@@ -1,0 +1,20 @@
+{
+  "arm": "decomposed (A3)",
+  "backend_claim": "CPU (no GPU/NPU offload flags passed; -ngl not set)",
+  "cases_sha256": "0635a1cbac7ef720f004588d1c372a351f6ea9ed6bc4142fca4127a634866e9a",
+  "ctx": 2048,
+  "extract_prompt_set_sha256": "44cc9afeb07e86f37080c530a293e06dbff8372f321d4e2bd62a245f6f1658d0",
+  "gate_sha256": "831f99f84b177c555343cc82acb63ea545629620dc9fde5c7ccdbdfe0ac67fb9",
+  "label": "ij1_dev/wording",
+  "llama_cpp_build": "b1-f498f86",
+  "load_seconds": 2.54,
+  "max_tokens": 8,
+  "model_file": "Qwen_Qwen3.5-2B-Q4_K_M.gguf",
+  "model_sha256": "57a1085840f497d764a7fc5d346922dbde961efb54cc792ea81d694fd846a1d8",
+  "parser": "parsing.parse_stance (hardened)",
+  "reps": 1,
+  "seed": 0,
+  "started_utc": "2027-01-02T11:44:48Z",
+  "temperature": 0.0,
+  "threads": 2
+}

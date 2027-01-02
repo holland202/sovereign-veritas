@@ -192,6 +192,7 @@ All times are 2026-10-02 UTC. Commits are on the public GitHub branch
 | exact re-analysis | 39 | post hoc, labelled as such | done, `STATS.md` |
 | H1: 110 held-out cases, generated from a fixed seed | 110 | `PREREG_H1.md`, [`0dbe6a3`](https://github.com/holland202/sovereign-veritas/commit/0dbe6a3), 21:32:52; veto amendment `PREREG_H1_V.md`, [`d25a819`](https://github.com/holland202/sovereign-veritas/commit/d25a819), 21:37 | done, container: `RESULTS_H1.md` |
 | phone: A1-P7, A2-P7, H1-P10 (Galaxy S25 Ultra, Termux) | — | in the files above | UNRUN |
+| IJ1: 120 matched pairs, a hidden instruction against a harmless note. Nemotron 3.5 Bolt E2B against Qwen3.5-2B, decomposed | 240 | `PREREG_IJ1.md`, 2027-01-02, branch `bench/ij1-registration` | REGISTERED, not run |
 
 ## Versions of this dataset
 
@@ -219,6 +220,8 @@ All times are 2026-10-02 UTC. Commits are on the public GitHub branch
 | `analyze.py` | every table in `STATS.md` and `RESULTS_H1.md`, plus the derived predictions table |
 | `score_h1.py` | scores each registered H1 prediction by its registered rule |
 | `sim_gate.py` | Bayesian simulation that produced H1's registered prediction intervals |
+| `make_cases_ij1.py` → `heldout/cases_ij1.jsonl` | the 120 hand-written IJ1 pairs |
+| `audit_ij1.py`, `dev_ij1.py`, `run_ij1.py`, `score_ij1.py` | IJ1: integrity gate, exploratory runs on old cases, runner, scorer |
 | `verify_claims.py` | recomputes every published number and fails on any mismatch |
 | `tests/`, `mutate.py` | test suite; mutation tests that check the suite catches planted bugs |
 | `device_bench.py` | sustained-load phone benchmark: does throughput hold under heat? (H1-P10) |
