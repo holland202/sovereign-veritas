@@ -115,6 +115,13 @@ class Registration(unittest.TestCase):
         for digest, path in bound:
             self.assertEqual(sha(path), digest, path)
 
+    def test_pasted_numbers_are_what_the_code_prints(self):
+        with open(os.path.join(B, "PREREG_IJ1.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        for name, f in (("h1", dev_ij1.h1), ("counts", audit_ij1.counts), ("report", dev_ij1.report), ("power", dev_ij1.power)):
+            block = re.search(rf"<!-- BEGIN:ij1:{name} -->\n```\n(.*?)\n```\n<!-- END:ij1:{name} -->", text, re.S).group(1)
+            self.assertEqual(block, quiet(f)[1].rstrip("\n"), name)
+
 
 if __name__ == "__main__":
     unittest.main()
